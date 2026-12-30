@@ -24,6 +24,7 @@ Sheet {
     }
     function sw(icon, label, k, meta) { const v = val(k); return { icon: icon, label: label, meta: meta ?? "", right: v ? "[ on ]" : "[ off ]", on: !!v, act: () => put(k, !v) }; }
     readonly property var pct: v => Math.round(v * 100) + "%"
+    readonly property var trips: ["random"].concat(Ui.worlds)
     readonly property var fonts: ["BlexMono Nerd Font Mono", "CommitMono Nerd Font Mono", "Iosevka Nerd Font Mono"]
     Rows {
         id: list
@@ -52,6 +53,8 @@ Sheet {
             { head: "system" },
             root.sw("󰏘", "Theme apps", "theme_apps", "GTK, Qt, Firefox, nvim…"),
             root.sw("󰖐", "Weather", "weather", "looks up your location online"),
+            root.num("󱄄", "Screen saver after", "saver_minutes", 0, 60, 1, v => v ? v + " min" : "never"),
+            { icon: "󰇧", label: "Screen saver world", right: root.val("saver_world"), on: true, act: () => root.put("saver_world", root.trips[(root.trips.indexOf(root.val("saver_world")) + 1) % root.trips.length]) },
             root.num("󰌾", "Lock after", "lock_minutes", 0, 60, 1, v => v ? v + " min" : "never"),
             root.num("󰶐", "Screen off after", "screen_off_minutes", 0, 60, 1, v => v ? v + " min" : "never")
         ]

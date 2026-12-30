@@ -15,6 +15,7 @@ ShellRoot {
     Host {}
     Toasts {}
     Osd {}
+    Variants { model: Quickshell.screens; Saver {} }
     Lock {}
     Auth {}
     Idle {}
@@ -25,6 +26,7 @@ ShellRoot {
         function toggle(panel: string): void { Ui.toggle(panel); }
         function close(): void { Ui.close(); }
         function lock(): void { Ui.lock(); }
+        function saver(world: string): void { Ui.rest(world); }
         function locked(): bool { return Ui.locked; }
         function volume(what: string): void {
             if (what === "mute") Sound.toggle(); else Sound.step(what === "up" ? 0.05 : -0.05);

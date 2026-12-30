@@ -114,6 +114,7 @@ Scope {
         target: Ui
         enabled: root.on
         function onLeaving() { full.ready(); }
+        function onWoke() { full.play("unlock", 1, 380); }
         function onLockedChanged() { if (!Ui.locked) full.play("unlock", 1, 380); }
     }
 }

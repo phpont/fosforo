@@ -2,6 +2,7 @@
 repo=$(dirname "$(dirname "$(readlink -f "$0")")")
 case "$1" in
     volume | brightness) exec quickshell -p "$repo/shell" ipc call ui "$1" "$2" ;;
+    saver) exec quickshell -p "$repo/shell" ipc call ui saver "${2:-}" ;;
     lock | locked | close | dnd) exec quickshell -p "$repo/shell" ipc call ui "$1" ;;
     *) exec quickshell -p "$repo/shell" ipc call ui toggle "$1" ;;
 esac

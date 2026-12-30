@@ -22,5 +22,7 @@
   "projects_dir": "~/Documents/Git",
   "wallpaper_dir": "~/Pictures/Wallpapers",
   "lock_minutes": 10,
-  "screen_off_minutes": 11
+  "saver_minutes": 5,
+  "saver_world": "random",
+  "screen_off_minutes": 15
 }

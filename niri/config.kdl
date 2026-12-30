@@ -95,6 +95,7 @@ binds {
         spawn-sh "mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/screenshot-$(date +%Y%m%d_%H%M%S).png";
     }
     Super+Alt+L hotkey-overlay-title="Lock screen" { spawn "fosforo-lock"; }
+    Super+Alt+Z hotkey-overlay-title="Screen saver" { spawn-sh "fosforo-ui saver"; }
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "fosforo-ui volume up || wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "fosforo-ui volume down || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
     XF86AudioMute allow-when-locked=true { spawn-sh "fosforo-ui volume mute || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }

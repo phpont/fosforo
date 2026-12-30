@@ -32,7 +32,15 @@ not feeling the palette? there are 6 moods on top of it: `faithful`, `neon`, `ph
 | ![settings](assets/shots/settings.jpg) | ![wallpapers](assets/shots/wallpaper.jpg) |
 | settings, no config file needed | wallpaper picker, there's a Wallhaven search too |
 | ![lock](assets/shots/lock.jpg) | ![password](assets/shots/typed.jpg) |
-| lock screen, doubles as a screen saver | your password is a bunch of little space invaders |
+| lock screen | your password is a bunch of little space invaders |
+
+leave it alone for 5 minutes and it goes somewhere else. a night city (it rains there when it rains outside), black holes and galaxies, or a trip to some planet nobody named yet. never the same twice, always in your wallpaper's colors.
+
+| ![city](assets/shots/saver-city.jpg) | ![cosmos](assets/shots/saver-cosmos.jpg) | ![journey](assets/shots/saver-journey.jpg) |
+| --- | --- | --- |
+| city | cosmos | journey |
+
+any key or a mouse nudge brings you back. it locks underneath at 10 minutes and the show goes on. videos and the "awake" button keep it away.
 
 the login screen (SDDM) is the same scene as the lock. the boot can be too:
 
@@ -74,6 +82,7 @@ log out, pick **Fosforo (niri)**, done. don't move the folder afterwards, the se
 | `Super+Alt+` `W` `B` `A` `V` `M` | wifi, bluetooth, audio, clipboard, btop |
 | `Super+N` | notifications |
 | `Super+Alt+L` / `Super+Alt+P` | lock / power |
+| `Super+Alt+Z` | screen saver, right now |
 
 way too many to list. run `cheatsheet`, or `cheatsheet window` to filter.
 
