@@ -226,14 +226,12 @@ def login_screen(ctx, wall, bg):
     """The SDDM theme reads these files. The folder is made by install.sh and only holds colours and a picture."""
     if not os.access(LOGIN, os.W_OK):
         return
-    from PIL import ImageEnhance, ImageFilter
     im = palette.Image.open(wall)
-    im.draft("RGB", (1920, 1080))
+    im.draft("RGB", (2560, 1440))
     im = im.convert("RGB")
-    im.thumbnail((1920, 1920))
-    im = ImageEnhance.Brightness(im.filter(ImageFilter.GaussianBlur(9))).enhance(0.72)
+    im.thumbnail((2560, 2560))
     tmp = LOGIN / "fundo.tmp"
-    im.save(tmp, "JPEG", quality=88)
+    im.save(tmp, "JPEG", quality=93)
     tmp.chmod(0o644)
     tmp.rename(LOGIN / "fundo.jpg")
     write(LOGIN / "theme.conf", render("login.conf", ctx))
