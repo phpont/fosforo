@@ -109,8 +109,10 @@ fosforo pack                # repo + settings + wallpapers in one file, for the 
 
 ## standing on the shoulders of
 
-[niri](https://github.com/niri-wm/niri), [Quickshell](https://quickshell.org), [kitty](https://sw.kovidgoyal.net/kitty/), [Nerd Fonts](https://www.nerdfonts.com) (Plex Mono, Commit Mono and Departure Mono), [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) and [Pywalfox](https://github.com/Frewacom/pywalfox). the zsh config started from [gh0stzk's](https://github.com/gh0stzk/dotfiles).
+[niri](https://github.com/niri-wm/niri), [Quickshell](https://quickshell.org), [kitty](https://sw.kovidgoyal.net/kitty/), [Nerd Fonts](https://www.nerdfonts.com) (Plex Mono, Commit Mono and Departure Mono), [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) and [Pywalfox](https://github.com/Frewacom/pywalfox). the zsh and nvim configs started from [gh0stzk's](https://github.com/gh0stzk/dotfiles).
 
 wallpapers in the shots are from [Wallhaven](https://wallhaven.cc) and belong to their artists, so they're not in here. the orange sun is mine, take it.
+
+take whatever you want, it's [MIT](LICENSE). only `home/` (zsh and nvim) is [GPL-3.0](home/LICENSE), because gh0stzk's is.
 
 see you, space cowboy.
