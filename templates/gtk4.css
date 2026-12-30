@@ -106,19 +106,3 @@
     
     --shade-color: rgba(0, 0, 0, 0.36);
 }
-
-/* Files */
-.nautilus-grid-view, .nautilus-list-view, #NautilusPathBar, #NautilusQueryEditor, .floating-bar, placessidebar, .navigation-sidebar {
-    font-family: "{{font}}", monospace;
-}
-.nautilus-grid-view gridview > child, .nautilus-list-view columnview > listview > row { border-radius: 10px; }
-.nautilus-grid-view gridview > child:selected, .nautilus-list-view columnview > listview > row:selected {
-    background-color: alpha(#{{accent}}, 0.2);
-    color: #{{text}};
-    box-shadow: inset 0 0 0 1px #{{accent}};
-}
-#NautilusPathBar { background-color: #{{surface}}; box-shadow: inset 0 0 0 1px alpha(#{{accent}}, 0.35); }
-#NautilusPathButton.current-dir label { color: #{{accent}}; }
-.navigation-sidebar > row:selected { background-color: alpha(#{{accent}}, 0.18); color: #{{accent}}; box-shadow: inset 2px 0 0 0 #{{accent}}; }
-.floating-bar { background-color: #{{surface}}; border: 1px solid alpha(#{{accent}}, 0.5); }
-rubberband { background-color: alpha(#{{accent}}, 0.15); border: 1px solid #{{accent}}; border-radius: 6px; }

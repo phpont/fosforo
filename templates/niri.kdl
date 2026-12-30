@@ -37,11 +37,10 @@ window-rule {
     draw-border-with-background false
 }
 window-rule {
-    match app-id="^(kitty|fosforo.*)$"
+    match app-id="^(kitty|fosforo.*|org.gnome.Nautilus)$"
     background-effect { blur {{blur}}; }
 }
 window-rule {
-    match app-id="^org.gnome.Nautilus$"
     match app-id="^(com\\.microsoft\\.VSCode|code|Code)$"
     opacity 0.94
     background-effect { blur {{blur}}; }
