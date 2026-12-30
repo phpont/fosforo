@@ -44,6 +44,7 @@ Sheet {
             root.num("󰃇", "Corners", "radius", 0, 24, 1),
             root.num("󰕴", "Window gaps", "gaps", 0, 32, 2),
             root.num("󰅐", "Animation length", "motion", 0, 2, 0.1, v => v === 0 ? "off" : v + "×"),
+            root.sw("󱐋", "Light beams", "effects", "workspaces, focus, overview and lock"),
             { head: "text" },
             { icon: "󰛖", label: "Font", right: String(root.val("font")).replace(" Nerd Font Mono", ""), on: true, act: () => root.put("font", root.fonts[(root.fonts.indexOf(root.val("font")) + 1) % root.fonts.length]) },
             root.num("󰛂", "Menu size", "ui_size", 11, 20, 1, v => v + " px"),

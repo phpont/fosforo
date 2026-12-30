@@ -71,11 +71,16 @@ PanelWindow {
                 }
             }
         }
-        Tx { visible: title.text !== ""; text: "│"; color: Look.line; height: parent.height }
+        Tx { visible: title.full !== ""; text: "│"; color: Look.line; height: parent.height }
         Tx {
             id: title
-            text: Wm.focused?.title ?? ""
-            visible: text !== ""
+            readonly property string full: Wm.focused?.title ?? ""
+            property real shown: 1
+            readonly property int cut: Math.floor(shown * Math.min(60, full.length))
+            text: shown >= 1 ? full : full.slice(0, cut) + full.slice(cut, 60).replace(/[^ ]/g, (c, i) => "░▒▓·:=+*#%"[(i * 7 + cut) % 10])
+            Connections { target: Wm; function onRefocused() { if (Look.motion > 0) resolve.restart(); } }
+            NumberAnimation { id: resolve; target: title; property: "shown"; from: 0; to: 1; duration: Look.ms(300) }
+            visible: full !== ""
             height: parent.height
             width: Math.min(implicitWidth, 420)
             elide: Text.ElideRight

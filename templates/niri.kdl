@@ -51,7 +51,56 @@ blur {
     noise 0.025
     saturation 1.25
 }
-animations { slowdown {{slowdown}}; }
+animations {
+    slowdown {{slowdown}}
+    // The window lights up like a tube: a bright line that opens into blocks, scanlines and then the picture.
+    window-open {
+        duration-ms 320
+        curve "ease-out-expo"
+        custom-shader r"
+            float grain(vec2 c) { return fract(sin(dot(c, vec2(12.9898, 78.233)) + niri_random_seed * 7.0) * 43758.5453); }
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                float p = niri_clamped_progress;
+                float open = mix(0.012, 1.0, p);
+                vec2 uv = coords_geo.xy;
+                vec2 px = uv * size_geo.xy;
+                float edge = abs(uv.y - 0.5) * 2.0;
+                float n = grain(floor(px / vec2(8.0, 14.0)));
+                if (edge > open - n * 0.3 * (1.0 - p) * step(0.03, edge) || abs(uv.x - 0.5) * 2.0 > smoothstep(0.0, 0.35, p)) return vec4(0.0);
+                vec3 tex = niri_geo_to_tex * vec3(uv.x, 0.5 + (uv.y - 0.5) / open, 1.0);
+                vec4 color = texture2D(niri_tex, tex.st);
+                float flash = (1.0 - p) * (1.0 - p);
+                float rim = smoothstep(0.75, 1.0, edge / open) * (1.0 - p);
+                color.rgb = mix(color.rgb, vec3({{accent_rgb}}) * color.a, min(1.0, flash * 0.8 + rim));
+                color.rgb *= 1.0 - 0.4 * (1.0 - p) * step(2.0, mod(px.y, 3.0));
+                return color * smoothstep(0.0, 0.12, p);
+            }
+        "
+    }
+    window-close {
+        duration-ms 240
+        curve "ease-out-quad"
+        custom-shader r"
+            float grain(vec2 c) { return fract(sin(dot(c, vec2(12.9898, 78.233)) + niri_random_seed * 7.0) * 43758.5453); }
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                float p = niri_clamped_progress;
+                float open = max(1.0 - p * 1.25, 0.006);
+                vec2 uv = coords_geo.xy;
+                vec2 px = uv * size_geo.xy;
+                float edge = abs(uv.y - 0.5) * 2.0;
+                float n = grain(floor(px / vec2(8.0, 14.0)));
+                if (edge > open - n * 0.3 * p * step(0.03, edge)) return vec4(0.0);
+                if (abs(uv.x - 0.5) * 2.0 > 1.0 - smoothstep(0.75, 1.0, p)) return vec4(0.0);
+                vec3 tex = niri_geo_to_tex * vec3(uv.x, 0.5 + (uv.y - 0.5) / open, 1.0);
+                vec4 color = texture2D(niri_tex, tex.st);
+                float rim = smoothstep(0.75, 1.0, edge / open) * p;
+                color.rgb = mix(color.rgb, vec3({{accent_rgb}}) * color.a, min(1.0, p * p * 0.8 + rim));
+                color.rgb *= 1.0 - 0.4 * p * step(2.0, mod(px.y, 3.0));
+                return color * (1.0 - smoothstep(0.8, 1.0, p));
+            }
+        "
+    }
+}
 
 layer-rule {
     match namespace="^fosforo-drop$"

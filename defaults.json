@@ -11,6 +11,7 @@
   "glow": 0.5,
   "scanlines": 0.4,
   "motion": 1.0,
+  "effects": true,
   "terminal_crt": true,
   "theme_apps": true,
   "visualizer": true,

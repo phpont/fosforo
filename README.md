@@ -39,6 +39,10 @@ An empty workspace shows a low strip with the sky drawn in ASCII, the next 24 ho
 
 The weather comes from Open-Meteo. The place is found by nearby Wi-Fi (beaconDB, then BigDataCloud for the city name), or by IP (ipwho.is) when that fails. Wrong city? Click the weather and type the right one, it sticks to that network. Both the strip and the weather can be turned off in settings.
 
+## Motion
+
+Things move like an old tube with a beam of characters: windows, workspaces, focus, overview, lock and unlock. The beams run for a third of a second and cost nothing when idle. Turn them off with "Light beams" in settings, or change the speed with "Animation length".
+
 ## Colors
 
 `fosforo wallpaper pic.jpg` repaints everything. `fosforo mood neon` changes the mood: faithful, neon, phosphor, duotone, mist, amber.

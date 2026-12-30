@@ -19,7 +19,7 @@ Item {
     Connections {
         target: sddm
         function onLoginFailed() { stuck.stop(); scene.error = "wrong password"; scene.wrong(); scene.busy = false; scene.focusField(); }
-        function onLoginSucceeded() { stuck.stop(); scene.status = "logging in"; }
+        function onLoginSucceeded() { stuck.stop(); scene.status = "logging in"; scene.leave(); }
         function onInformationMessage(message) { scene.error = message; }
     }
     Repeater {

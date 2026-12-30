@@ -124,6 +124,7 @@ def context(p, c, wall):
             "glow_spread": round(glow * 4),
             "glow_alpha": "%02x" % round(glow * 150),
             "slowdown": round(c["motion"], 2),
+            "accent_rgb": ", ".join("%.3f" % (int(p["accent"].lstrip("#")[i:i + 2], 16) / 255) for i in (0, 2, 4)),
             "kitty_shader": STATE / "kitty-crt.pipeline" if c["terminal_crt"] else "none",
             "repo": REPO,
             "wallpaper": wall,

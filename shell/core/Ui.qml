@@ -10,6 +10,7 @@ Singleton {
     property bool caffeine: false
     property var osd: null
     signal pulse
+    signal leaving
 
     function open(name) { panel = name; }
     function close() { panel = ""; }

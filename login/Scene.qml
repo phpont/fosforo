@@ -27,6 +27,9 @@ Item {
     readonly property var weather: Codes.pick(forecast, now.getTime())
     default property alias extra: tools.data
     signal submit(string text)
+    property bool moves: true
+    // Closes the tube. The caller decides when to leave.
+    function leave() { if (moves) shut.restart(); }
     signal arrow(int d)
 
     readonly property real unit: Math.max(0.6, Math.min(width / 1920, height / 1080))
@@ -412,5 +415,17 @@ Item {
         opacity: root.awake ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 260 } }
+    }
+
+    Curtain {
+        id: tube
+        anchors.fill: parent
+        gap: root.moves ? 0 : 1
+        bg: root.bg
+        tone: root.accent
+        mono: root.mono
+        px: 12 * root.unit
+        NumberAnimation on gap { id: lit; running: root.moves; from: 0; to: 1; duration: 460; easing.type: Easing.OutCubic }
+        NumberAnimation on gap { id: shut; running: false; to: 0; duration: 220; easing.type: Easing.InCubic }
     }
 }

@@ -14,6 +14,9 @@ Scope {
     property string error: ""
     property string typed: ""
     signal wrong
+    signal leave
+    readonly property bool moves: Look.motion > 0 && !!Look.get("effects")
+    Timer { id: out; interval: root.moves ? 230 : 1; onTriggered: { root.busy = false; Ui.locked = false; } }
 
     function submit(t) {
         if (busy || t === "") return;
@@ -27,10 +30,9 @@ Scope {
         config: "login"
         onPamMessage: if (responseRequired) { respond(root.typed); root.typed = ""; }
         onCompleted: r => {
-            root.busy = false;
             root.typed = "";
-            if (r === PamResult.Success) { root.error = ""; Ui.locked = false; }
-            else { root.error = "wrong password"; root.wrong(); }
+            if (r === PamResult.Success) { root.error = ""; root.leave(); Ui.leaving(); out.restart(); }
+            else { root.busy = false; root.error = "wrong password"; root.wrong(); }
         }
         onError: { root.busy = false; root.error = "PAM error"; root.wrong(); }
     }
@@ -52,6 +54,7 @@ Scope {
                 mono: Look.font
                 pixel: Look.titleFont
                 lively: Look.lively
+                moves: root.moves
                 forecast: Weather.enabled ? Weather.data.forecast ?? "" : ""
                 picture: Look.wallpaper ? "file://" + Look.wallpaper.split("/").map(encodeURIComponent).join("/") : ""
                 who: (Quickshell.env("USER") ?? "") + "@" + host.text().trim()
@@ -63,6 +66,7 @@ Scope {
             }
             Connections {
                 target: root
+                function onLeave() { scene.leave(); }
                 function onWrong() { scene.error = root.error; scene.wrong(); scene.busy = false; scene.focusField(); }
             }
         }

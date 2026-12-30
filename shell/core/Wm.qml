@@ -11,6 +11,9 @@ Singleton {
     property int focusedId: -1
     property bool overview: false
     property bool known: false
+    property int lastFocused: -1
+    signal switched(string output, int dir)
+    signal refocused(string output, int dir)
     readonly property var focused: windows[focusedId] ?? null
     readonly property string output: (workspaces.find(w => w.is_focused) ?? {}).output ?? ""
     readonly property bool online: stream.connected
@@ -32,6 +35,8 @@ Singleton {
         if (e.WorkspacesChanged) workspaces = e.WorkspacesChanged.workspaces;
         else if (e.WorkspaceActivated) {
             const a = e.WorkspaceActivated, t = workspaces.find(w => w.id === a.id);
+            const from = t ? workspaces.find(w => w.output === t.output && w.is_active) : null;
+            if (from && from.id !== t.id) switched(t.output, t.idx > from.idx ? 1 : -1);
             if (t) workspaces = workspaces.map(w => Object.assign({}, w, {
                 is_active: w.output === t.output ? w.id === a.id : w.is_active,
                 is_focused: a.focused ? w.id === a.id : w.is_focused
@@ -41,11 +46,13 @@ Singleton {
             workspaces = workspaces.map(w => w.id === u.id ? Object.assign({}, w, { is_urgent: u.urgent }) : w);
         } else if (e.WindowsChanged) {
             const m = {};
-            e.WindowsChanged.windows.forEach(w => { m[w.id] = w; if (w.is_focused) focusedId = w.id; });
+            e.WindowsChanged.windows.forEach(w => { m[w.id] = w; if (w.is_focused) focusedId = lastFocused = w.id; });
             windows = m;
             known = true;
         } else if (e.WindowOpenedOrChanged) {
             const w = e.WindowOpenedOrChanged.window, m = Object.assign({}, windows);
+            // A new window already has its own animation.
+            if (w.is_focused && !windows[w.id]) lastFocused = w.id;
             m[w.id] = w;
             windows = m;
             if (w.is_focused) focusedId = w.id;
@@ -53,8 +60,18 @@ Singleton {
             const m = Object.assign({}, windows);
             delete m[e.WindowClosed.id];
             windows = m;
-        } else if (e.WindowFocusChanged) focusedId = e.WindowFocusChanged.id ?? -1;
-        else if (e.OverviewOpenedOrClosed) overview = e.OverviewOpenedOrClosed.is_open;
+        } else if (e.WindowLayoutsChanged) {
+            e.WindowLayoutsChanged.changes.forEach(c => { if (windows[c[0]]) windows[c[0]].layout = c[1]; });
+        } else if (e.WindowFocusChanged) {
+            focusedId = e.WindowFocusChanged.id ?? -1;
+            // Menus take the focus away for a moment, so the last real window is what counts.
+            if (focusedId < 0) return;
+            const a = windows[lastFocused], b = windows[focusedId], p = a?.layout?.pos_in_scrolling_layout, q = b?.layout?.pos_in_scrolling_layout;
+            if (a && b && a.id !== b.id && a.workspace_id === b.workspace_id)
+                refocused(workspaces.find(w => w.id === b.workspace_id)?.output ?? "", p && q ? (q[0] - p[0] || q[1] - p[1]) < 0 ? -1 : 1 : 1);
+            lastFocused = focusedId;
+        }
+        if (e.OverviewOpenedOrClosed) overview = e.OverviewOpenedOrClosed.is_open;
     }
 
     Socket {

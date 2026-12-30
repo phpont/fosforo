@@ -11,6 +11,7 @@ ShellRoot {
     Variants { model: Quickshell.screens; Wall { backdrop: true } }
     Variants { model: Quickshell.screens; Home {} }
     Variants { model: Quickshell.screens; Bar {} }
+    Variants { model: Quickshell.screens; Motion {} }
     Host {}
     Toasts {}
     Osd {}
