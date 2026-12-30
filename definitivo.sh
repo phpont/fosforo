@@ -27,7 +27,7 @@ sudo chown "$(id -u):$(id -g)" "$file"; chmod 600 "$file"
 tar --zstd -tf "$file" >/dev/null
 sudo systemctl disable --now noctalia-sddm-sync.path 2>/dev/null || true
 sudo rm -rf "${sys[@]}"
-rm -rf "${old[@]}"
+sudo rm -rf "${old[@]}"
 sudo systemctl daemon-reload
 sudo apt-get purge -y noctalia noctalia-data fonts-noctalia-tabler
 # From here on there is no other session to hand the theme files back to.
