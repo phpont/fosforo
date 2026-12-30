@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Lists the shortcuts straight from the niri config. Optional filter: fosforo-atalhos janela"""
+"""Lists the shortcuts straight from the niri config. Optional filter: fosforo-keys window"""
 import re
 import sys
 from pathlib import Path

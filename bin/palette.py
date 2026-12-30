@@ -1,7 +1,7 @@
 import math
 from PIL import Image
 
-MOODS = ("fiel", "neon", "fosforo", "duotom", "nevoa", "ambar")
+MOODS = ("faithful", "neon", "phosphor", "duotone", "mist", "amber")
 
 
 def _lin(c):
@@ -148,7 +148,7 @@ def solid_enough(bg, glare, text):
     return 1.0
 
 
-def build(path, mood="fiel"):
+def build(path, mood="faithful"):
     info = analyse(path)
     peaks = info["peaks"]
     mono = info["vivid"] < 0.012 or not peaks
@@ -166,15 +166,15 @@ def build(path, mood="fiel"):
 
     if mood == "neon":
         c1, c2, c3 = (max(c * 1.5, 0.17) if not mono else c for c in (c1, c2, c3))
-    elif mood == "nevoa":
+    elif mood == "mist":
         c1, c2, c3, cb = c1 * 0.45, c2 * 0.45, c3 * 0.45, cb * 0.7
-    elif mood == "fosforo":
+    elif mood == "phosphor":
         h2 = h3 = hb = h1
         c2, c3, cb = c1 * 0.75, c1 * 0.55, max(cb, 0.004 if mono else 0.018)
-    elif mood == "duotom":
+    elif mood == "duotone":
         h3, hb = h1, h2
         c3 = c1 * 0.6
-    elif mood == "ambar":
+    elif mood == "amber":
         mono = False
         h1, h2, h3, hb = 68.0, 48.0, 88.0, 55.0
         c1, c2, c3, cb = 0.165, 0.17, 0.13, 0.022
@@ -200,8 +200,8 @@ def build(path, mood="fiel"):
     }
     out["on_accent"] = lch_hex(0.17, min(cb * 1.5, 0.04), h1)
     out["accent_soft"] = lch_hex(0.34, c1 * 0.45, h1)
-    pull = {"fosforo": 0.55, "ambar": 0.55, "duotom": 0.4}.get(mood, 0.16)
-    cc = 0.07 if mood == "nevoa" else 0.16 if mood == "neon" else min(max(c1, 0.09), 0.14)
+    pull = {"phosphor": 0.55, "amber": 0.55, "duotone": 0.4}.get(mood, 0.16)
+    cc = 0.07 if mood == "mist" else 0.16 if mood == "neon" else min(max(c1, 0.09), 0.14)
     base = {"red": 25, "green": 148, "yellow": 88, "blue": 255, "magenta": 325, "cyan": 200}
     order = ["red", "green", "yellow", "blue", "magenta", "cyan"]
     ansi = [s2] + [readable(0.74, cc, hue_mix(base[k], h1, pull if k != "red" else pull / 3), s2, 4.6) for k in order] + [out["text"]]

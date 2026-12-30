@@ -7,6 +7,6 @@ export XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 export PATH="$repo/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 export NIRI_CONFIG="$repo/niri/config.kdl"
 rm -f "$XDG_RUNTIME_DIR/fosforo-locked"
-"$repo/bin/fosforo" aplicar
-trap '"$repo/bin/fosforo" restaurar' EXIT
+"$repo/bin/fosforo" apply
+trap '"$repo/bin/fosforo" restore' EXIT
 /usr/local/bin/niri --session --config "$NIRI_CONFIG"

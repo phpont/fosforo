@@ -7,9 +7,9 @@ Sheet {
     id: root
     implicitWidth: 760
     implicitHeight: 640
-    title: "configurações"
-    note: "fósforo"
-    hints: "↑↓ andar ── ←→ ajustar ── ↵ alternar ── esc sair"
+    title: "settings"
+    note: "fosforo"
+    hints: "↑↓ move ── ←→ adjust ── ↵ toggle ── esc close"
     Component.onCompleted: list.forceActiveFocus()
     // Keeps the slider smooth and writes the file only when it settles.
     property var draft: ({})
@@ -22,7 +22,7 @@ Sheet {
         return { icon: icon, label: label, value: (val(k) - min) / (max - min), right: fmt ? fmt(val(k)) : String(val(k)),
             slide: v => put(k, fit(min + v * (max - min))), nudge: d => put(k, fit(val(k) + d * step)), act: () => {} };
     }
-    function sw(icon, label, k, meta) { const v = val(k); return { icon: icon, label: label, meta: meta ?? "", right: v ? "[ sim ]" : "[ não ]", on: !!v, act: () => put(k, !v) }; }
+    function sw(icon, label, k, meta) { const v = val(k); return { icon: icon, label: label, meta: meta ?? "", right: v ? "[ on ]" : "[ off ]", on: !!v, act: () => put(k, !v) }; }
     readonly property var pct: v => Math.round(v * 100) + "%"
     readonly property var fonts: ["BlexMono Nerd Font Mono", "CommitMono Nerd Font Mono", "Iosevka Nerd Font Mono"]
     Rows {
@@ -31,26 +31,26 @@ Sheet {
         focus: true
         Keys.onPressed: e => { if (e.key >= Qt.Key_F1 && e.key <= Qt.Key_F6) { moods.pick(e.key - Qt.Key_F1); e.accepted = true; } else key(e); }
         items: [
-            { head: "aparência" },
+            { head: "look" },
             root.num("󰌵", "Glow", "glow", 0, 1, 0.05, root.pct),
-            root.num("󰍹", "Linhas de tubo", "scanlines", 0, 1, 0.05, root.pct),
-            root.num("󰗌", "Opacidade", "opacity", 0.5, 1, 0.02, root.pct),
-            root.sw("󰂵", "Blur atrás do vidro", "blur"),
-            root.sw("󰆍", "Fósforo no terminal", "terminal_crt"),
-            root.sw("󰎈", "Espectro na barra", "visualizer"),
-            root.sw("󰂀", "Poupar na bateria", "save_on_battery", "para espectro e planeta"),
-            { head: "forma" },
-            root.num("󰃇", "Cantos", "radius", 0, 24, 1),
-            root.num("󰕴", "Espaço entre janelas", "gaps", 0, 32, 2),
-            root.num("󰅐", "Duração das animações", "motion", 0, 2, 0.1, v => v === 0 ? "sem" : v + "×"),
-            { head: "texto" },
-            { icon: "󰛖", label: "Fonte", right: String(root.val("font")).replace(" Nerd Font Mono", ""), on: true, act: () => root.put("font", root.fonts[(root.fonts.indexOf(root.val("font")) + 1) % root.fonts.length]) },
-            root.num("󰛂", "Tamanho nos menus", "ui_size", 11, 20, 1, v => v + " px"),
-            root.num("", "Tamanho no terminal", "font_size", 8, 18, 0.5, v => v + " pt"),
-            { head: "sistema" },
-            root.sw("󰏘", "Pintar os aplicativos", "theme_apps", "GTK, Qt, Firefox, nvim…"),
-            root.num("󰌾", "Bloquear depois de", "lock_minutes", 0, 60, 1, v => v ? v + " min" : "nunca"),
-            root.num("󰶐", "Apagar a tela depois de", "screen_off_minutes", 0, 60, 1, v => v ? v + " min" : "nunca")
+            root.num("󰍹", "Scanlines", "scanlines", 0, 1, 0.05, root.pct),
+            root.num("󰗌", "Opacity", "opacity", 0.5, 1, 0.02, root.pct),
+            root.sw("󰂵", "Blur behind glass", "blur"),
+            root.sw("󰆍", "Terminal CRT glow", "terminal_crt"),
+            root.sw("󰎈", "Bar visualizer", "visualizer"),
+            root.sw("󰂀", "Save on battery", "save_on_battery", "stops visualizer and planet"),
+            { head: "shape" },
+            root.num("󰃇", "Corners", "radius", 0, 24, 1),
+            root.num("󰕴", "Window gaps", "gaps", 0, 32, 2),
+            root.num("󰅐", "Animation length", "motion", 0, 2, 0.1, v => v === 0 ? "off" : v + "×"),
+            { head: "text" },
+            { icon: "󰛖", label: "Font", right: String(root.val("font")).replace(" Nerd Font Mono", ""), on: true, act: () => root.put("font", root.fonts[(root.fonts.indexOf(root.val("font")) + 1) % root.fonts.length]) },
+            root.num("󰛂", "Menu size", "ui_size", 11, 20, 1, v => v + " px"),
+            root.num("󰞷", "Terminal size", "font_size", 8, 18, 0.5, v => v + " pt"),
+            { head: "system" },
+            root.sw("󰏘", "Theme apps", "theme_apps", "GTK, Qt, Firefox, nvim…"),
+            root.num("󰌾", "Lock after", "lock_minutes", 0, 60, 1, v => v ? v + " min" : "never"),
+            root.num("󰶐", "Screen off after", "screen_off_minutes", 0, 60, 1, v => v ? v + " min" : "never")
         ]
     }
     Moods { id: moods; anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } }

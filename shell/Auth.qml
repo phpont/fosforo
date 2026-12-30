@@ -24,8 +24,8 @@ Scope {
                 id: box
                 anchors.centerIn: parent
                 width: 520
-                title: "autorização"
-                hints: "↵ confirmar ── esc cancelar"
+                title: "authorization"
+                hints: "↵ confirm ── esc cancel"
                 tone: win.flow?.failed || win.flow?.supplementaryIsError ? Look.alert : Look.accent
                 focus: true
                 Keys.onEscapePressed: win.flow?.cancelAuthenticationRequest()
@@ -39,7 +39,7 @@ Scope {
                         width: parent.width
                         focus: true
                         secret: !(win.flow?.responseVisible ?? false)
-                        hint: win.flow?.failed ? "senha errada, tente de novo" : "senha"
+                        hint: win.flow?.failed ? "wrong password, try again" : "password"
                         onAccepted: { win.flow.submit(text); clear(); }
                         Component.onCompleted: forceActiveFocus()
                     }

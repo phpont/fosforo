@@ -5,16 +5,16 @@ set -euo pipefail
 repo=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
 entry=/usr/share/wayland-sessions/fosforo.desktop
 launcher=/usr/local/bin/fosforo-session
-if [ "$(id -u)" = 0 ]; then echo "roda sem sudo, eu peço a senha quando precisar"; exit 1; fi
+if [ "$(id -u)" = 0 ]; then echo "run it without sudo, it asks when needed"; exit 1; fi
 
 if [ "${1:-}" = remove ]; then
     sudo rm -f "$entry" "$launcher" /etc/sddm.conf.d/zzzzz-fosforo.conf
     sudo rm -rf /usr/share/sddm/themes/fosforo /var/lib/fosforo-login
     code --uninstall-extension fosforo.fosforo-theme >/dev/null 2>&1 || true
-    "$repo/bin/fosforo" restaurar
+    "$repo/bin/fosforo" restore
     rm -f "$HOME/.local/bin/fosforo" "$HOME/.local/share/nautilus-python/extensions/fosforo-colors.py"
     rm -rf "$HOME"/.local/share/icons/fosforo-*
-    echo "removido. O repo, a config e os pacotes ficaram onde estavam."
+    echo "removed. The repo, config and packages are still there."
     exit 0
 fi
 
@@ -42,7 +42,7 @@ if ! command -v quickshell >/dev/null; then
     fi
     sudo apt-get install -y -t trixie-backports quickshell
 fi
-command -v niri >/dev/null || { echo "falta o niri (26.04 ou mais novo)"; exit 1; }
+command -v niri >/dev/null || { echo "niri is missing (26.04 or newer)"; exit 1; }
 
 get() { # url sha256 destination
     local tmp; tmp=$(mktemp -d)
@@ -71,7 +71,7 @@ printf '[Theme]\nCurrent=fosforo\n' | sudo tee /etc/sddm.conf.d/zzzzz-fosforo.co
 if command -v code >/dev/null && ! ls -d "$HOME"/.vscode/extensions/fosforo.fosforo-theme-* >/dev/null 2>&1; then
     vsix=$(mktemp --suffix=.vsix)
     python3 "$repo/vscode/build.py" "$repo/templates/vscode.json" "$vsix"
-    code --install-extension "$vsix" >/dev/null 2>&1 || echo "não consegui instalar o tema do VS Code"
+    code --install-extension "$vsix" >/dev/null 2>&1 || echo "could not install the VS Code theme"
     rm -f "$vsix"
 fi
 
@@ -80,8 +80,8 @@ ln -sfn "$repo/bin/fosforo" "$HOME/.local/bin/fosforo"
 mkdir -p "$HOME/.local/share/nautilus-python/extensions"
 ln -sfn "$repo/apps/nautilus/fosforo-colors.py" "$HOME/.local/share/nautilus-python/extensions/fosforo-colors.py"
 [ -e "$HOME/.config/fosforo/config.json" ] || echo '{}' >"$HOME/.config/fosforo/config.json"
-"$repo/bin/fosforo" aplicar
+"$repo/bin/fosforo" apply
 niri validate -c "$repo/niri/config.kdl"
 sed "s|@REPO@|$repo|" "$repo/session/fosforo-session" | sudo install -m 755 /dev/stdin "$launcher"
 sudo install -m 644 "$repo/session/fosforo.desktop" "$entry"
-echo "pronto. Sai da sessão e escolhe \"Fosforo (niri)\" na tela de login."
+echo "done. Log out and pick \"Fosforo (niri)\" on the login screen."

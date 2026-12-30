@@ -111,12 +111,12 @@ binds {
     Mod+Shift+N hotkey-overlay-title="DopePad: New note" { spawn "dopepad" "--new"; }
     Mod+D hotkey-overlay-title="Launcher" { spawn-sh "fosforo-ui launcher || fuzzel --config ~/.local/state/fosforo/fuzzel.ini"; }
     Mod+Space hotkey-overlay-title="Launcher" { spawn-sh "fosforo-ui launcher || fuzzel --config ~/.local/state/fosforo/fuzzel.ini"; }
-    Mod+S hotkey-overlay-title="Configurações" { spawn-sh "fosforo-ui settings"; }
-    Mod+Shift+S hotkey-overlay-title="Painel" { spawn-sh "fosforo-ui center"; }
+    Mod+S hotkey-overlay-title="Settings" { spawn-sh "fosforo-ui settings"; }
+    Mod+Shift+S hotkey-overlay-title="Dashboard" { spawn-sh "fosforo-ui center"; }
     Mod+Shift+W hotkey-overlay-title="Wallpapers" { spawn-sh "fosforo-ui wallpaper"; }
     Mod+Ctrl+W hotkey-overlay-title="Wallhaven" { spawn-sh "fosforo-ui wallhaven"; }
-    Super+Alt+P hotkey-overlay-title="Energia" { spawn-sh "fosforo-ui power"; }
-    Mod+E hotkey-overlay-title="Arquivos: Nautilus" { spawn "nautilus" "--new-window"; }
+    Super+Alt+P hotkey-overlay-title="Power" { spawn-sh "fosforo-ui power"; }
+    Mod+E hotkey-overlay-title="Files: Nautilus" { spawn "nautilus" "--new-window"; }
     Mod+B hotkey-overlay-title="Browser: Firefox" {
         spawn "firefox";
     }
@@ -124,14 +124,14 @@ binds {
         spawn "google-chrome";
     }
     Mod+Return hotkey-overlay-title="Terminal" { spawn "fosforo-term"; }
-    Mod+Alt+D hotkey-overlay-title="Launcher reserva" { spawn-sh "fuzzel --config ~/.local/state/fosforo/fuzzel.ini"; }
+    Mod+Alt+D hotkey-overlay-title="Launcher: fallback" { spawn-sh "fuzzel --config ~/.local/state/fosforo/fuzzel.ini"; }
     Print hotkey-overlay-title="Screenshot Area: Swappy" {
         spawn-sh "grim -g \"$(slurp)\" - | swappy -f -";
     }
     Mod+Print hotkey-overlay-title="Screenshot Fullscreen to Pictures" {
         spawn-sh "mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/screenshot-$(date +%Y%m%d_%H%M%S).png";
     }
-    Super+Alt+L hotkey-overlay-title="Bloquear tela" { spawn "fosforo-lock"; }
+    Super+Alt+L hotkey-overlay-title="Lock screen" { spawn "fosforo-lock"; }
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "fosforo-ui volume up || wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "fosforo-ui volume down || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
     XF86AudioMute allow-when-locked=true { spawn-sh "fosforo-ui volume mute || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
@@ -253,12 +253,12 @@ binds {
     Ctrl+Alt+Delete { quit; }
     Mod+Shift+P { power-off-monitors; }
 
-    Mod+Alt+E hotkey-overlay-title="Arquivos: Yazi" { spawn "fosforo-term" "yazi"; }
-    Mod+Apostrophe hotkey-overlay-title="Terminal que desce" { spawn "fosforo-term" "--drop"; }
+    Mod+Alt+E hotkey-overlay-title="Files: Yazi" { spawn "fosforo-term" "yazi"; }
+    Mod+Apostrophe hotkey-overlay-title="Terminal: drop-down" { spawn "fosforo-term" "--drop"; }
     Mod+Alt+V hotkey-overlay-title="Clipboard" { spawn-sh "fosforo-ui clipboard"; }
-    Mod+N hotkey-overlay-title="Avisos" { spawn-sh "fosforo-ui notifications"; }
+    Mod+N hotkey-overlay-title="Notifications" { spawn-sh "fosforo-ui notifications"; }
     Mod+Alt+W hotkey-overlay-title="Wi-Fi" { spawn-sh "fosforo-ui wifi"; }
     Mod+Alt+B hotkey-overlay-title="Bluetooth" { spawn-sh "fosforo-ui bluetooth"; }
-    Mod+Alt+A hotkey-overlay-title="Som" { spawn-sh "fosforo-ui audio"; }
-    Mod+Alt+M hotkey-overlay-title="Monitor do sistema" { spawn "fosforo-term" "--float" "btop"; }
+    Mod+Alt+A hotkey-overlay-title="Audio" { spawn-sh "fosforo-ui audio"; }
+    Mod+Alt+M hotkey-overlay-title="System monitor" { spawn "fosforo-term" "--float" "btop"; }
 }

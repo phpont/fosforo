@@ -8,8 +8,8 @@ Sheet {
     spot: "side"
     implicitWidth: 560
     implicitHeight: list.height + 58
-    title: "som"
-    hints: "←→ volume ── ↵ mudo ou escolher ── esc sair"
+    title: "audio"
+    hints: "←→ volume ── ↵ mute or pick ── esc close"
     Component.onCompleted: list.forceActiveFocus()
     function gauge(n, icon, label) {
         return { key: "v" + n.id, icon: n.audio.muted ? "󰝟" : icon, label: label.slice(0, 24), value: n.audio.muted ? 0 : Math.min(1, n.audio.volume), on: true, right: Math.round(n.audio.volume * 100) + "%",
@@ -23,12 +23,12 @@ Sheet {
         focus: true
         Keys.onPressed: e => key(e)
         items: [].concat(
-            [{ head: "geral" }],
-            Sound.sink?.audio ? [root.gauge(Sound.sink, "󰕾", "Saída")] : [],
-            Sound.source?.audio ? [root.gauge(Sound.source, "󰍬", "Microfone")] : [],
-            Sound.streams.length ? [{ head: "aplicativos" }] : [],
+            [{ head: "levels" }],
+            Sound.sink?.audio ? [root.gauge(Sound.sink, "󰕾", "Output")] : [],
+            Sound.source?.audio ? [root.gauge(Sound.source, "󰍬", "Microphone")] : [],
+            Sound.streams.length ? [{ head: "apps" }] : [],
             Sound.streams.map(n => root.gauge(n, "󰝚", n.properties["application.name"] ?? Sound.name(n))),
-            [{ head: "saídas" }], Sound.sinks.map(n => root.dev(n, Sound.sink)),
-            [{ head: "entradas" }], Sound.sources.map(n => root.dev(n, Sound.source)))
+            [{ head: "outputs" }], Sound.sinks.map(n => root.dev(n, Sound.sink)),
+            [{ head: "inputs" }], Sound.sources.map(n => root.dev(n, Sound.source)))
     }
 }

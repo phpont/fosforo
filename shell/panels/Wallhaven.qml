@@ -9,8 +9,8 @@ Sheet {
     implicitWidth: 980
     implicitHeight: 680
     title: "wallhaven"
-    note: busy ? "buscando…" : trouble || (pics.length + " de " + total)
-    hints: "tab busca ou grade ── ↵ baixar e aplicar ── esc sair"
+    note: busy ? "searching…" : trouble || (pics.length + " of " + total)
+    hints: "tab search or grid ── ↵ download and apply ── esc close"
     property var pics: []
     property int total: 0
     property int page: 1
@@ -26,7 +26,7 @@ Sheet {
         x.onreadystatechange = () => {
             if (x.readyState !== XMLHttpRequest.DONE || mine !== ticket) return;
             busy = false;
-            if (x.status !== 200) { trouble = x.status === 429 ? "muitas buscas, espere um pouco" : "sem resposta"; return; }
+            if (x.status !== 200) { trouble = x.status === 429 ? "too many searches, wait a bit" : "no answer"; return; }
             const d = JSON.parse(x.responseText);
             total = d.meta.total;
             const got = d.data.map(p => ({ id: p.id, url: p.path, thumb: p.thumbs.large, path: "" }));
@@ -42,7 +42,7 @@ Sheet {
         property string dest: ""
         onExited: code => {
             if (code === 0) Quickshell.execDetached([Look.repo + "/bin/fosforo", "wallpaper", dest]);
-            root.trouble = code === 0 ? "aplicado" : "não consegui baixar";
+            root.trouble = code === 0 ? "applied" : "download failed";
         }
     }
     Component.onCompleted: { field.forceActiveFocus(); search(false); }
@@ -50,7 +50,7 @@ Sheet {
     Field {
         id: field
         width: parent.width
-        hint: "buscar: cidade, floresta, retro…"
+        hint: "search: city, forest, retro…"
         onTextChanged: wait.restart()
         onKeyed: e => { if (e.key === Qt.Key_Tab || e.key === Qt.Key_Down) { grid.forceActiveFocus(); e.accepted = true; } else if (e.key === Qt.Key_Return) { root.search(false); e.accepted = true; } }
     }
@@ -61,7 +61,7 @@ Sheet {
         onAtYEndChanged: if (atYEnd && count > 0 && count < root.total) root.search(true)
         onPick: it => {
             if (fetch.running) return;
-            root.trouble = "baixando " + it.id + "…";
+            root.trouble = "downloading " + it.id + "…";
             const dir = (Look.get("wallpaper_dir") ?? "").replace(/^~/, Look.home);
             fetch.dest = dir + "/" + it.url.split("/").pop();
             fetch.command = ["sh", "-c", 'mkdir -p "$2" && { [ -s "$3" ] || { curl -sfL -m 90 -o "$3.part" "$1" && mv "$3.part" "$3"; }; }', "sh", it.url, dir, fetch.dest];

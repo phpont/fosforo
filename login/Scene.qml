@@ -265,8 +265,8 @@ Item {
     }
     readonly property var moon: {
         const age = (((now.getTime() / 86400000 - 10962.76) % 29.530588) + 29.530588) % 29.530588, lit = (1 - Math.cos(age / 29.530588 * 2 * Math.PI)) / 2;
-        const name = lit < 0.03 ? "nova" : lit > 0.97 ? "cheia" : age < 14.77 ? "crescente" : "minguante";
-        return { name: "lua", value: lit, text: name, tone: accent2 };
+        const name = lit < 0.03 ? "new" : lit > 0.97 ? "full" : age < 14.77 ? "waxing" : "waning";
+        return { name: "moon", value: lit, text: name, tone: accent2 };
     }
 
     // Password: one random critter per key. They say nothing about what was typed.
@@ -335,7 +335,7 @@ Item {
         }
         Pixel {
             anchors { horizontalCenter: parent.horizontalCenter; top: team.bottom; topMargin: 26 * root.unit }
-            text: root.busy ? "verificando" + "...".slice(0, 1 + Math.floor(root.turn * 4) % 3) : root.error || root.warning || "enter para entrar ── esc para apagar"
+            text: root.busy ? "checking" + "...".slice(0, 1 + Math.floor(root.turn * 4) % 3) : root.error || root.warning || "enter to unlock ── esc to clear"
             color: root.error || root.warning ? Qt.lighter(root.alert, 1.25) : root.ink
             styleColor: root.fade(root.bg, 0.95)
             font.pixelSize: 15 * root.unit
@@ -352,7 +352,7 @@ Item {
     }
     Pixel {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 52 * root.unit }
-        text: "▸ digite para entrar"
+        text: "▸ type to unlock"
         font.pixelSize: 15 * root.unit
         opacity: !root.asking && !root.awake ? 0.35 + 0.35 * Math.sin(root.turn * 1.4) : 0
         visible: opacity > 0

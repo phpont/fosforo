@@ -18,8 +18,8 @@ Item {
     Timer { id: stuck; interval: 15000; onTriggered: scene.busy = false }
     Connections {
         target: sddm
-        function onLoginFailed() { stuck.stop(); scene.error = "senha errada"; scene.wrong(); scene.busy = false; scene.focusField(); }
-        function onLoginSucceeded() { stuck.stop(); scene.status = "entrando"; }
+        function onLoginFailed() { stuck.stop(); scene.error = "wrong password"; scene.wrong(); scene.busy = false; scene.focusField(); }
+        function onLoginSucceeded() { stuck.stop(); scene.status = "logging in"; }
         function onInformationMessage(message) { scene.error = message; }
     }
     Repeater {
@@ -64,20 +64,20 @@ Item {
         pixel: pixel.name
         picture: config.background ? "file://" + config.background : ""
         who: (root.user || "?") + (sddm.hostName ? "@" + sddm.hostName : "")
-        status: "aguardando login"
-        warning: keyboard.capsLock ? "caps lock ligado" : ""
+        status: "waiting for login"
+        warning: keyboard.capsLock ? "caps lock is on" : ""
         onSubmit: t => {
-            if (root.user === "") { busy = false; error = "nenhum usuário"; return; }
+            if (root.user === "") { busy = false; error = "no user found"; return; }
             stuck.restart();
             sddm.login(root.user, t, root.session);
         }
         onArrow: d => root.turn(d)
         Row {
             spacing: 10
-            Key { label: "◂ " + (root.sessionName || "sessão") + " ▸"; onHit: root.turn(1) }
-            Key { label: "suspender"; visible: sddm.canSuspend; onHit: sddm.suspend() }
-            Key { label: "reiniciar"; visible: sddm.canReboot; onHit: sddm.reboot() }
-            Key { label: "desligar"; visible: sddm.canPowerOff; onHit: sddm.powerOff() }
+            Key { label: "◂ " + (root.sessionName || "session") + " ▸"; onHit: root.turn(1) }
+            Key { label: "suspend"; visible: sddm.canSuspend; onHit: sddm.suspend() }
+            Key { label: "reboot"; visible: sddm.canReboot; onHit: sddm.reboot() }
+            Key { label: "shut down"; visible: sddm.canPowerOff; onHit: sddm.powerOff() }
         }
     }
     Component.onCompleted: { if (!user && userModel.count > 0) user = userModel.data(userModel.index(0, 0), Qt.UserRole + 1) ?? ""; scene.focusField(); }

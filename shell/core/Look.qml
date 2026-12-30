@@ -17,7 +17,7 @@ Singleton {
     readonly property string wallpaper: pal.wallpaper ?? ""
 
     function get(k) { return opt[k] !== undefined ? opt[k] : defaults[k]; }
-    function set(k, v) { Quickshell.execDetached([repo + "/bin/fosforo", "opcao", k, String(v)]); }
+    function set(k, v) { Quickshell.execDetached([repo + "/bin/fosforo", "set", k, String(v)]); }
 
     readonly property string font: get("font") ?? "monospace"
     readonly property string titleFont: get("title_font") ?? font

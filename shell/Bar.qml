@@ -162,7 +162,7 @@ PanelWindow {
         BarItem {
             panel: "audio"
             icon: Sound.muted ? "󰝟" : Sound.volume > 0.5 ? "󰕾" : Sound.volume > 0 ? "󰖀" : "󰕿"
-            label: Sound.muted ? "mudo" : Math.round(Sound.volume * 100) + "%"
+            label: Sound.muted ? "muted" : Math.round(Sound.volume * 100) + "%"
             tone: Sound.muted ? Look.dim : Look.text
             onScrolled: d => Sound.step(d * 0.05)
             onClicked: m => { if (m.button !== Qt.LeftButton) Sound.toggle(); }

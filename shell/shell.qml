@@ -26,7 +26,7 @@ ShellRoot {
         function locked(): bool { return Ui.locked; }
         function volume(what: string): void {
             if (what === "mute") Sound.toggle(); else Sound.step(what === "up" ? 0.05 : -0.05);
-            Ui.flash(Sound.muted ? "󰝟" : "󰕾", Sound.muted ? "mudo" : Math.round(Sound.volume * 100) + "%", Sound.muted ? 0 : Sound.volume);
+            Ui.flash(Sound.muted ? "󰝟" : "󰕾", Sound.muted ? "muted" : Math.round(Sound.volume * 100) + "%", Sound.muted ? 0 : Sound.volume);
         }
         function brightness(what: string): void {
             Machine.setBrightness(what === "up" ? 5 : -5);

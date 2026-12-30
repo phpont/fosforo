@@ -9,9 +9,9 @@ Sheet {
     spot: "side"
     implicitWidth: 480
     implicitHeight: list.height + (ask ? 50 : 0) + 118
-    title: "rede"
+    title: "network"
     note: dev?.name ?? ""
-    hints: ask ? "↵ conectar ── esc voltar" : "↵ conectar ── del esquecer ── esc sair"
+    hints: ask ? "↵ connect ── esc back" : "↵ connect ── del forget ── esc close"
     property var ask: null
     property string trouble: ""
     readonly property var dev: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
@@ -42,19 +42,19 @@ Sheet {
                 const n = items[currentIndex]?.net;
                 if (e.key === Qt.Key_Delete && n?.known) { n.forget(); e.accepted = true; } else key(e);
             }
-            items: [{ icon: Networking.wifiEnabled ? "󰤨" : "󰤭", label: "Wi-Fi", right: Networking.wifiEnabled ? "[ ligado ]" : "[ desligado ]", on: Networking.wifiEnabled, act: () => Networking.wifiEnabled = !Networking.wifiEnabled }]
+            items: [{ icon: Networking.wifiEnabled ? "󰤨" : "󰤭", label: "Wi-Fi", right: Networking.wifiEnabled ? "[ on ]" : "[ off ]", on: Networking.wifiEnabled, act: () => Networking.wifiEnabled = !Networking.wifiEnabled }]
                 .concat(root.nets.slice(0, 14).map(n => ({
                     key: "n" + n.name, net: n, icon: n.connected ? "●" : " ", label: n.name, on: n.connected,
-                    right: (n.stateChanging ? "conectando" : n.connected ? "conectada" : n.known ? "salva" : n.security === WifiSecurityType.Open ? "aberta" : "protegida") + "  " + root.bars(n.signalStrength),
+                    right: (n.stateChanging ? "connecting" : n.connected ? "connected" : n.known ? "saved" : n.security === WifiSecurityType.Open ? "open" : "secured") + "  " + root.bars(n.signalStrength),
                     act: () => root.pick(n) })))
-                .concat([{ icon: "󰒓", label: "Mais opções", meta: "nmtui", act: () => { Wm.launch(["fosforo-term", "--float", "nmtui"]); Ui.close(); } }])
+                .concat([{ icon: "󰒓", label: "More options", meta: "nmtui", act: () => { Wm.launch(["fosforo-term", "--float", "nmtui"]); Ui.close(); } }])
         }
         Field {
             id: pw
             visible: root.ask !== null
             width: parent.width
             secret: true
-            hint: "senha de " + (root.ask?.name ?? "")
+            hint: "password for " + (root.ask?.name ?? "")
             onAccepted: { root.ask.connectWithPsk(text); root.ask = null; list.forceActiveFocus(); }
             onKeyed: e => { if (e.key === Qt.Key_Escape) { root.ask = null; list.forceActiveFocus(); e.accepted = true; } }
         }
@@ -65,7 +65,7 @@ Sheet {
         delegate: Connections {
             required property var modelData
             target: modelData
-            function onConnectionFailed(reason) { root.trouble = "não conectou em " + modelData.name + ": " + ConnectionFailReason.toString(reason); }
+            function onConnectionFailed(reason) { root.trouble = "could not connect to " + modelData.name + ": " + ConnectionFailReason.toString(reason); }
         }
     }
 }

@@ -13,13 +13,13 @@ Frame {
     property string text: ""
     property string art: ""
     property bool critical: false
-    title: app || "aviso"
+    title: app || "notice"
     tone: critical ? Look.alert : here || popup ? Look.accent : Look.line
     draw: popup
     pad: 18
     implicitHeight: row.implicitHeight + 44
     onMessageChanged: if (message) {
-        app = (message.appName || "aviso").toLowerCase();
+        app = (message.appName || "notice").toLowerCase();
         head = message.summary;
         text = message.body;
         art = message.image || (message.appIcon ? Quickshell.iconPath(message.appIcon, true) : "");

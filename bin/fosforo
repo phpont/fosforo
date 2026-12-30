@@ -62,7 +62,7 @@ def config():
     except FileNotFoundError:
         pass
     except ValueError as e:
-        say("config.json inválido, usando o padrão:", e)
+        say("bad config.json, using defaults:", e)
     c["wallpaper_dir"] = os.path.expanduser(c["wallpaper_dir"])
     return c
 
@@ -79,7 +79,7 @@ def write(path, text):
 
 def set_config(key, value):
     if key not in DEFAULTS:
-        sys.exit("fosforo: opção desconhecida: " + key)
+        sys.exit("fosforo: unknown option: " + key)
     kind = type(DEFAULTS[key])
     if kind is bool:
         value = str(value).lower() in ("1", "true", "sim", "on")
@@ -127,7 +127,7 @@ def context(p, c, wall):
             "kitty_shader": STATE / "kitty-crt.pipeline" if c["terminal_crt"] else "none",
             "repo": REPO,
             "wallpaper": wall,
-            "login_wall": LOGIN / "fundo.jpg",
+            "login_wall": LOGIN / "background.jpg",
         }
     )
     return v
@@ -230,10 +230,10 @@ def login_screen(ctx, wall, bg):
     im.draft("RGB", (2560, 1440))
     im = im.convert("RGB")
     im.thumbnail((2560, 2560))
-    tmp = LOGIN / "fundo.tmp"
+    tmp = LOGIN / "background.tmp"
     im.save(tmp, "JPEG", quality=93)
     tmp.chmod(0o644)
-    tmp.rename(LOGIN / "fundo.jpg")
+    tmp.rename(LOGIN / "background.jpg")
     write(LOGIN / "theme.conf", render("login.conf", ctx))
     (LOGIN / "theme.conf").chmod(0o644)
 
@@ -307,7 +307,7 @@ def apply():
 
 def restore():
     (STATE / "nautilus.css").unlink(missing_ok=True)
-    if (STATE / "definitivo").exists():
+    if (STATE / "permanent").exists():
         return
     saved = STATE / "icon-theme"
     if saved.exists():
@@ -330,7 +330,7 @@ def thumbs():
     """Prints every wallpaper with its thumbnail, newest first, then makes the missing ones."""
     from concurrent.futures import ThreadPoolExecutor
     from hashlib import md5
-    cache = HOME / ".cache/fosforo/miniaturas"
+    cache = HOME / ".cache/fosforo/thumbs"
     cache.mkdir(parents=True, exist_ok=True)
     root = Path(config()["wallpaper_dir"]).expanduser()
     files = [f for pat in ("*", "*/*") for f in root.glob(pat) if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp") and f.is_file()]
@@ -360,14 +360,14 @@ def thumbs():
     os._exit(0)
 
 
-HELP = """uso: fosforo <comando>
-  wallpaper <imagem>    troca o wallpaper e refaz todas as cores
-  clima <nome>          fiel, neon, fosforo, duotom, nevoa, ambar
-  opcao <nome> <valor>  muda uma opção do config.json
-  aplicar               refaz os arquivos de cor
-  miniaturas            lista os wallpapers e prepara as miniaturas
-  restaurar             devolve os arquivos dos apps ao que eram
-  ui <painel>           abre um painel da interface"""
+HELP = """usage: fosforo <command>
+  wallpaper <image>   change the wallpaper and repaint everything
+  mood <name>         faithful, neon, phosphor, duotone, mist, amber
+  set <name> <value>  change an option in config.json
+  apply               rebuild the color files
+  thumbs              list wallpapers and prepare thumbnails
+  restore             put the app theme files back
+  ui <panel>          open a panel"""
 
 
 def main(a):
@@ -378,21 +378,21 @@ def main(a):
     if cmd == "wallpaper" and rest:
         img = Path(rest[0]).expanduser().absolute()
         if not img.is_file():
-            sys.exit("fosforo: imagem não encontrada: %s" % img)
+            sys.exit("fosforo: image not found: %s" % img)
         palette.Image.open(img).verify()
         write(STATE / "wallpaper", str(img) + "\n")
         apply()
-    elif cmd == "clima" and rest and rest[0] in palette.MOODS:
+    elif cmd == "mood" and rest and rest[0] in palette.MOODS:
         set_config("mood", rest[0])
         apply()
-    elif cmd == "opcao" and len(rest) == 2:
+    elif cmd == "set" and len(rest) == 2:
         set_config(*rest)
         apply()
-    elif cmd == "aplicar":
+    elif cmd == "apply":
         apply()
-    elif cmd == "miniaturas":
+    elif cmd == "thumbs":
         thumbs()
-    elif cmd == "restaurar":
+    elif cmd == "restore":
         restore()
     elif cmd == "ui" and rest:
         os.execvp("quickshell", ["quickshell", "-p", str(REPO / "shell"), "ipc", "call", "ui", "toggle", rest[0]])

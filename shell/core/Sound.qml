@@ -13,7 +13,7 @@ Singleton {
     readonly property var sinks: nodes.filter(n => n.isSink && !n.isStream)
     readonly property var sources: nodes.filter(n => !n.isSink && !n.isStream)
     readonly property var streams: nodes.filter(n => n.isStream && n.isSink)
-    function name(n) { return n ? (n.description || n.nickname || n.name) : "sem dispositivo"; }
+    function name(n) { return n ? (n.description || n.nickname || n.name) : "no device"; }
     function step(d) {
         if (!sink?.audio) return;
         sink.audio.muted = false;

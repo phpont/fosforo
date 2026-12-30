@@ -8,14 +8,14 @@ Sheet {
     id: root
     implicitWidth: 680
     implicitHeight: 74 + list.height + 30
-    title: "executar"
-    note: field.text.startsWith("=") ? "cálculo" : field.text.startsWith(">") ? "comando" : list.count + " itens"
-    hints: "↵ abrir ── = calcular ── > comando ── esc sair"
+    title: "run"
+    note: field.text.startsWith("=") ? "math" : field.text.startsWith(">") ? "command" : list.count + " items"
+    hints: "↵ open ── = math ── > command ── esc close"
     property var uses: ({})
     readonly property var places: [
-        ["󰤨", "Wi-Fi", "wifi"], ["󰂯", "Bluetooth", "bluetooth"], ["󰕾", "Som", "audio"], ["󰋩", "Wallpapers", "wallpaper"],
-        ["󰇚", "Wallhaven", "wallhaven"], ["󰒓", "Configurações do rice", "settings"], ["󰅌", "Clipboard", "clipboard"],
-        ["󰂚", "Avisos", "notifications"], ["󰕮", "Painel", "center"], ["⏻", "Energia", "power"]]
+        ["󰤨", "Wi-Fi", "wifi"], ["󰂯", "Bluetooth", "bluetooth"], ["󰕾", "Audio", "audio"], ["󰋩", "Wallpapers", "wallpaper"],
+        ["󰇚", "Wallhaven", "wallhaven"], ["󰒓", "Rice settings", "settings"], ["󰅌", "Clipboard", "clipboard"],
+        ["󰂚", "Notifications", "notifications"], ["󰕮", "Dashboard", "center"], ["⏻", "Power", "power"]]
     FileView {
         id: store
         path: Look.state + "/usage.json"
@@ -52,13 +52,13 @@ Sheet {
         const t = field.text;
         if (t.startsWith("=")) {
             const v = calc(t.slice(1));
-            return v ? [{ icon: "󰃬", label: v, right: "↵ copiar", on: true, act: () => { Quickshell.execDetached(["wl-copy", v]); Ui.close(); } }] : [];
+            return v ? [{ icon: "󰃬", label: v, right: "↵ copy", on: true, act: () => { Quickshell.execDetached(["wl-copy", v]); Ui.close(); } }] : [];
         }
         if (t.startsWith(">")) {
             const c = t.slice(1).trim();
             return c ? [
-                { icon: "", label: c, right: "↵ rodar", on: true, act: () => { Wm.launch(["sh", "-c", c]); Ui.close(); } },
-                { icon: "", label: c, key: "term", right: "no terminal", act: () => { Wm.launch(["fosforo-term", "--hold", "sh", "-c", c]); Ui.close(); } }] : [];
+                { icon: "", label: c, right: "↵ run", on: true, act: () => { Wm.launch(["sh", "-c", c]); Ui.close(); } },
+                { icon: "", label: c, key: "term", right: "in terminal", act: () => { Wm.launch(["fosforo-term", "--hold", "sh", "-c", c]); Ui.close(); } }] : [];
         }
         const q = plain(t.trim());
         const apps = Apps.list
@@ -72,7 +72,7 @@ Sheet {
     Column {
         width: parent.width
         spacing: 8
-        Field { id: field; width: parent.width; focus: true; hint: "o que vai ser?"; onKeyed: e => list.key(e); onTextChanged: list.reset(); Component.onCompleted: forceActiveFocus() }
+        Field { id: field; width: parent.width; focus: true; hint: "what will it be?"; onKeyed: e => list.key(e); onTextChanged: list.reset(); Component.onCompleted: forceActiveFocus() }
         Rows { id: list; width: parent.width; height: Math.min(12, Math.max(1, count)) * rowHeight; items: root.results }
     }
 }

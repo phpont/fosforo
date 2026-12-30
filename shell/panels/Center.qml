@@ -11,9 +11,9 @@ Sheet {
     id: root
     implicitWidth: 900
     implicitHeight: 520
-    title: "painel"
+    title: "dashboard"
     note: Qt.locale("pt_BR").toString(clock.date, "dddd, d 'de' MMMM")
-    hints: "w rede ── b bluetooth ── a som ── n avisos ── s configurar ── esc sair"
+    hints: "w wifi ── b bluetooth ── a audio ── n notifications ── s settings ── esc close"
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     property int month: 0
     Component.onCompleted: { Machine.watchers++; forceActiveFocus(); }
@@ -65,7 +65,7 @@ Sheet {
             }
             Box {
                 width: parent.width; height: 148
-                title: "máquina"
+                title: "machine"
                 Column {
                     anchors.centerIn: parent
                     spacing: 9
@@ -77,15 +77,15 @@ Sheet {
                         Tx { text: parent.t; width: 84; px: Look.size - 1 }
                     }
                     Line { name: "cpu"; v: Machine.cpu; t: Math.round(Machine.cpu * 100) + "%"; c: Machine.cpu > 0.85 ? Look.alert : Look.accent }
-                    Line { name: "memória"; v: Machine.mem; t: Machine.memGb.toFixed(1) + " GB"; c: Machine.mem > 0.9 ? Look.alert : Look.accent2 }
-                    Line { name: "calor"; v: Machine.temp / 100; t: Math.round(Machine.temp) + " °C"; c: Machine.temp > 85 ? Look.alert : Look.accent3 }
-                    Line { name: "bateria"; v: UPower.displayDevice?.percentage ?? 0; t: Math.round((UPower.displayDevice?.percentage ?? 0) * 100) + "%"; c: Look.ok }
+                    Line { name: "memory"; v: Machine.mem; t: Machine.memGb.toFixed(1) + " GB"; c: Machine.mem > 0.9 ? Look.alert : Look.accent2 }
+                    Line { name: "temp"; v: Machine.temp / 100; t: Math.round(Machine.temp) + " °C"; c: Machine.temp > 85 ? Look.alert : Look.accent3 }
+                    Line { name: "battery"; v: UPower.displayDevice?.percentage ?? 0; t: Math.round((UPower.displayDevice?.percentage ?? 0) * 100) + "%"; c: Look.ok }
                 }
             }
             Box {
                 width: parent.width; height: 118
-                title: "tocando"
-                Tx { visible: !root.player; anchors.centerIn: parent; text: "silêncio"; color: Look.dim }
+                title: "playing"
+                Tx { visible: !root.player; anchors.centerIn: parent; text: "silence"; color: Look.dim }
                 Row {
                     visible: !!root.player
                     anchors.verticalCenter: parent.verticalCenter
@@ -142,10 +142,10 @@ Sheet {
                 anchors.horizontalCenter: parent.horizontalCenter
                 Toggle { icon: "󰤨"; label: "wi-fi"; on: Networking.wifiEnabled; onHit: Ui.open("wifi") }
                 Toggle { icon: "󰂯"; label: "bluetooth"; on: Bluetooth.defaultAdapter?.enabled ?? false; onHit: Ui.open("bluetooth") }
-                Toggle { icon: "󰂛"; label: "silêncio"; on: Alerts.dnd; onHit: Alerts.dnd = !Alerts.dnd }
-                Toggle { icon: "󰅶"; label: "acordado"; on: Ui.caffeine; onHit: Ui.caffeine = !Ui.caffeine }
+                Toggle { icon: "󰂛"; label: "silence"; on: Alerts.dnd; onHit: Alerts.dnd = !Alerts.dnd }
+                Toggle { icon: "󰅶"; label: "awake"; on: Ui.caffeine; onHit: Ui.caffeine = !Ui.caffeine }
                 Toggle { icon: "󰋩"; label: "wallpaper"; on: false; onHit: Ui.open("wallpaper") }
-                Toggle { icon: "󰒓"; label: "ajustes"; on: false; onHit: Ui.open("settings") }
+                Toggle { icon: "󰒓"; label: "settings"; on: false; onHit: Ui.open("settings") }
             }
             Box {
                 width: parent.width; height: 78

@@ -8,13 +8,13 @@ Sheet {
     spot: "side"
     implicitWidth: 460
     implicitHeight: Math.min(720, 116 + (Alerts.all.length ? view.contentHeight : 60))
-    title: "avisos"
+    title: "notifications"
     note: Alerts.all.length + ""
-    hints: "↑↓ andar ── del apagar ── c limpar ── s silenciar"
+    hints: "↑↓ move ── del dismiss ── c clear ── s silence"
     Component.onCompleted: view.forceActiveFocus()
-    Tx { id: st; text: Alerts.dnd ? "󰂛 silenciado" : "󰂚 avisando"; color: Alerts.dnd ? Look.warn : Look.dim; px: Look.size - 1
+    Tx { id: st; text: Alerts.dnd ? "󰂛 silenced" : "󰂚 listening"; color: Alerts.dnd ? Look.warn : Look.dim; px: Look.size - 1
         MouseArea { anchors.fill: parent; onClicked: Alerts.dnd = !Alerts.dnd } }
-    Tx { visible: !Alerts.all.length; text: "nada por aqui"; color: Look.dim; anchors.centerIn: parent; anchors.verticalCenterOffset: 12 }
+    Tx { visible: !Alerts.all.length; text: "nothing here"; color: Look.dim; anchors.centerIn: parent; anchors.verticalCenterOffset: 12 }
     ListView {
         id: view
         anchors { fill: parent; topMargin: 30 }

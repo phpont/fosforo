@@ -20,7 +20,7 @@ Scope {
         typed = t;
         busy = true;
         error = "";
-        if (!pam.start()) { busy = false; error = "PAM não respondeu"; wrong(); }
+        if (!pam.start()) { busy = false; error = "PAM did not answer"; wrong(); }
     }
     PamContext {
         id: pam
@@ -30,9 +30,9 @@ Scope {
             root.busy = false;
             root.typed = "";
             if (r === PamResult.Success) { root.error = ""; Ui.locked = false; }
-            else { root.error = "senha errada"; root.wrong(); }
+            else { root.error = "wrong password"; root.wrong(); }
         }
-        onError: { root.busy = false; root.error = "erro no PAM"; root.wrong(); }
+        onError: { root.busy = false; root.error = "PAM error"; root.wrong(); }
     }
     WlSessionLock {
         locked: Ui.locked
@@ -54,9 +54,9 @@ Scope {
                 lively: Look.lively
                 picture: Look.wallpaper ? "file://" + Look.wallpaper.split("/").map(encodeURIComponent).join("/") : ""
                 who: (Quickshell.env("USER") ?? "") + "@" + host.text().trim()
-                status: "bloqueado às " + root.since + (Alerts.all.length ? " ── " + Alerts.all.length + (Alerts.all.length > 1 ? " avisos" : " aviso") : "")
+                status: "locked at " + root.since + (Alerts.all.length ? " ── " + Alerts.all.length + (Alerts.all.length > 1 ? " notifications" : " notification") : "")
                 playing: root.player?.isPlaying ? [root.player.trackTitle, root.player.trackArtist].filter(t => t).join(" ── ") : ""
-                gauges: UPower.displayDevice?.isLaptopBattery ? [{ name: "bateria", value: root.charge, text: Math.round(root.charge * 100) + "%" + (UPower.onBattery ? "" : " +"), tone: root.charge < 0.15 ? Look.alert : root.charge < 0.3 ? Look.warn : Look.accent }] : []
+                gauges: UPower.displayDevice?.isLaptopBattery ? [{ name: "battery", value: root.charge, text: Math.round(root.charge * 100) + "%" + (UPower.onBattery ? "" : " +"), tone: root.charge < 0.15 ? Look.alert : root.charge < 0.3 ? Look.warn : Look.accent }] : []
                 onSubmit: t => root.submit(t)
                 Component.onCompleted: focusField()
             }

@@ -9,12 +9,12 @@ Sheet {
     implicitWidth: 980
     implicitHeight: 640
     title: "wallpapers"
-    note: grid.count + " imagens"
-    hints: "↵ aplicar ── F1 a F6 clima ── w wallhaven ── esc sair"
+    note: grid.count + " images"
+    hints: "↵ apply ── F1 to F6 mood ── w wallhaven ── esc close"
     property var pics: []
     Process {
         running: true
-        command: [Look.repo + "/bin/fosforo", "miniaturas"]
+        command: [Look.repo + "/bin/fosforo", "thumbs"]
         stdout: StdioCollector {
             onStreamFinished: {
                 root.pics = text.split("\n").filter(l => l).map(l => {
