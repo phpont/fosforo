@@ -12,7 +12,7 @@ Sheet {
     implicitWidth: 900
     implicitHeight: 520
     title: "dashboard"
-    note: Qt.locale("pt_BR").toString(clock.date, "dddd, d 'de' MMMM")
+    note: Qt.locale("en_US").toString(clock.date, "dddd, d MMMM")
     hints: "w wifi ── b bluetooth ── a audio ── n notifications ── s settings ── esc close"
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     property int month: 0
@@ -113,13 +113,13 @@ Sheet {
                 width: parent.width; height: 268
                 readonly property var first: new Date(clock.date.getFullYear(), clock.date.getMonth() + root.month, 1)
                 id: cal
-                title: Qt.locale("pt_BR").toString(first, "MMMM yyyy")
+                title: Qt.locale("en_US").toString(first, "MMMM yyyy")
                 note: "← →"
                 Grid {
                     anchors.centerIn: parent
                     columns: 7
                     Repeater {
-                        model: ["D", "S", "T", "Q", "Q", "S", "S"]
+                        model: ["S", "M", "T", "W", "T", "F", "S"]
                         Tx { required property string modelData; text: modelData; width: 50; height: 26; horizontalAlignment: Text.AlignHCenter; color: Look.dim; px: Look.size - 2 }
                     }
                     Repeater {

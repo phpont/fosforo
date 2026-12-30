@@ -96,7 +96,7 @@ PanelWindow {
                 spacing: 10
                 height: parent.height
                 Glow { text: Qt.formatDateTime(clock.date, "HH:mm"); px: Look.size + 3; height: parent.height }
-                Tx { text: Qt.locale("pt_BR").toString(clock.date, "ddd d MMM"); color: Look.dim; px: Look.size - 1; height: parent.height }
+                Tx { text: Qt.locale("en_US").toString(clock.date, "ddd d MMM"); color: Look.dim; px: Look.size - 1; height: parent.height }
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ui.toggle("center") }
         }

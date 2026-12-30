@@ -199,7 +199,7 @@ Item {
                 }
             }
         }
-        Pixel { text: Qt.locale("pt_BR").toString(root.now, "dddd, d 'de' MMMM"); color: root.ink; font.pixelSize: 22 * root.unit }
+        Pixel { text: Qt.locale("en_US").toString(root.now, "dddd, d MMMM"); color: root.ink; font.pixelSize: 22 * root.unit }
     }
 
     // Bottom right: calendar and small gauges
@@ -209,7 +209,7 @@ Item {
         Column {
             anchors.right: parent.right
             spacing: 6 * root.unit
-            Pixel { text: "── " + Qt.locale("pt_BR").toString(root.now, "MMMM") + " ──"; width: days.width; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 15 * root.unit }
+            Pixel { text: "── " + Qt.locale("en_US").toString(root.now, "MMMM") + " ──"; width: days.width; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 15 * root.unit }
             Grid {
                 id: days
                 columns: 7
@@ -227,7 +227,7 @@ Item {
                         color: now ? root.accent : "transparent"
                         Mono {
                             anchors.centerIn: parent
-                            text: parent.index < 7 ? "DSTQQSS"[parent.index] : parent.d > 0 && parent.d <= days.total ? parent.d : ""
+                            text: parent.index < 7 ? "SMTWTFS"[parent.index] : parent.d > 0 && parent.d <= days.total ? parent.d : ""
                             color: parent.now ? root.bg : parent.index < 7 ? root.accent2 : root.ink
                             styleColor: parent.now ? "transparent" : root.fade(root.bg, 0.55)
                             opacity: parent.index >= 7 && parent.d < days.today ? 0.55 : 1
