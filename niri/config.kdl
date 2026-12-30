@@ -88,12 +88,10 @@ binds {
     }
     Mod+Return hotkey-overlay-title="Terminal" { spawn "fosforo-term"; }
     Mod+Alt+D hotkey-overlay-title="Launcher: fallback" { spawn-sh "fuzzel --config ~/.local/state/fosforo/fuzzel.ini"; }
-    Print hotkey-overlay-title="Screenshot Area: Swappy" {
-        spawn-sh "grim -g \"$(slurp)\" - | swappy -f -";
-    }
-    Mod+Print hotkey-overlay-title="Screenshot Fullscreen to Pictures" {
-        spawn-sh "mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/screenshot-$(date +%Y%m%d_%H%M%S).png";
-    }
+    Print hotkey-overlay-title="Screenshot: area" { spawn-sh "fosforo-ui shot area || niri msg action screenshot"; }
+    Mod+Print hotkey-overlay-title="Screenshot: whole screen" { spawn-sh "fosforo-ui shot screen || niri msg action screenshot-screen"; }
+    Alt+Print hotkey-overlay-title="Screenshot: window" { spawn-sh "fosforo-ui shot window || niri msg action screenshot-window"; }
+    Shift+Print hotkey-overlay-title="Screenshot: draw on the last one" { spawn-sh "fosforo-ui shot edit"; }
     Super+Alt+L hotkey-overlay-title="Lock screen" { spawn "fosforo-lock"; }
     Super+Alt+Z hotkey-overlay-title="Screen saver" { spawn-sh "fosforo-ui saver"; }
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "fosforo-ui volume up || wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"; }
@@ -210,8 +208,7 @@ binds {
     Mod+V       { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
     Mod+W { toggle-column-tabbed-display; }
-    Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
+    Ctrl+Print hotkey-overlay-title=null { spawn-sh "fosforo-ui shot screen || niri msg action screenshot-screen"; }
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
     Mod+Shift+E { quit; }
     Ctrl+Alt+Delete { quit; }

@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import qs.core
+import qs.shot
 
 ShellRoot {
     Variants { model: Quickshell.screens; Wall {} }
@@ -15,6 +16,9 @@ ShellRoot {
     Host {}
     Toasts {}
     Osd {}
+    Variants { model: Quickshell.screens; Picker {} }
+    Mini {}
+    Editor {}
     Variants { model: Quickshell.screens; Saver {} }
     Lock {}
     Auth {}
@@ -27,6 +31,7 @@ ShellRoot {
         function close(): void { Ui.close(); }
         function lock(): void { Ui.lock(); }
         function saver(world: string): void { Ui.rest(world); }
+        function shot(what: string): void { if (what === "edit") Shots.edit(""); else Shots.take(what || "area"); }
         function locked(): bool { return Ui.locked; }
         function volume(what: string): void {
             if (what === "mute") Sound.toggle(); else Sound.step(what === "up" ? 0.05 : -0.05);

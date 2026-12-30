@@ -1,0 +1,31 @@
+#!/usr/bin/python3
+"""crop FRAME X Y W H saves that piece as a PNG and copies it, copy FILE only copies. Both print the path."""
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+
+def copy(path):
+    with open(path, "rb") as f:
+        subprocess.run(["wl-copy", "--type", "image/png"], stdin=f, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+
+
+def crop(frame, x, y, w, h):
+    from PIL import Image
+    folder = Path.home() / "Pictures/Screenshots"
+    folder.mkdir(parents=True, exist_ok=True)
+    name = datetime.now().strftime("Screenshot from %Y-%m-%d %H-%M-%S")
+    out, n = folder / (name + ".png"), 2
+    while out.exists():
+        out, n = folder / ("%s %d.png" % (name, n)), n + 1
+    Image.open(frame).crop((x, y, x + w, y + h)).save(out, compress_level=1)
+    return out
+
+
+if sys.argv[1] == "crop":
+    path = crop(sys.argv[2], *(int(v) for v in sys.argv[3:7]))
+else:
+    path = sys.argv[2]
+print(path, flush=True)
+copy(path)

@@ -20,6 +20,8 @@ Singleton {
         actionsSupported: true
         persistenceSupported: true
         onNotification: n => {
+            // The thumbnail already says it.
+            if (n.appName === "niri" && n.summary === "Screenshot captured") return;
             n.tracked = true;
             n.closed.connect(() => root.hide(n));
             if (!root.dnd || n.urgency === NotificationUrgency.Critical)

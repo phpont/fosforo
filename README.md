@@ -42,6 +42,10 @@ leave it alone for 5 minutes and it goes somewhere else. a night city (it rains 
 
 any key or a mouse nudge brings you back. it locks underneath at 10 minutes and the show goes on. videos and the "awake" button keep it away.
 
+`Print` freezes the screen, you drag, and it's already copied and saved. the picture flies to the corner; click it and draw on it: arrows, boxes, pen, marker, text, and blur for the stuff nobody should see.
+
+![screenshot editor](assets/shots/shot.jpg)
+
 the login screen (SDDM) is the same scene as the lock. the boot can be too:
 
 | | |
@@ -83,6 +87,8 @@ log out, pick **Fosforo (niri)**, done. don't move the folder afterwards, the se
 | `Super+N` | notifications |
 | `Super+Alt+L` / `Super+Alt+P` | lock / power |
 | `Super+Alt+Z` | screen saver, right now |
+| `Print` / `Super+Print` / `Alt+Print` | screenshot: area, whole screen, window |
+| `Shift+Print` | draw on the last one |
 
 way too many to list. run `cheatsheet`, or `cheatsheet window` to filter.
 

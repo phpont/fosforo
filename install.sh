@@ -93,7 +93,7 @@ get() { # url sha256 file
 if command -v apt-get >/dev/null; then
     say "packages (Debian)"
     pkgs=(curl git unzip xz-utils fontconfig cliphist wl-clipboard brightnessctl wireplumber pipewire pipewire-pulse cava btop
-        swaylock fuzzel libglib2.0-bin libnotify-bin nautilus python3-pil python3-gi python3-nautilus grim slurp swappy playerctl
+        swaylock fuzzel libglib2.0-bin libnotify-bin nautilus python3-pil python3-gi python3-nautilus grim playerctl
         papirus-icon-theme upower network-manager bluez polkitd xdg-desktop-portal-gnome xdg-desktop-portal-gtk
         qt6-svg-plugins qt6-image-formats-plugins qt6-wayland qml6-module-qtquick qml6-module-qtquick-effects qml6-module-qtquick-shapes
         qml6-module-qtquick-window qml6-module-qtquick-controls qml6-module-qtquick-layouts
@@ -105,7 +105,7 @@ if command -v apt-get >/dev/null; then
 elif command -v pacman >/dev/null; then
     say "packages (Arch)"
     pkgs=(curl git unzip xz fontconfig niri xwayland-satellite quickshell kitty yazi cliphist wl-clipboard brightnessctl wireplumber
-        pipewire pipewire-pulse cava btop swaylock fuzzel libnotify nautilus python python-pillow python-gobject nautilus-python grim slurp swappy
+        pipewire pipewire-pulse cava btop swaylock fuzzel libnotify nautilus python python-pillow python-gobject nautilus-python grim
         playerctl papirus-icon-theme adw-gtk-theme upower networkmanager bluez polkit xdg-desktop-portal-gnome xdg-desktop-portal-gtk
         qt6-svg qt6-imageformats qt6-declarative qt6-wayland)
     installed() { pacman -Q "$1" >/dev/null 2>&1; }
@@ -115,7 +115,7 @@ elif command -v pacman >/dev/null; then
 elif command -v dnf >/dev/null; then
     say "packages (Fedora)"
     pkgs=(curl git unzip xz tar fontconfig niri xwayland-satellite quickshell kitty cliphist wl-clipboard brightnessctl wireplumber
-        pipewire-pulseaudio cava btop swaylock fuzzel libnotify nautilus python3-pillow python3-gobject nautilus-python grim slurp swappy playerctl
+        pipewire-pulseaudio cava btop swaylock fuzzel libnotify nautilus python3-pillow python3-gobject nautilus-python grim playerctl
         papirus-icon-theme adw-gtk3-theme upower NetworkManager-wifi bluez polkit xdg-desktop-portal-gnome xdg-desktop-portal-gtk
         qt6-qtsvg qt6-qtimageformats qt6-qtdeclarative qt6-qtwayland)
     installed() { rpm -q "$1" >/dev/null 2>&1; }

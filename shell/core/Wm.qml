@@ -13,6 +13,7 @@ Singleton {
     property bool known: false
     property int lastFocused: -1
     signal switched(string output, int dir)
+    signal captured(string path)
     signal refocused(string output, int dir)
     readonly property var focused: windows[focusedId] ?? null
     readonly property string output: (workspaces.find(w => w.is_focused) ?? {}).output ?? ""
@@ -71,6 +72,7 @@ Singleton {
                 refocused(workspaces.find(w => w.id === b.workspace_id)?.output ?? "", p && q ? (q[0] - p[0] || q[1] - p[1]) < 0 ? -1 : 1 : 1);
             lastFocused = focusedId;
         }
+        if (e.ScreenshotCaptured) captured(e.ScreenshotCaptured.path ?? "");
         if (e.OverviewOpenedOrClosed) overview = e.OverviewOpenedOrClosed.is_open;
     }
 
