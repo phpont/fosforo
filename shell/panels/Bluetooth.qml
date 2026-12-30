@@ -19,17 +19,17 @@ Sheet {
     Rows {
         id: list
         width: parent.width
-        height: Math.min(contentHeight, 420)
+        height: Math.min(full, 420)
         focus: true
         Keys.onPressed: e => {
-            const d = model[currentIndex]?.dev;
+            const d = items[currentIndex]?.dev;
             if (e.key === Qt.Key_Delete && d?.paired) { d.forget(); e.accepted = true; } else key(e);
         }
-        model: root.ad ? [
+        items: root.ad ? [
             { icon: "󰂯", label: "Bluetooth", right: root.ad.enabled ? "[ ligado ]" : "[ desligado ]", on: root.ad.enabled, act: () => root.ad.enabled = !root.ad.enabled },
             { icon: "󰍉", label: "Procurar aparelhos", right: root.ad.discovering ? "[ parar ]" : "", on: root.ad.discovering, act: () => root.ad.discovering = !root.ad.discovering }
         ].concat(root.devs.slice(0, 14).map(d => ({
-            dev: d, icon: d.connected ? "●" : " ", label: d.name || d.deviceName || d.address, on: d.connected,
+            key: d.address, dev: d, icon: d.connected ? "●" : " ", label: d.name || d.deviceName || d.address, on: d.connected,
             meta: d.batteryAvailable ? Math.round(d.battery * 100) + "%" : "",
             right: d.pairing ? "pareando" : d.connected ? "conectado" : d.paired ? "pareado" : "novo",
             act: () => { if (d.connected) d.disconnect(); else if (d.paired) d.connect(); else { d.trusted = true; d.pair(); } } })))

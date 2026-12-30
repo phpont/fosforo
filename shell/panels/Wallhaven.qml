@@ -31,6 +31,7 @@ Sheet {
             total = d.meta.total;
             const got = d.data.map(p => ({ id: p.id, url: p.path, thumb: p.thumbs.large, path: "" }));
             pics = more ? pics.concat(got) : got;
+            if (!more) grid.reset();
         };
         x.open("GET", "https://wallhaven.cc/api/v1/search?categories=110&purity=100&atleast=1920x1080&ratios=landscape&page=" + page
             + (q ? "&sorting=relevance&q=" + encodeURIComponent(q) : "&sorting=toplist&topRange=1M"));
@@ -56,7 +57,7 @@ Sheet {
     WallGrid {
         id: grid
         anchors { fill: parent; topMargin: 42 }
-        model: root.pics
+        items: root.pics
         onAtYEndChanged: if (atYEnd && count > 0 && count < root.total) root.search(true)
         onPick: it => {
             if (fetch.running) return;

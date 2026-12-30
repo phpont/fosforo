@@ -18,13 +18,9 @@ Sheet {
     Timer { id: save; interval: 260; onTriggered: { for (const k in root.draft) Look.set(k, root.draft[k]); wipe.restart(); } }
     Timer { id: wipe; interval: 700; onTriggered: root.draft = {} }
     function num(icon, label, k, min, max, step, fmt) {
+        const fit = n => Math.round(Math.max(min, Math.min(max, Math.round(n / step) * step)) * 100) / 100;
         return { icon: icon, label: label, value: (val(k) - min) / (max - min), right: fmt ? fmt(val(k)) : String(val(k)),
-            slide: v => {
-                let n = Math.round((min + v * (max - min)) / step) * step;
-                const cur = val(k);
-                if (n === cur && Math.abs(v - (cur - min) / (max - min)) > 0.001) n = cur + (v > (cur - min) / (max - min) ? step : -step);
-                put(k, Math.round(Math.max(min, Math.min(max, n)) * 100) / 100);
-            }, act: () => {} };
+            slide: v => put(k, fit(min + v * (max - min))), nudge: d => put(k, fit(val(k) + d * step)), act: () => {} };
     }
     function sw(icon, label, k, meta) { const v = val(k); return { icon: icon, label: label, meta: meta ?? "", right: v ? "[ sim ]" : "[ não ]", on: !!v, act: () => put(k, !v) }; }
     readonly property var pct: v => Math.round(v * 100) + "%"
@@ -34,7 +30,7 @@ Sheet {
         anchors { fill: parent; bottomMargin: 42 }
         focus: true
         Keys.onPressed: e => { if (e.key >= Qt.Key_F1 && e.key <= Qt.Key_F6) { moods.pick(e.key - Qt.Key_F1); e.accepted = true; } else key(e); }
-        model: [
+        items: [
             { head: "aparência" },
             root.num("󰌵", "Glow", "glow", 0, 1, 0.05, root.pct),
             root.num("󰍹", "Linhas de tubo", "scanlines", 0, 1, 0.05, root.pct),

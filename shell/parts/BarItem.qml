@@ -27,6 +27,7 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
         onClicked: m => { if (root.panel && m.button === Qt.LeftButton) Ui.toggle(root.panel); root.clicked(m); }
-        onWheel: w => root.scrolled(w.angleDelta.y > 0 ? 1 : -1)
+        readonly property Notch notch: Notch { onStep: d => root.scrolled(d) }
+        onWheel: w => notch.feed(w)
     }
 }

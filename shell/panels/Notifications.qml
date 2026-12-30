@@ -1,3 +1,4 @@
+import Quickshell
 import QtQuick
 import qs.core
 import qs.parts
@@ -20,10 +21,11 @@ Sheet {
         focus: true
         clip: true
         spacing: 8
-        model: Alerts.all
+        model: ScriptModel { values: Alerts.all }
+        cacheBuffer: 4000
         delegate: Toast { required property var modelData; message: modelData; width: view.width; glass: false; here: ListView.isCurrentItem }
         Keys.onPressed: e => {
-            if (e.key === Qt.Key_Delete) model[currentIndex]?.dismiss();
+            if (e.key === Qt.Key_Delete) Alerts.all[currentIndex]?.dismiss();
             else if (e.key === Qt.Key_C) Alerts.clear();
             else if (e.key === Qt.Key_S) Alerts.dnd = !Alerts.dnd;
             else return;

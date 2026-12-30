@@ -30,7 +30,7 @@ Sheet {
         id: grid
         anchors { fill: parent; bottomMargin: 42 }
         focus: true
-        model: root.pics
+        items: root.pics
         current: Look.wallpaper
         onPick: it => Quickshell.execDetached([Look.repo + "/bin/fosforo", "wallpaper", it.path])
         Keys.onPressed: e => {

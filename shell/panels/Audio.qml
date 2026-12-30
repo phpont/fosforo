@@ -12,17 +12,17 @@ Sheet {
     hints: "←→ volume ── ↵ mudo ou escolher ── esc sair"
     Component.onCompleted: list.forceActiveFocus()
     function gauge(n, icon, label) {
-        return { icon: n.audio.muted ? "󰝟" : icon, label: label.slice(0, 24), value: n.audio.muted ? 0 : Math.min(1, n.audio.volume), on: true, right: Math.round(n.audio.volume * 100) + "%",
+        return { key: "v" + n.id, icon: n.audio.muted ? "󰝟" : icon, label: label.slice(0, 24), value: n.audio.muted ? 0 : Math.min(1, n.audio.volume), on: true, right: Math.round(n.audio.volume * 100) + "%",
             act: () => n.audio.muted = !n.audio.muted, slide: v => { n.audio.muted = false; n.audio.volume = v; } };
     }
-    function dev(n, cur) { return { icon: n === cur ? "●" : "○", label: Sound.name(n), on: n === cur, act: () => Sound.use(n) }; }
+    function dev(n, cur) { return { key: "d" + n.id, icon: n === cur ? "●" : "○", label: Sound.name(n), on: n === cur, act: () => Sound.use(n) }; }
     Rows {
         id: list
         width: parent.width
-        height: Math.min(contentHeight, 560)
+        height: Math.min(full, 560)
         focus: true
         Keys.onPressed: e => key(e)
-        model: [].concat(
+        items: [].concat(
             [{ head: "geral" }],
             Sound.sink?.audio ? [root.gauge(Sound.sink, "󰕾", "Saída")] : [],
             Sound.source?.audio ? [root.gauge(Sound.source, "󰍬", "Microfone")] : [],

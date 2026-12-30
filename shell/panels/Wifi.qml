@@ -36,15 +36,15 @@ Sheet {
         Rows {
             id: list
             width: parent.width
-            height: Math.min(contentHeight, 380)
+            height: Math.min(full, 380)
             focus: true
             Keys.onPressed: e => {
-                const n = model[currentIndex]?.net;
+                const n = items[currentIndex]?.net;
                 if (e.key === Qt.Key_Delete && n?.known) { n.forget(); e.accepted = true; } else key(e);
             }
-            model: [{ icon: Networking.wifiEnabled ? "󰤨" : "󰤭", label: "Wi-Fi", right: Networking.wifiEnabled ? "[ ligado ]" : "[ desligado ]", on: Networking.wifiEnabled, act: () => Networking.wifiEnabled = !Networking.wifiEnabled }]
+            items: [{ icon: Networking.wifiEnabled ? "󰤨" : "󰤭", label: "Wi-Fi", right: Networking.wifiEnabled ? "[ ligado ]" : "[ desligado ]", on: Networking.wifiEnabled, act: () => Networking.wifiEnabled = !Networking.wifiEnabled }]
                 .concat(root.nets.slice(0, 14).map(n => ({
-                    net: n, icon: n.connected ? "●" : " ", label: n.name, on: n.connected,
+                    key: "n" + n.name, net: n, icon: n.connected ? "●" : " ", label: n.name, on: n.connected,
                     right: (n.stateChanging ? "conectando" : n.connected ? "conectada" : n.known ? "salva" : n.security === WifiSecurityType.Open ? "aberta" : "protegida") + "  " + root.bars(n.signalStrength),
                     act: () => root.pick(n) })))
                 .concat([{ icon: "󰒓", label: "Mais opções", meta: "nmtui", act: () => { Wm.launch(["fosforo-term", "--float", "nmtui"]); Ui.close(); } }])

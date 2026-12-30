@@ -27,6 +27,7 @@ Sheet {
         else return;
         e.accepted = true;
     }
+    Timer { id: dimmer; interval: 50; onTriggered: Quickshell.execDetached(["brightnessctl", "-q", "set", Math.max(1, Math.round(Machine.brightness * 100)) + "%"]) }
     SystemClock { id: clock; precision: SystemClock.Minutes }
     component Box: Frame { glass: false; draw: true; tone: Look.line; titleTone: Look.accent2; pad: 16 }
     component Toggle: Rectangle {
@@ -151,8 +152,8 @@ Sheet {
                 Column {
                     anchors.centerIn: parent
                     spacing: 6
-                    Row { spacing: 12; Tx { text: "󰕾"; color: Look.accent; width: 20 } Gauge { cells: 28; value: Sound.muted ? 0 : Sound.volume; onMoved: v => { if (Sound.sink?.audio) { Sound.sink.audio.muted = false; Sound.sink.audio.volume = v; } } } Tx { text: Math.round(Sound.volume * 100) + "%"; width: 46; px: Look.size - 1 } }
-                    Row { visible: Machine.brightness >= 0; spacing: 12; Tx { text: "󰃠"; color: Look.accent2; width: 20 } Gauge { cells: 28; tone: Look.accent2; value: Machine.brightness; onMoved: v => { Machine.brightness = v; Quickshell.execDetached(["brightnessctl", "-q", "set", Math.max(1, Math.round(v * 100)) + "%"]); } } Tx { text: Math.round(Machine.brightness * 100) + "%"; width: 46; px: Look.size - 1 } }
+                    Row { spacing: 12; Tx { text: "󰕾"; color: Look.accent; width: 20 } Gauge { cells: 28; value: Sound.muted ? 0 : Sound.volume; onNudged: d => Sound.step(d * 0.05); onMoved: v => { if (Sound.sink?.audio) { Sound.sink.audio.muted = false; Sound.sink.audio.volume = v; } } } Tx { text: Math.round(Sound.volume * 100) + "%"; width: 46; px: Look.size - 1 } }
+                    Row { visible: Machine.brightness >= 0; spacing: 12; Tx { text: "󰃠"; color: Look.accent2; width: 20 } Gauge { cells: 28; tone: Look.accent2; value: Machine.brightness; onNudged: d => moved(Math.max(0, Math.min(1, value + d * 0.05))); onMoved: v => { Machine.brightness = v; if (!dimmer.running) dimmer.start(); } } Tx { text: Math.round(Machine.brightness * 100) + "%"; width: 46; px: Look.size - 1 } }
                 }
             }
         }
