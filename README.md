@@ -34,7 +34,12 @@ not feeling the palette? there are 6 moods on top of it: `faithful`, `neon`, `ph
 | ![lock](assets/shots/lock.jpg) | ![password](assets/shots/typed.jpg) |
 | lock screen, doubles as a screen saver | your password is a bunch of little space invaders |
 
-the login screen (SDDM) is the same scene as the lock.
+the login screen (SDDM) is the same scene as the lock. the boot can be too:
+
+| | |
+|---|---|
+| ![boot menu](assets/shots/boot.jpg) | ![starting](assets/shots/starting.jpg) |
+| GRUB. the countdown sits where the clock will be | then the boot, listing what's starting |
 
 **empty workspaces** aren't empty: you get the sky outside your window in ASCII (sun, real moon phase, clouds, rain, lightning), the next 24 hours, and the git projects you touched last. click one for a terminal, right click for VS Code. open a window and it gets out of the way.
 
@@ -52,6 +57,7 @@ log out, pick **Fosforo (niri)**, done. don't move the folder afterwards, the se
 - Debian has no niri package, so it gets compiled. go grab a coffee
 - your other sessions are safe: app theme files are backed up on login and put back on logout
 - `./install.sh --home` also brings my zsh and nvim. yours get renamed to `.before-fosforo`, not deleted
+- `./install.sh --boot` themes GRUB and the boot animation (Debian only, not part of the normal install). it follows the wallpaper too. your kernel, initramfs and EFI partition aren't touched, and if the theme ever breaks you get the plain menu and it still boots. `--boot-remove` undoes it
 - `./install.sh remove` takes it all out, no hard feelings
 - for Firefox, grab the [Pywalfox](https://addons.mozilla.org/firefox/addon/pywalfox/) extension
 

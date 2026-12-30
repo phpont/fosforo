@@ -1,0 +1,111 @@
+bg = Image("background.png");
+W = Window.GetWidth();
+H = Window.GetHeight();
+if (W != bg.GetWidth() || H != bg.GetHeight()) bg = bg.Scale(W, H);
+back = Sprite(bg);
+back.SetPosition(Window.GetX(), Window.GetY(), 0);
+
+fun text(t, r, g, b) { return Image.Text(t, r, g, b, 1, "DepartureMono Nerd Font Mono @SIZE@px"); }
+fun say(sprite, t, x, y, r, g, b) {
+    sprite.SetImage(text(t, r, g, b));
+    sprite.SetPosition(x, y, 10);
+}
+
+mode = Plymouth.GetMode();
+title = "starting up";
+foot = "";
+if (mode == "shutdown") { title = "shutting down"; foot = "see you, space cowboy"; }
+if (mode == "reboot") { title = "rebooting"; }
+booting = title == "starting up";
+
+host = Sprite(); status = Sprite(); footer = Sprite();
+say(host, "┌─ @HOST@", @X@, @TOP@, @accent@);
+say(status, "└─ " + title, @X@, @TOP2@, @text@);
+if (foot != "") say(footer, foot, @X@, @FOOT@, @dim@);
+
+planet = Sprite();
+planet.SetPosition(@PX@, @PY@, 5);
+for (i = 0; i < 10; i++) digits[i] = Image("digit-" + i + ".png");
+tens = Sprite(); ones = Sprite();
+tens.SetPosition(@X@ - @PAD@, @Y@ - @PAD@, 5);
+ones.SetPosition(@X@ + @STEP@ - @PAD@, @Y@ - @PAD@, 5);
+shown = -1;
+fun percent(n) {
+    if (n <= shown) return;
+    global.shown = n;
+    tens.SetImage(digits[Math.Int(n / 10)]);
+    ones.SetImage(digits[n - Math.Int(n / 10) * 10]);
+}
+if (booting) percent(0);
+
+tick = 0;
+last = -1;
+fun refresh() {
+    n = Math.Int(tick / 5);
+    n = n - Math.Int(n / @FRAMES@) * @FRAMES@;
+    if (n != last) {
+        planet.SetImage(Image("planet-" + n + ".png"));
+        global.last = n;
+    }
+    global.tick++;
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun progress(time, p) {
+    if (booting) percent(Math.Min(99, Math.Int(p * 100)));
+}
+Plymouth.SetBootProgressFunction(progress);
+
+# What systemd is doing, last four lines.
+lines = 4;
+column = @X@;
+if (booting) column = @LIST@;
+for (i = 0; i < lines; i++) { log[i] = Sprite(); names[i] = ""; }
+mark = Sprite();
+mark.SetPosition(column, @Y@ + (lines - 1) * @ROW@, 10);
+fun service(name) {
+    name = String(name);
+    size = 0;
+    while (size < 60) {
+        if (!name.CharAt(size)) break;
+        size++;
+    }
+    if (size < 9 || size == 60) return "";
+    if (name.SubString(size - 8, size) != ".service") return "";
+    if (name.SubString(0, 8) == "systemd-" || name.SubString(0, 8) == "plymouth") return "";
+    return name.SubString(0, size - 8);
+}
+fun update(name) {
+    name = service(name);
+    if (name == "" || name == names[lines - 1]) return;
+    for (i = 0; i < lines - 1; i++) names[i] = names[i + 1];
+    names[lines - 1] = name;
+    mark.SetImage(Image("mark.png"));
+    for (i = 0; i < lines; i++) {
+        if (names[i] != "") say(log[i], names[i], column + @IN@, @Y@ + i * @ROW@ + @DROP@, @text@);
+        log[i].SetOpacity(0.25 + 0.75 * (i + 1) / lines);
+    }
+}
+Plymouth.SetUpdateStatusFunction(update);
+
+message = Sprite();
+fun show_message(t) { say(message, t, column, @Y@ - 44, @accent2@); message.SetOpacity(1); }
+fun hide_message(t) { message.SetOpacity(0); }
+Plymouth.SetDisplayMessageFunction(show_message);
+Plymouth.SetHideMessageFunction(hide_message);
+
+ask = Sprite(); typed = Sprite();
+fun prompt(question, shown_text) {
+    say(ask, question, Window.GetWidth() / 2 - 300, Window.GetHeight() / 2 - 40, @text@);
+    say(typed, shown_text + "█", Window.GetWidth() / 2 - 300, Window.GetHeight() / 2, @accent@);
+    ask.SetOpacity(1); typed.SetOpacity(1);
+}
+fun password(question, count) {
+    dots = "";
+    for (i = 0; i < count; i++) dots += "■ ";
+    prompt(question, dots);
+}
+fun normal() { ask.SetOpacity(0); typed.SetOpacity(0); }
+Plymouth.SetDisplayPasswordFunction(password);
+Plymouth.SetDisplayQuestionFunction(prompt);
+Plymouth.SetDisplayNormalFunction(normal);

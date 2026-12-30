@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch the login colours and wallpaper
+
+[Path]
+PathChanged=/var/lib/fosforo-login/theme.conf
+PathChanged=/var/lib/fosforo-login/background.jpg
+
+[Install]
+WantedBy=multi-user.target

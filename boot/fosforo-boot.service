@@ -1,0 +1,20 @@
+[Unit]
+Description=Redraw the boot theme from the wallpaper
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 1
+ExecStart=/usr/bin/python3 -I /usr/local/lib/fosforo-boot/render.py
+Nice=15
+IOSchedulingClass=idle
+MemoryMax=1G
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/boot/grub/themes/fosforo /usr/share/plymouth/themes/fosforo
+RestrictAddressFamilies=none
+SystemCallFilter=@system-service

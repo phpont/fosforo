@@ -1,6 +1,7 @@
 #!/bin/bash
 # ./install.sh          sets everything up and adds "Fosforo (niri)" to the login screen
 # ./install.sh --home   same, plus my zsh and nvim (your current ones are kept as .before-fosforo)
+# ./install.sh --boot   only the boot: GRUB menu and boot animation, same scene as the login (Debian)
 # ./install.sh remove   takes the entry out and puts your app themes back
 set -euo pipefail
 repo=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
@@ -12,7 +13,56 @@ say() { printf '\033[1;35m▸\033[0m %s\n' "$*"; }
 die() { echo "$*" >&2; exit 1; }
 [ "$(id -u)" != 0 ] || die "run it without sudo, it asks when needed"
 
+boot_remove() {
+    [ -e /etc/default/grub.d/fosforo.cfg ] || return 0
+    say "boot, back to stock"
+    sudo rm -f /etc/default/grub.d/fosforo.cfg
+    sudo /usr/sbin/update-grub
+    sudo systemctl disable --now fosforo-boot.path 2>/dev/null || true
+    sudo rm -f /etc/systemd/system/fosforo-boot.{path,service} /etc/systemd/system/plymouth-{start,poweroff,reboot,halt}.service.d/fosforo.conf
+    sudo rmdir --ignore-fail-on-non-empty /etc/systemd/system/plymouth-{start,poweroff,reboot,halt}.service.d
+    sudo rm -rf /boot/grub/themes/fosforo /usr/share/plymouth/themes/fosforo /usr/local/lib/fosforo-boot /usr/local/share/fonts/fosforo
+    sudo systemctl daemon-reload
+}
+
+# Options and pictures only. The kernel, the initramfs and the EFI partition are never touched.
+boot_install() {
+    [ -x /usr/sbin/update-grub ] && [ -d /etc/default/grub.d ] && [ -d /boot/grub ] || die "--boot only knows Debian with GRUB"
+    [ -d /var/lib/fosforo-login ] || die "run ./install.sh first, the boot copies the login"
+    [ -x /usr/sbin/plymouthd ] || sudo apt-get install -y --no-install-recommends plymouth plymouth-label
+    local lib=/usr/local/lib/fosforo-boot fonts=$HOME/.local/share/fonts/fosforo cfg=/etc/default/grub.d/fosforo.cfg new
+    say "boot theme"
+    sudo install -d -m 755 $lib /usr/local/share/fonts/fosforo /boot/grub/themes/fosforo /usr/share/plymouth/themes/fosforo
+    sudo install -m 644 "$repo"/boot/{render.py,grub.txt,plymouth.script} "$fonts/DepartureMonoNerdFontMono-Regular.otf" "$fonts/BlexMonoNerdFontMono-Bold.ttf" $lib/
+    sudo install -m 644 "$fonts/DepartureMonoNerdFontMono-Regular.otf" /usr/local/share/fonts/fosforo/
+    sudo fc-cache /usr/local/share/fonts/fosforo
+    for u in start poweroff reboot halt; do
+        sudo install -Dm 644 "$repo/boot/plymouth.conf" "/etc/systemd/system/plymouth-$u.service.d/fosforo.conf"
+    done
+    sudo install -m 644 "$repo"/boot/fosforo-boot.{path,service} /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl start fosforo-boot.service
+    sudo systemctl enable --now fosforo-boot.path
+    [ -s /boot/grub/themes/fosforo/theme.txt ] && [ -s /usr/share/plymouth/themes/fosforo/fosforo.plymouth ] || die "the theme was not drawn, boot left as it was"
+
+    say "GRUB"
+    sudo cp "$repo/boot/grub.cfg" $cfg
+    # Some laptops have a dead sensor hub that holds the boot for 10 s.
+    if sudo journalctl -k -b --no-pager | grep 'ISH: hw start failed' >/dev/null; then
+        echo 'GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT modprobe.blacklist=intel_ish_ipc"' | sudo tee -a $cfg >/dev/null
+    fi
+    new=/boot/grub/grub.cfg.fosforo
+    if sudo /usr/sbin/grub-mkconfig -o $new && sudo grub-script-check $new && sudo grep -q "initrd" $new; then
+        sudo cp -n /boot/grub/grub.cfg /boot/grub/grub.cfg.before-fosforo
+        sudo mv $new /boot/grub/grub.cfg
+    else
+        sudo rm -f $new $cfg
+        die "GRUB did not like it, boot left as it was"
+    fi
+}
+
 if [ "${1:-}" = remove ]; then
+    boot_remove
     sudo rm -f "$entry" "$launcher" /etc/sddm.conf.d/zzzzz-fosforo.conf
     sudo rm -rf "$theme" /var/lib/fosforo-login
     code --uninstall-extension fosforo.fosforo-theme >/dev/null 2>&1 || true
@@ -23,7 +73,13 @@ if [ "${1:-}" = remove ]; then
     echo "removed. The repo, config and packages are still there."
     exit 0
 fi
-case "${1:-}" in "" | --home) ;; *) sed -n '2,4s/^# //p' "$0"; exit 1 ;; esac
+if [ "${1:-}" = --boot ]; then
+    boot_install
+    echo "done, you'll see it on the next boot. ./install.sh --boot-remove undoes only this."
+    exit 0
+fi
+if [ "${1:-}" = --boot-remove ]; then boot_remove; exit 0; fi
+case "${1:-}" in "" | --home) ;; *) sed -n '2,5s/^# //p' "$0"; exit 1 ;; esac
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
