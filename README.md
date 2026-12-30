@@ -1,51 +1,95 @@
 # fosforo
 
-My niri desktop: retro terminal glow, rounded glass, and every color taken from the wallpaper.
+my niri desktop. imagine an old CRT terminal fell in love with a Cowboy Bebop DVD and they moved in together.
 
-## Install
+![empty workspace](assets/shots/empty.jpg)
 
-```
-./install.sh
-```
+the rules i made up for it:
 
-Then log out and pick **Fosforo (niri)**. Your other sessions stay as they are: app theme files are backed up on login and put back on logout.
-`./install.sh remove` undoes it. If the machine dies mid-session, `fosforo restore` puts the files back.
+- the wallpaper is the star. every single color comes from it, nothing is hardcoded
+- ASCII art everywhere, but never on the wallpaper
+- glass, glow, rounded corners, scanlines. subtle ones, i still have to read stuff
+- it has to be light. when nothing is moving, it costs nothing
 
-Made for Debian 13 with niri 26.04+.
+![animations](assets/shots/motion.gif)
 
-The lock and the login (SDDM) share one screen saver scene, `login/Scene.qml`. It only uses plain QtQuick, and SDDM falls back to its own theme if ours ever breaks.
-VS Code gets a **Fosforo** theme that recolors live.
+*(windows turn on and off like a tube, and a beam of characters follows whatever moves)*
 
-## Keys
+## swap the wallpaper, swap everything
+
+![palettes](assets/shots/palettes.jpg)
+
+terminal, bar, menus, window glow, GTK apps, Nautilus (down to the pixel folder icons), VS Code, Firefox, nvim, yazi, btop, lock and login. all live, no logout. text always stays readable too (4.5:1 contrast, minimum), even when your wallpaper is a crime.
+
+not feeling the palette? there are 6 moods on top of it: `faithful`, `neon`, `phosphor`, `duotone`, `mist`, `amber`.
+
+## the tour
 
 | | |
 |---|---|
-| Super+Space | launcher (`=` math, `>` command) |
-| Super+Enter / Super+' | terminal / drop-down terminal |
-| Super+E / Super+Alt+E | Nautilus / Yazi |
-| Super+B | Firefox |
-| Super+Q | close window |
-| Super+Alt+P / Super+Alt+L | power / lock |
-| Super+S / Super+Shift+S | settings / dashboard |
-| Super+Shift+W / Super+Ctrl+W | wallpapers / Wallhaven |
-| Super+Alt+W, B, A, V, M | wifi, bluetooth, audio, clipboard, btop |
-| Super+N | notifications |
+| ![desktop](assets/shots/desktop.jpg) | ![dashboard](assets/shots/center.jpg) |
+| terminal + Nautilus that actually looks like it belongs | dashboard, with a tiny planet that spins for no reason |
+| ![settings](assets/shots/settings.jpg) | ![wallpapers](assets/shots/wallpaper.jpg) |
+| settings, no config file needed | wallpaper picker, there's a Wallhaven search too |
+| ![lock](assets/shots/lock.jpg) | ![password](assets/shots/typed.jpg) |
+| lock screen, doubles as a screen saver | your password is a bunch of little space invaders |
 
-Run `fosforo-keys` (or `fosforo-keys word`) for the full list.
+the login screen (SDDM) is the same scene as the lock.
 
-## Empty workspaces
+**empty workspaces** aren't empty: you get the sky outside your window in ASCII (sun, real moon phase, clouds, rain, lightning), the next 24 hours, and the git projects you touched last. click one for a terminal, right click for VS Code. open a window and it gets out of the way.
 
-An empty workspace shows a low strip with the sky drawn in ASCII, the next 24 hours, and your latest git projects (click for a terminal, right click for VS Code). It fades out when a window opens. The lock and login show a smaller sky, the login from a forecast saved up to two days ahead.
+## i want it
 
-The weather comes from Open-Meteo. The place is found by nearby Wi-Fi (beaconDB, then BigDataCloud for the city name), or by IP (ipwho.is) when that fails. Wrong city? Click the weather and type the right one, it sticks to that network. Both the strip and the weather can be turned off in settings.
+```
+git clone https://github.com/phpont/fosforo
+cd fosforo
+./install.sh
+```
 
-## Motion
+log out, pick **Fosforo (niri)**, done. don't move the folder afterwards, the session runs from it.
 
-Things move like an old tube with a beam of characters: windows, workspaces, focus, overview, lock and unlock. The beams run for a third of a second and cost nothing when idle. Turn them off with "Light beams" in settings, or change the speed with "Animation length".
+- i live on **Debian 13**, that's where this thing is used every day. the installer also knows Arch and Fedora, but i don't daily drive those, so shout if something's off
+- Debian has no niri package, so it gets compiled. go grab a coffee
+- your other sessions are safe: app theme files are backed up on login and put back on logout
+- `./install.sh --home` also brings my zsh and nvim. yours get renamed to `.before-fosforo`, not deleted
+- `./install.sh remove` takes it all out, no hard feelings
+- for Firefox, grab the [Pywalfox](https://addons.mozilla.org/firefox/addon/pywalfox/) extension
 
-## Colors
+## keys
 
-`fosforo wallpaper pic.jpg` repaints everything. `fosforo mood neon` changes the mood: faithful, neon, phosphor, duotone, mist, amber.
-Text always keeps at least 4.5:1 contrast on the palette, and glass gets more solid over bright wallpapers.
+| | |
+|---|---|
+| `Super+Space` | launcher (`=` does math, `>` runs commands) |
+| `Super+Enter` / `Super+'` | terminal / terminal that drops from the top |
+| `Super+E` / `Super+Alt+E` | Nautilus / yazi |
+| `Super+Q` | close window |
+| `Super+S` / `Super+Shift+S` | settings / dashboard |
+| `Super+Shift+W` / `Super+Ctrl+W` | wallpapers / Wallhaven |
+| `Super+Alt+` `W` `B` `A` `V` `M` | wifi, bluetooth, audio, clipboard, btop |
+| `Super+N` | notifications |
+| `Super+Alt+L` / `Super+Alt+P` | lock / power |
 
-Settings live in `~/.config/fosforo/config.json` (defaults in `defaults.json`). If the interface acts up, check `~/.local/state/fosforo/shell.log`.
+way too many to list. run `cheatsheet`, or `cheatsheet window` to filter.
+
+## poking at it
+
+```
+fosforo wallpaper pic.jpg   # repaint the world
+fosforo mood neon
+fosforo pack                # repo + settings + wallpapers in one file, for the next machine
+```
+
+- your settings live in `~/.config/fosforo/config.json`, all the options are in `defaults.json`
+- keybinds and window rules are in `niri/config.kdl`, the interface is in `shell/`, the colors come from `bin/palette.py`
+- something broke? `~/.local/state/fosforo/shell.log` knows why
+- the session died and your apps kept my colors? `fosforo restore`
+
+**about the weather:** it needs to know roughly where you are, so it sends the Wi-Fi networks around you to [beaconDB](https://beacondb.net) and falls back to your IP on [ipwho.is](https://ipwho.is). the city name comes from BigDataCloud and the forecast from [Open-Meteo](https://open-meteo.com). wrong city? click the weather and type yours. don't like any of that? turn it off in settings and it stops asking.
+
+## standing on the shoulders of
+
+[niri](https://github.com/niri-wm/niri), [Quickshell](https://quickshell.org), [kitty](https://sw.kovidgoyal.net/kitty/), [Nerd Fonts](https://www.nerdfonts.com) (Plex Mono, Commit Mono and Departure Mono), [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) and [Pywalfox](https://github.com/Frewacom/pywalfox). the zsh config started from [gh0stzk's](https://github.com/gh0stzk/dotfiles).
+
+wallpapers in the shots are from [Wallhaven](https://wallhaven.cc) and belong to their artists, so they're not in here. the orange sun is mine, take it.
+
+see you, space cowboy.

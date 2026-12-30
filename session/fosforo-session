@@ -4,9 +4,9 @@ repo=@REPO@
 export FOSFORO=1 XDG_SESSION_DESKTOP=niri XDG_CURRENT_DESKTOP=niri DESKTOP_SESSION=niri
 export XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 [ -r /etc/profile.d/flatpak.sh ] && . /etc/profile.d/flatpak.sh
-export PATH="$repo/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$repo/bin:$HOME/.local/bin:$HOME/.cargo/bin:/usr/local/bin:$PATH"
 export NIRI_CONFIG="$repo/niri/config.kdl"
 rm -f "$XDG_RUNTIME_DIR/fosforo-locked"
 "$repo/bin/fosforo" apply
 trap '"$repo/bin/fosforo" restore' EXIT
-/usr/local/bin/niri --session --config "$NIRI_CONFIG"
+niri --session --config "$NIRI_CONFIG"
