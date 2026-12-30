@@ -224,6 +224,8 @@ def folder_icons(p):
         return
     color, theme = best[1], "fosforo-" + best[1]
     root = HOME / ".local/share/icons" / theme
+    if (root / "index.theme").exists() and not (root / "48x48/places/folder.svg").exists():
+        shutil.rmtree(root)
     if not (root / "index.theme").exists():
         sizes = [d for d in sorted(base.glob("*/places")) if "@" not in d.parent.name and "x" in d.parent.name]
         index = "[Icon Theme]\nName=%s\nInherits=Papirus-Dark,Adwaita,hicolor\nDirectories=%s\n" % (theme, ",".join("%s/places" % d.parent.name for d in sizes))
@@ -234,7 +236,7 @@ def folder_icons(p):
                 name = f.name.replace("-" + color, "", 1)
                 for n in {name, "inode-directory.svg"} if name == "folder.svg" else {name}:
                     if not (out / n).is_symlink():
-                        (out / n).symlink_to(f)
+                        (out / n).symlink_to(f.resolve())
             index += "\n[%s/places]\nSize=%s\nContext=Places\nType=Scalable\nMinSize=%s\nMaxSize=%s\n" % (
                 d.parent.name, d.parent.name.split("x")[0], d.parent.name.split("x")[0], 256 if d.parent.name.startswith("96") else d.parent.name.split("x")[0])
         write(root / "index.theme", index)
@@ -268,7 +270,22 @@ def editors(ctx):
         write(d / "themes/fosforo-color-theme.json", render("vscode.json", ctx))
 
 
+def refresh_files():
+    """GTK4 reads its css only at startup, so an idle Nautilus is closed to come back in the new colours."""
+    pids = list(session_pids({"nautilus"}))
+    if not pids:
+        return
+    try:
+        r = subprocess.run(["niri", "msg", "-j", "windows"], capture_output=True, text=True, timeout=3)
+        if not any((w.get("app_id") or "").endswith("Nautilus") for w in json.loads(r.stdout)):
+            for pid in pids:
+                os.kill(pid, signal.SIGTERM)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+
+
 def notify_apps():
+    refresh_files()
     for pid in session_pids({"kitty", "nvim"}):
         try:
             os.kill(pid, signal.SIGUSR1)
