@@ -51,6 +51,7 @@ FOLDERS = {
     "orange": "ee923a", "palebrown": "d1bfae", "paleorange": "eeca8f", "pink": "f06292", "red": "e25252", "teal": "16a085",
     "violet": "7e57c2", "white": "e4e4e4", "yellow": "f9bd30",
 }
+LOGIN = Path(os.environ.get("FOSFORO_LOGIN", "/var/lib/fosforo-login"))
 FIREFOX_HOST = ".mozilla/native-messaging-hosts/pywalfox.json"
 
 
@@ -130,6 +131,7 @@ def context(p, c, wall):
             "kitty_shader": STATE / "kitty-crt.pipeline" if c["terminal_crt"] else "none",
             "repo": REPO,
             "wallpaper": wall,
+            "login_wall": LOGIN / "fundo.jpg",
         }
     )
     return v
@@ -243,6 +245,29 @@ def folder_icons(p):
         gsetting("set", theme)
 
 
+def login_screen(ctx, wall, bg):
+    """The SDDM theme reads these files. The folder is made by install.sh and only holds colours and a picture."""
+    if not os.access(LOGIN, os.W_OK):
+        return
+    from PIL import ImageEnhance, ImageFilter
+    im = palette.Image.open(wall)
+    im.draft("RGB", (1920, 1080))
+    im = im.convert("RGB")
+    im.thumbnail((1920, 1920))
+    im = ImageEnhance.Brightness(im.filter(ImageFilter.GaussianBlur(9))).enhance(0.72)
+    tmp = LOGIN / "fundo.tmp"
+    im.save(tmp, "JPEG", quality=88)
+    tmp.chmod(0o644)
+    tmp.rename(LOGIN / "fundo.jpg")
+    write(LOGIN / "theme.conf", render("login.conf", ctx))
+    (LOGIN / "theme.conf").chmod(0o644)
+
+
+def editors(ctx):
+    for d in (HOME / ".vscode/extensions").glob("fosforo.fosforo-theme-*"):
+        write(d / "themes/fosforo-color-theme.json", render("vscode.json", ctx))
+
+
 def notify_apps():
     for pid in session_pids({"kitty", "nvim"}):
         try:
@@ -278,6 +303,8 @@ def apply():
         yazi_home()
         for t, dst in PRIVATE.items():
             write(STATE / dst, render(t, ctx))
+        login_screen(ctx, wall, p["bg"])
+        editors(ctx)
         # Outside our own session only the private files are written.
         if "FOSFORO" not in os.environ:
             return
@@ -303,6 +330,8 @@ def apply():
 
 
 def restore():
+    if (STATE / "definitivo").exists():
+        return
     saved = STATE / "icon-theme"
     if saved.exists():
         gsetting("set", saved.read_text().strip())

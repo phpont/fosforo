@@ -42,6 +42,7 @@ window-rule {
 }
 window-rule {
     match app-id="^org.gnome.Nautilus$"
+    match app-id="^(com\\.microsoft\\.VSCode|code|Code)$"
     opacity 0.94
     background-effect { blur {{blur}}; }
 }

@@ -13,6 +13,11 @@ Then log out and pick **Fosforo (niri)**. Your other sessions stay as they are: 
 
 Made for Debian 13 with niri 26.04+.
 
+The login screen (SDDM) gets a matching theme. It only uses plain QtQuick, and SDDM falls back to its own theme if ours ever breaks.
+VS Code gets a **Fosforo** theme that recolors live.
+
+Happy with it? `./definitivo.sh` (from inside the session) archives and removes Noctalia. `--ver` just shows what would go.
+
 ## Keys
 
 | | |
@@ -28,7 +33,7 @@ Made for Debian 13 with niri 26.04+.
 | Super+Alt+W, B, A, V, M | wifi, bluetooth, audio, clipboard, btop |
 | Super+N | notifications |
 
-The rest is in `niri/config.kdl`.
+Run `fosforo-atalhos` (or `fosforo-atalhos word`) for the full list.
 
 ## Colors
 
