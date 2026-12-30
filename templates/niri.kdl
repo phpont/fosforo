@@ -1,0 +1,61 @@
+layout {
+    gaps {{gaps}}
+    background-color "transparent"
+    focus-ring {
+        width 2
+        active-gradient from="#{{accent}}" to="#{{accent2}}" angle=135 relative-to="workspace-view"
+        inactive-color "#{{line}}90"
+        urgent-color "#{{alert}}"
+    }
+    border { off; }
+    shadow {
+        on
+        softness {{glow_soft}}
+        spread {{glow_spread}}
+        offset x=0 y=0
+        draw-behind-window false
+        color "#{{accent}}{{glow_alpha}}"
+        inactive-color "#00000070"
+    }
+    tab-indicator {
+        active-color "#{{accent}}"
+        inactive-color "#{{line}}"
+        urgent-color "#{{alert}}"
+    }
+    insert-hint { color "#{{accent}}60"; }
+}
+recent-windows {
+    highlight {
+        active-color "#{{accent}}"
+        urgent-color "#{{alert}}"
+    }
+}
+overview { backdrop-color "#{{bg}}"; }
+window-rule {
+    geometry-corner-radius {{radius}}
+    clip-to-geometry true
+    draw-border-with-background false
+}
+window-rule {
+    match app-id="^(kitty|fosforo.*)$"
+    background-effect { blur {{blur}}; }
+}
+window-rule {
+    match app-id="^org.gnome.Nautilus$"
+    opacity 0.94
+    background-effect { blur {{blur}}; }
+}
+blur {
+    passes 3
+    offset 3.0
+    noise 0.025
+    saturation 1.25
+}
+animations { slowdown {{slowdown}}; }
+
+layer-rule {
+    match namespace="^fosforo-drop$"
+    geometry-corner-radius {{radius}}
+    background-effect { blur {{blur}}; }
+    shadow { on; softness 30; spread 2; offset x=0 y=0; color "#{{accent}}66"; }
+}

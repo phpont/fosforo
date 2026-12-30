@@ -1,0 +1,55 @@
+#!/usr/bin/python3
+"""Native messaging host for the Pywalfox extension."""
+import json
+import os
+import socket
+import struct
+import sys
+import threading
+from pathlib import Path
+
+COLORS = Path.home() / ".cache/wal/colors.json"
+SOCK = Path.home() / ".local/state/fosforo/firefox.sock"
+lock = threading.Lock()
+
+
+def send(action, **kw):
+    data = json.dumps({"action": action, "success": True, **kw}).encode()
+    with lock:
+        sys.stdout.buffer.write(struct.pack("@I", len(data)) + data)
+        sys.stdout.buffer.flush()
+
+
+def colors():
+    try:
+        d = json.loads(COLORS.read_text())
+        send("action:colors", data={"colors": list(d["colors"].values()), "wallpaper": d["wallpaper"]})
+    except (OSError, ValueError, KeyError) as e:
+        send("action:colors", success=False, error=str(e))
+
+
+def listen():
+    SOCK.parent.mkdir(parents=True, exist_ok=True)
+    SOCK.unlink(missing_ok=True)
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+    s.bind(str(SOCK))
+    os.chmod(SOCK, 0o600)
+    while True:
+        s.recv(64)
+        colors()
+
+
+threading.Thread(target=listen, daemon=True).start()
+while True:
+    head = sys.stdin.buffer.read(4)
+    if len(head) < 4:
+        break
+    action = json.loads(sys.stdin.buffer.read(struct.unpack("@I", head)[0])).get("action")
+    if action == "debug:version":
+        send(action, data="2.9.0")
+        colors()
+    elif action == "action:colors":
+        colors()
+        send("theme:mode", data="dark")
+    else:
+        send("action:invalid", success=False)

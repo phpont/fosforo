@@ -1,0 +1,18 @@
+#!/bin/sh
+# Keeps the interface alive: restarts on a crash, gives up if it fails 5 times in a row.
+repo=$(dirname "$(dirname "$(readlink -f "$0")")")
+log="$HOME/.local/state/fosforo/shell.log"
+mkdir -p "${log%/*}"
+"$repo/bin/fosforo" aplicar 2>>"$log"
+"$repo/bin/fosforo" miniaturas >/dev/null 2>&1 &
+fails=0
+while [ "$fails" -lt 5 ]; do
+    start=$(date +%s)
+    # KDE's icon engine crashes outside the main thread. Apps are started by niri, so they still get it.
+    env -u QT_QPA_PLATFORMTHEME QS_ICON_THEME=Papirus-Dark QS_DISABLE_CRASH_HANDLER=1 quickshell -p "$repo/shell" >"$log" 2>&1 && exit 0
+    if [ $(($(date +%s) - start)) -gt 60 ]; then fails=0; else fails=$((fails + 1)); fi
+    sleep 1
+done
+echo "a interface caiu 5 vezes" >>"$log"
+[ -e "$XDG_RUNTIME_DIR/fosforo-locked" ] && exec swaylock -f -c 111111
+exec fosforo-term --hold tail -n 30 "$log"

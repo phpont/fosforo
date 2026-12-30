@@ -1,0 +1,397 @@
+#!/usr/bin/python3
+import fcntl
+import json
+import os
+import re
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "bin"))
+import palette  # noqa: E402
+
+HOME = Path.home()
+CONF = HOME / ".config/fosforo/config.json"
+STATE = HOME / ".local/state/fosforo"
+ORIG = STATE / "original"
+TPL = REPO / "templates"
+DEFAULTS = json.loads((REPO / "defaults.json").read_text())
+
+PRIVATE = {
+    "kitty.conf": "kitty.conf",
+    "kitty-crt.pipeline": "kitty-crt.pipeline",
+    "fuzzel.ini": "fuzzel.ini",
+    "btop.theme": "btop/btop/themes/fosforo.theme",
+    "niri.kdl": "niri.kdl",
+    "yazi.toml": "yazi/theme.toml",
+    "yazi-flavor.toml": "yazi/flavors/fosforo.yazi/flavor.toml",
+    "yazi-tmtheme.xml": "yazi/flavors/fosforo.yazi/tmtheme.xml",
+}
+
+# Files other sessions also use. The original is kept and put back on logout.
+SHARED = {
+    "gtk3.css": ".config/gtk-3.0/noctalia.css",
+    "gtk4.css": ".config/gtk-4.0/noctalia.css",
+    "nvim.lua": ".config/nvim/lua/matugen.lua",
+    "vesktop.css": ".config/vesktop/themes/noctalia.theme.css",
+    "obsidian.css": "Documents/Olympus/.obsidian/snippets/noctalia.css",
+    "opencode.json": ".config/opencode/themes/matugen.json",
+    "dopepad.env": ".config/dopepad/noctalia-theme.env",
+    "qt6ct.conf": ".config/qt6ct/colors/noctalia.conf",
+    "firefox.json": ".cache/wal/colors.json",
+}
+KDEGLOBALS = ".config/kdeglobals"
+FOLDERS = {
+    "black": "4f4f4f", "blue": "5294e2", "bluegrey": "607d8b", "brown": "ae8e6c", "carmine": "a30002", "cyan": "00bcd4",
+    "darkcyan": "45abb7", "deeporange": "eb6637", "green": "87b158", "grey": "8e8e8e", "indigo": "5c6bc0", "magenta": "ca71df",
+    "orange": "ee923a", "palebrown": "d1bfae", "paleorange": "eeca8f", "pink": "f06292", "red": "e25252", "teal": "16a085",
+    "violet": "7e57c2", "white": "e4e4e4", "yellow": "f9bd30",
+}
+FIREFOX_HOST = ".mozilla/native-messaging-hosts/pywalfox.json"
+
+
+def say(*a):
+    print("fosforo:", *a, file=sys.stderr)
+
+
+def config():
+    c = dict(DEFAULTS)
+    try:
+        c.update(json.loads(CONF.read_text()))
+    except FileNotFoundError:
+        pass
+    except ValueError as e:
+        say("config.json inválido, usando o padrão:", e)
+    c["wallpaper_dir"] = os.path.expanduser(c["wallpaper_dir"])
+    return c
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file() and path.read_text(errors="replace") == text:
+        return False
+    tmp = path.with_name(path.name + ".fosforo-tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
+    return True
+
+
+def set_config(key, value):
+    if key not in DEFAULTS:
+        sys.exit("fosforo: opção desconhecida: " + key)
+    kind = type(DEFAULTS[key])
+    if kind is bool:
+        value = str(value).lower() in ("1", "true", "sim", "on")
+    else:
+        value = kind(value)
+    try:
+        user = json.loads(CONF.read_text())
+    except (FileNotFoundError, ValueError):
+        user = {}
+    user[key] = value
+    write(CONF, json.dumps(user, indent=2, ensure_ascii=False) + "\n")
+
+
+def wallpaper(c):
+    p = STATE / "wallpaper"
+    if p.exists() and Path(p.read_text().strip()).is_file():
+        return p.read_text().strip()
+    pics = sorted(
+        str(f) for f in Path(c["wallpaper_dir"]).expanduser().glob("*") if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")
+    )
+    return pics[0] if pics else str(REPO / "assets/default.png")
+
+
+def context(p, c, wall):
+    v = {k: x[1:] for k, x in p.items() if isinstance(x, str) and x.startswith("#")}
+    v.update({"ansi%d" % i: x[1:] for i, x in enumerate(p["ansi"])})
+    v.update({k + ".rgb": ",".join(str(int(x[i:i + 2], 16)) for i in (0, 2, 4)) for k, x in list(v.items())})
+    glow = c["glow"]
+    v.update(
+        {
+            "black": "000000",
+            "font": c["font"],
+            "font_size": c["font_size"],
+            "radius": c["radius"],
+            "gaps": c["gaps"],
+            "opacity_term": round(max(c["opacity"], p["min_opacity"]), 2),
+            "blur": "true" if c["blur"] else "false",
+            "blur_term": 0,
+            "glow_term": round(glow * 0.22, 3),
+            "scan_term": round(c["scanlines"] * 0.30, 3),
+            "glow_soft": round(10 + glow * 30),
+            "glow_spread": round(glow * 4),
+            "glow_alpha": "%02x" % round(glow * 150),
+            "slowdown": round(c["motion"], 2),
+            "kitty_shader": STATE / "kitty-crt.pipeline" if c["terminal_crt"] else "none",
+            "repo": REPO,
+            "wallpaper": wall,
+        }
+    )
+    return v
+
+
+def render(name, ctx):
+    text = (TPL / name).read_text()
+    return re.sub(r"\{\{([\w.]+)\}\}", lambda m: str(ctx[m.group(1)]), text)
+
+
+def keep(rel):
+    """Copies the original aside once, so logout and uninstall can restore it."""
+    src, dst = HOME / rel, ORIG / rel
+    gone = dst.with_name(dst.name + ".absent")
+    if dst.exists() or gone.exists():
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if src.exists():
+        shutil.copy2(src, dst)
+    else:
+        gone.touch()
+
+
+def kdeglobals(ctx):
+    scheme = render("kde.colors", ctx)
+    write(HOME / ".local/share/color-schemes/fosforo.colors", scheme)
+    path = HOME / KDEGLOBALS
+    keep(KDEGLOBALS)
+    old = path.read_text() if path.exists() else ""
+
+    def split(t):
+        parts = re.split(r"(?m)^(?=\[)", t)
+        return [(x.split("\n", 1)[0].strip(), x) for x in parts if x.strip()]
+
+    new = {h: b for h, b in split(scheme) if h.startswith("[Color") or h == "[WM]"}
+    body = [b.rstrip("\n") for h, b in split(old) if h not in new]
+    text = "\n\n".join(body + [b.rstrip("\n") for b in new.values()]) + "\n"
+    if re.search(r"(?m)^ColorScheme=", text):
+        text = re.sub(r"(?m)^ColorScheme=.*$", "ColorScheme=fosforo", text)
+    else:
+        text = "[General]\nColorScheme=fosforo\n\n" + text
+    write(path, text)
+
+
+def yazi_home():
+    mine, his = STATE / "yazi", HOME / ".config/yazi"
+    mine.mkdir(parents=True, exist_ok=True)
+    lua = mine / "init.lua"
+    if lua.is_symlink() or lua.exists():
+        lua.unlink()
+    lua.symlink_to(REPO / "apps/yazi/init.lua")
+    for n in ("keymap.toml", "yazi.toml", "package.toml", "plugins"):
+        link, src = mine / n, his / n
+        if src.exists() and not link.is_symlink() and not link.exists():
+            link.symlink_to(src)
+
+
+def session_pids(names):
+    """Processes of this niri session only, never of another one."""
+    want = ("NIRI_SOCKET=" + os.environ.get("NIRI_SOCKET", "\0")).encode()
+    for d in Path("/proc").iterdir():
+        if not d.name.isdigit():
+            continue
+        try:
+            if (d / "comm").read_text().strip() in names and want in (d / "environ").read_bytes().split(b"\0"):
+                yield int(d.name)
+        except OSError:
+            pass
+
+
+def gsetting(*a):
+    r = subprocess.run(["gsettings", a[0], "org.gnome.desktop.interface", "icon-theme", *a[1:]], capture_output=True, text=True, timeout=5)
+    return r.stdout.strip().strip("'")
+
+
+def folder_icons(p):
+    """Papirus ships its folders in many colours: link the nearest one as an icon theme."""
+    base = next((d for d in (HOME / ".local/share/icons/Papirus", Path("/usr/share/icons/Papirus")) if (d / "48x48/places").is_dir()), None)
+    if not base or not shutil.which("gsettings"):
+        return
+    lch = lambda h: palette.rgb_to_lch(*(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)))
+    want = lch(p["accent"])
+    best = None
+    for name, h in FOLDERS.items():
+        l, c, hue = lch(h)
+        dist = abs(l - want[0]) + 3 * abs(c - want[1]) + (palette.hue_gap(hue, want[2]) / 90 if min(c, want[1]) > 0.03 else 0)
+        if (base / "48x48/places" / ("folder-%s.svg" % name)).exists() and (best is None or dist < best[0]):
+            best = (dist, name)
+    if not best:
+        return
+    color, theme = best[1], "fosforo-" + best[1]
+    root = HOME / ".local/share/icons" / theme
+    if not (root / "index.theme").exists():
+        sizes = [d for d in sorted(base.glob("*/places")) if "@" not in d.parent.name and "x" in d.parent.name]
+        index = "[Icon Theme]\nName=%s\nInherits=Papirus-Dark,Adwaita,hicolor\nDirectories=%s\n" % (theme, ",".join("%s/places" % d.parent.name for d in sizes))
+        for d in sizes:
+            out = root / d.parent.name / "places"
+            out.mkdir(parents=True, exist_ok=True)
+            for f in d.glob("*-%s*.svg" % color):
+                name = f.name.replace("-" + color, "", 1)
+                for n in {name, "inode-directory.svg"} if name == "folder.svg" else {name}:
+                    if not (out / n).is_symlink():
+                        (out / n).symlink_to(f)
+            index += "\n[%s/places]\nSize=%s\nContext=Places\nType=Scalable\nMinSize=%s\nMaxSize=%s\n" % (
+                d.parent.name, d.parent.name.split("x")[0], d.parent.name.split("x")[0], 256 if d.parent.name.startswith("96") else d.parent.name.split("x")[0])
+        write(root / "index.theme", index)
+    now = gsetting("get")
+    if now and not now.startswith("fosforo-"):
+        write(STATE / "icon-theme", now)
+    if now != theme:
+        gsetting("set", theme)
+
+
+def notify_apps():
+    for pid in session_pids({"kitty", "nvim"}):
+        try:
+            os.kill(pid, signal.SIGUSR1)
+        except OSError:
+            pass
+    try:
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        s.sendto(b"update", str(STATE / "firefox.sock"))
+    except OSError:
+        pass
+    if shutil.which("dopepad") and any(session_pids({"dopepad"})):
+        subprocess.run(["dopepad", "--reload-theme"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+
+
+def apply():
+    STATE.mkdir(parents=True, exist_ok=True)
+    with open(STATE / "lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        c = config()
+        wall = wallpaper(c)
+        key = [wall, os.path.getmtime(wall), c["mood"]]
+        cache = STATE / "palette.json"
+        try:
+            p = json.loads(cache.read_text())
+            if p.get("key") != key or "min_opacity" not in p:
+                raise ValueError
+        except (FileNotFoundError, ValueError):
+            p = palette.build(wall, c["mood"])
+            p["key"], p["wallpaper"] = key, wall
+            write(cache, json.dumps(p))
+        ctx = context(p, c, wall)
+        yazi_home()
+        for t, dst in PRIVATE.items():
+            write(STATE / dst, render(t, ctx))
+        # Outside our own session only the private files are written.
+        if "FOSFORO" not in os.environ:
+            return
+        if c["theme_apps"]:
+            for t, rel in SHARED.items():
+                # An app that isn't installed shouldn't get a config folder.
+                if (HOME / rel).parent.is_dir():
+                    keep(rel)
+                    write(HOME / rel, render(t, ctx))
+            kdeglobals(ctx)
+            folder_icons(p)
+            if (HOME / FIREFOX_HOST).parent.is_dir():
+                keep(FIREFOX_HOST)
+                host = {
+                    "name": "pywalfox",
+                    "description": "fosforo colours for Firefox",
+                    "path": str(REPO / "bin/fosforo-firefox"),
+                    "type": "stdio",
+                    "allowed_extensions": ["pywalfox@frewacom.org"],
+                }
+                write(HOME / FIREFOX_HOST, json.dumps(host, indent=2) + "\n")
+        notify_apps()
+
+
+def restore():
+    saved = STATE / "icon-theme"
+    if saved.exists():
+        gsetting("set", saved.read_text().strip())
+        saved.unlink()
+    if not ORIG.is_dir():
+        return
+    for f in sorted(ORIG.rglob("*")):
+        if not f.is_file():
+            continue
+        rel = f.relative_to(ORIG)
+        if f.name.endswith(".absent"):
+            (HOME / rel.with_name(rel.name[: -len(".absent")])).unlink(missing_ok=True)
+        else:
+            shutil.copy2(f, HOME / rel)
+    shutil.rmtree(ORIG)
+
+
+def thumbs():
+    """Prints every wallpaper with its thumbnail, newest first, then makes the missing ones."""
+    from concurrent.futures import ThreadPoolExecutor
+    from hashlib import md5
+    cache = HOME / ".cache/fosforo/miniaturas"
+    cache.mkdir(parents=True, exist_ok=True)
+    root = Path(config()["wallpaper_dir"]).expanduser()
+    files = [f for pat in ("*", "*/*") for f in root.glob(pat) if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp") and f.is_file()]
+    todo = []
+    for mtime, f in sorted(((f.stat().st_mtime, f) for f in files), reverse=True):
+        t = cache / (md5(("%s%s" % (f, mtime)).encode()).hexdigest() + ".jpg")
+        if not t.exists():
+            todo.append((f, t))
+        print("%s\t%s" % (f, t if t.exists() else f))
+    sys.stdout.flush()
+    os.close(1)
+
+    def make(job):
+        try:
+            im = palette.Image.open(job[0])
+            im.draft("RGB", (640, 640))
+            im = im.convert("RGB")
+            im.thumbnail((480, 480))
+            tmp = job[1].with_suffix(".tmp")
+            im.save(tmp, "JPEG", quality=85)
+            tmp.rename(job[1])
+        except (OSError, ValueError):
+            pass
+
+    with ThreadPoolExecutor(3) as pool:
+        list(pool.map(make, todo))
+    os._exit(0)
+
+
+HELP = """uso: fosforo <comando>
+  wallpaper <imagem>    troca o wallpaper e refaz todas as cores
+  clima <nome>          fiel, neon, fosforo, duotom, nevoa, ambar
+  opcao <nome> <valor>  muda uma opção do config.json
+  aplicar               refaz os arquivos de cor
+  miniaturas            lista os wallpapers e prepara as miniaturas
+  restaurar             devolve os arquivos dos apps ao que eram
+  ui <painel>           abre um painel da interface"""
+
+
+def main(a):
+    if not a:
+        print(HELP)
+        return
+    cmd, rest = a[0], a[1:]
+    if cmd == "wallpaper" and rest:
+        img = Path(rest[0]).expanduser().absolute()
+        if not img.is_file():
+            sys.exit("fosforo: imagem não encontrada: %s" % img)
+        palette.Image.open(img).verify()
+        write(STATE / "wallpaper", str(img) + "\n")
+        apply()
+    elif cmd == "clima" and rest and rest[0] in palette.MOODS:
+        set_config("mood", rest[0])
+        apply()
+    elif cmd == "opcao" and len(rest) == 2:
+        set_config(*rest)
+        apply()
+    elif cmd == "aplicar":
+        apply()
+    elif cmd == "miniaturas":
+        thumbs()
+    elif cmd == "restaurar":
+        restore()
+    elif cmd == "ui" and rest:
+        os.execvp("quickshell", ["quickshell", "-p", str(REPO / "shell"), "ipc", "call", "ui", "toggle", rest[0]])
+    else:
+        sys.exit(HELP)
+
+
+main(sys.argv[1:])

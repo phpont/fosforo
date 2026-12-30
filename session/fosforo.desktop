@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Fosforo (niri)
+Comment=Terminal retro com alma moderna
+Exec=/usr/local/bin/fosforo-session
+Type=Application
+DesktopNames=niri

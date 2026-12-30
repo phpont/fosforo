@@ -1,0 +1,6 @@
+#!/bin/sh
+# btop with the session colours, without touching ~/.config/btop.
+export XDG_CONFIG_HOME="$HOME/.local/state/fosforo/btop"
+conf="$XDG_CONFIG_HOME/btop/btop.conf"
+[ -s "$conf" ] || { mkdir -p "${conf%/*}"; printf 'color_theme = "fosforo"\ntheme_background = False\nrounded_corners = True\ngraph_symbol = "braille"\nupdate_ms = 1500\n' >"$conf"; }
+exec /usr/bin/btop "$@"

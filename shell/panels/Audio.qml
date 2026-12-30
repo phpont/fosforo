@@ -1,0 +1,34 @@
+import Quickshell
+import QtQuick
+import qs.core
+import qs.parts
+
+Sheet {
+    id: root
+    spot: "side"
+    implicitWidth: 560
+    implicitHeight: list.height + 58
+    title: "som"
+    hints: "←→ volume ── ↵ mudo ou escolher ── esc sair"
+    Component.onCompleted: list.forceActiveFocus()
+    function gauge(n, icon, label) {
+        return { icon: n.audio.muted ? "󰝟" : icon, label: label.slice(0, 24), value: n.audio.muted ? 0 : Math.min(1, n.audio.volume), on: true, right: Math.round(n.audio.volume * 100) + "%",
+            act: () => n.audio.muted = !n.audio.muted, slide: v => { n.audio.muted = false; n.audio.volume = v; } };
+    }
+    function dev(n, cur) { return { icon: n === cur ? "●" : "○", label: Sound.name(n), on: n === cur, act: () => Sound.use(n) }; }
+    Rows {
+        id: list
+        width: parent.width
+        height: Math.min(contentHeight, 560)
+        focus: true
+        Keys.onPressed: e => key(e)
+        model: [].concat(
+            [{ head: "geral" }],
+            Sound.sink?.audio ? [root.gauge(Sound.sink, "󰕾", "Saída")] : [],
+            Sound.source?.audio ? [root.gauge(Sound.source, "󰍬", "Microfone")] : [],
+            Sound.streams.length ? [{ head: "aplicativos" }] : [],
+            Sound.streams.map(n => root.gauge(n, "󰝚", n.properties["application.name"] ?? Sound.name(n))),
+            [{ head: "saídas" }], Sound.sinks.map(n => root.dev(n, Sound.sink)),
+            [{ head: "entradas" }], Sound.sources.map(n => root.dev(n, Sound.source)))
+    }
+}

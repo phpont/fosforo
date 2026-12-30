@@ -1,0 +1,5 @@
+#!/bin/sh
+# Falls back to swaylock if the interface did not confirm the lock.
+ui="$(dirname "$(readlink -f "$0")")/fosforo-ui"
+timeout 2 "$ui" lock && [ "$(timeout 2 "$ui" locked)" = true ] && exit 0
+exec swaylock -f -c 111111

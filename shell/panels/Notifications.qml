@@ -1,0 +1,33 @@
+import QtQuick
+import qs.core
+import qs.parts
+
+Sheet {
+    id: root
+    spot: "side"
+    implicitWidth: 460
+    implicitHeight: Math.min(720, 116 + (Alerts.all.length ? view.contentHeight : 60))
+    title: "avisos"
+    note: Alerts.all.length + ""
+    hints: "↑↓ andar ── del apagar ── c limpar ── s silenciar"
+    Component.onCompleted: view.forceActiveFocus()
+    Tx { id: st; text: Alerts.dnd ? "󰂛 silenciado" : "󰂚 avisando"; color: Alerts.dnd ? Look.warn : Look.dim; px: Look.size - 1
+        MouseArea { anchors.fill: parent; onClicked: Alerts.dnd = !Alerts.dnd } }
+    Tx { visible: !Alerts.all.length; text: "nada por aqui"; color: Look.dim; anchors.centerIn: parent; anchors.verticalCenterOffset: 12 }
+    ListView {
+        id: view
+        anchors { fill: parent; topMargin: 30 }
+        focus: true
+        clip: true
+        spacing: 8
+        model: Alerts.all
+        delegate: Toast { required property var modelData; message: modelData; width: view.width; glass: false; here: ListView.isCurrentItem }
+        Keys.onPressed: e => {
+            if (e.key === Qt.Key_Delete) model[currentIndex]?.dismiss();
+            else if (e.key === Qt.Key_C) Alerts.clear();
+            else if (e.key === Qt.Key_S) Alerts.dnd = !Alerts.dnd;
+            else return;
+            e.accepted = true;
+        }
+    }
+}

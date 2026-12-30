@@ -1,0 +1,21 @@
+{
+  "mood": "fiel",
+  "font": "BlexMono Nerd Font Mono",
+  "title_font": "DepartureMono Nerd Font Mono",
+  "font_size": 11.0,
+  "ui_size": 14,
+  "radius": 12,
+  "gaps": 12,
+  "opacity": 0.82,
+  "blur": true,
+  "glow": 0.5,
+  "scanlines": 0.4,
+  "motion": 1.0,
+  "terminal_crt": true,
+  "theme_apps": true,
+  "visualizer": true,
+  "save_on_battery": true,
+  "wallpaper_dir": "~/Pictures/Wallpapers",
+  "lock_minutes": 10,
+  "screen_off_minutes": 11
+}

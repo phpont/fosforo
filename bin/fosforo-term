@@ -1,0 +1,15 @@
+#!/bin/sh
+repo=$(dirname "$(dirname "$(readlink -f "$0")")")
+state="$HOME/.local/state/fosforo"
+export KITTY_CONFIG_DIRECTORY="$repo/apps/kitty"
+export YAZI_CONFIG_HOME="$state/yazi"
+kitty="$HOME/.local/opt/kitty/bin/kitty"
+[ -x "$kitty" ] || kitty=$(command -v kitty) || exec alacritty
+case "$1" in
+    --drop) exec "${kitty%/*}/kitten" quick-access-terminal --config "$repo/apps/kitty/quick.conf" ;;
+    --float) shift; set -- --class fosforo-float "$@" ;;
+    --hold) shift; set -- --hold "$@" ;;
+    -*) ;;
+    ?*) set -- "$@" ;;
+esac
+exec "$kitty" "$@"
