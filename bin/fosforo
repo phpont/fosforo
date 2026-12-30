@@ -270,22 +270,7 @@ def editors(ctx):
         write(d / "themes/fosforo-color-theme.json", render("vscode.json", ctx))
 
 
-def refresh_files():
-    """GTK4 reads its css only at startup, so an idle Nautilus is closed to come back in the new colours."""
-    pids = list(session_pids({"nautilus"}))
-    if not pids:
-        return
-    try:
-        r = subprocess.run(["niri", "msg", "-j", "windows"], capture_output=True, text=True, timeout=3)
-        if not any((w.get("app_id") or "").endswith("Nautilus") for w in json.loads(r.stdout)):
-            for pid in pids:
-                os.kill(pid, signal.SIGTERM)
-    except (OSError, ValueError, subprocess.TimeoutExpired):
-        pass
-
-
 def notify_apps():
-    refresh_files()
     for pid in session_pids({"kitty", "nvim"}):
         try:
             os.kill(pid, signal.SIGUSR1)

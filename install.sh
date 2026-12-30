@@ -12,7 +12,7 @@ if [ "${1:-}" = remove ]; then
     sudo rm -rf /usr/share/sddm/themes/fosforo /var/lib/fosforo-login
     code --uninstall-extension fosforo.fosforo-theme >/dev/null 2>&1 || true
     "$repo/bin/fosforo" restaurar
-    rm -f "$HOME/.local/bin/fosforo"
+    rm -f "$HOME/.local/bin/fosforo" "$HOME/.local/share/nautilus-python/extensions/fosforo-colors.py"
     rm -rf "$HOME"/.local/share/icons/fosforo-*
     echo "removido. O repo, a config e os pacotes ficaram onde estavam."
     exit 0
@@ -30,7 +30,9 @@ has swaylock swaylock
 has fuzzel fuzzel
 has curl curl
 has gsettings libglib2.0-bin
+has nautilus nautilus
 /usr/bin/python3 -c 'import PIL' 2>/dev/null || need+=(python3-pil)
+/usr/bin/python3 -c 'import gi; gi.require_version("Nautilus", "4.0")' 2>/dev/null || need+=(python3-nautilus)
 [ ${#need[@]} = 0 ] || sudo apt-get install -y "${need[@]}"
 if ! command -v quickshell >/dev/null; then
     if ! apt-cache policy quickshell | grep -q backports; then
@@ -75,6 +77,8 @@ fi
 
 mkdir -p "$HOME/.local/bin" "$HOME/.config/fosforo"
 ln -sfn "$repo/bin/fosforo" "$HOME/.local/bin/fosforo"
+mkdir -p "$HOME/.local/share/nautilus-python/extensions"
+ln -sfn "$repo/apps/nautilus/fosforo-colors.py" "$HOME/.local/share/nautilus-python/extensions/fosforo-colors.py"
 [ -e "$HOME/.config/fosforo/config.json" ] || echo '{}' >"$HOME/.config/fosforo/config.json"
 "$repo/bin/fosforo" aplicar
 niri validate -c "$repo/niri/config.kdl"

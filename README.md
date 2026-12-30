@@ -24,7 +24,7 @@ Happy with it? `./definitivo.sh` (from inside the session) archives and removes 
 |---|---|
 | Super+Space | launcher (`=` math, `>` command) |
 | Super+Enter / Super+' | terminal / drop-down terminal |
-| Super+E / Super+Alt+E | Yazi / Nautilus |
+| Super+E / Super+Alt+E | Nautilus / Yazi |
 | Super+B | Firefox |
 | Super+Q | close window |
 | Super+Alt+P / Super+Alt+L | power / lock |
