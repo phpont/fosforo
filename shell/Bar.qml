@@ -100,6 +100,7 @@ PanelWindow {
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ui.toggle("center") }
         }
+        BarItem { visible: Weather.ready; panel: "weather"; icon: Weather.icon(Weather.now.code, Weather.now.day); label: Weather.deg(Weather.now.temp); tone: Look.dim }
         Tx {
             id: viz
             readonly property bool on: !!(Look.get("visualizer") && bar.player?.isPlaying && Look.lively)

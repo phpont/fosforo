@@ -14,7 +14,7 @@ Sheet {
     property var uses: ({})
     readonly property var places: [
         ["󰤨", "Wi-Fi", "wifi"], ["󰂯", "Bluetooth", "bluetooth"], ["󰕾", "Audio", "audio"], ["󰋩", "Wallpapers", "wallpaper"],
-        ["󰇚", "Wallhaven", "wallhaven"], ["󰒓", "Rice settings", "settings"], ["󰅌", "Clipboard", "clipboard"],
+        ["󰇚", "Wallhaven", "wallhaven"], ["󰒓", "Rice settings", "settings"], ["󰅌", "Clipboard", "clipboard"], ["󰖐", "Weather", "weather"],
         ["󰂚", "Notifications", "notifications"], ["󰕮", "Dashboard", "center"], ["⏻", "Power", "power"]]
     FileView {
         id: store

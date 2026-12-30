@@ -9,6 +9,7 @@ import qs.core
 ShellRoot {
     Variants { model: Quickshell.screens; Wall {} }
     Variants { model: Quickshell.screens; Wall { backdrop: true } }
+    Variants { model: Quickshell.screens; Home {} }
     Variants { model: Quickshell.screens; Bar {} }
     Host {}
     Toasts {}

@@ -33,6 +33,12 @@ VS Code gets a **Fosforo** theme that recolors live.
 
 Run `fosforo-keys` (or `fosforo-keys word`) for the full list.
 
+## Empty workspaces
+
+An empty workspace shows a low strip with the sky drawn in ASCII, the next 24 hours, and your latest git projects (click for a terminal, right click for VS Code). It fades out when a window opens.
+
+The weather comes from Open-Meteo. The place is found by nearby Wi-Fi (beaconDB, then BigDataCloud for the city name), or by IP (ipwho.is) when that fails. Wrong city? Click the weather and type the right one, it sticks to that network. Both the strip and the weather can be turned off in settings.
+
 ## Colors
 
 `fosforo wallpaper pic.jpg` repaints everything. `fosforo mood neon` changes the mood: faithful, neon, phosphor, duotone, mist, amber.

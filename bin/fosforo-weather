@@ -1,0 +1,152 @@
+#!/usr/bin/python3
+"""Weather for wherever the laptop is.
+fosforo-weather               update ~/.local/state/fosforo/weather.json
+fosforo-weather search <city> print matches as JSON
+fosforo-weather here <lat> <lon> <name>   use this place on the current network
+fosforo-weather auto          forget the place saved for the current network
+"""
+import fcntl
+import json
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+STATE = Path.home() / ".local/state/fosforo"
+OUT, PLACES = STATE / "weather.json", STATE / "places.json"
+CONF = Path.home() / ".config/fosforo/config.json"
+
+
+def fetch(url, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data, {"User-Agent": "weather-widget/1.0", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.load(r)
+
+
+def load(path):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False))
+    tmp.chmod(0o600)
+    tmp.rename(path)
+
+
+def nmcli(*a):
+    try:
+        return subprocess.run(["nmcli", "-t", *a], capture_output=True, text=True, timeout=8).stdout.splitlines()
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+
+
+def network():
+    for line in nmcli("-f", "UUID,TYPE", "connection", "show", "--active"):
+        uuid, _, kind = line.partition(":")
+        if "wireless" in kind or "ethernet" in kind:
+            return uuid
+    return ""
+
+
+def by_wifi():
+    """Access points in range, matched against the open beaconDB. Needs at least two."""
+    aps = []
+    for line in nmcli("-e", "yes", "-f", "BSSID,SIGNAL,SSID", "dev", "wifi", "list", "--rescan", "no"):
+        mac, signal, ssid = line.replace("\\:", "\0").split(":", 2)
+        mac = mac.replace("\0", ":").lower()
+        # Phones and people who opted out don't count.
+        if ssid.endswith(("_nomap", "_optout")) or int(mac[:2], 16) & 2:
+            continue
+        aps.append({"macAddress": mac, "signalStrength": int(signal) // 2 - 100})
+    if len(aps) < 2:
+        return None
+    r = fetch("https://api.beacondb.net/v1/geolocate", {"wifiAccessPoints": aps[:20], "considerIp": False})
+    if r["accuracy"] > 5000:
+        return None
+    lat, lon = round(r["location"]["lat"], 2), round(r["location"]["lng"], 2)
+    old = load(OUT).get("place", {})
+    if old.get("lat") == lat and old.get("lon") == lon and old.get("name"):
+        return dict(old, how="wifi")
+    g = fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en&latitude=%s&longitude=%s" % (lat, lon))
+    return {"lat": lat, "lon": lon, "name": g.get("city") or g.get("locality") or "here", "how": "wifi"}
+
+
+def by_ip():
+    r = fetch("https://ipwho.is/?fields=success,city,latitude,longitude")
+    if not r.get("success"):
+        raise ValueError("no location for this address")
+    return {"lat": round(r["latitude"], 2), "lon": round(r["longitude"], 2), "name": r["city"], "how": "ip"}
+
+
+def locate():
+    mine = load(PLACES).get(network())
+    if mine:
+        return dict(mine, how="saved")
+    for way in (by_wifi, by_ip):
+        try:
+            place = way()
+            if place:
+                return place
+        except (OSError, ValueError, KeyError):
+            pass
+    return load(OUT).get("place")
+
+
+def update():
+    if load(CONF).get("weather") is False:
+        return
+    STATE.mkdir(parents=True, exist_ok=True)
+    lock = open(STATE / "weather.lock", "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    place = locate()
+    if not place:
+        sys.exit("weather: could not tell where we are")
+    w = fetch("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
+        "latitude": place["lat"], "longitude": place["lon"], "timezone": "auto", "forecast_days": 4, "forecast_hours": 24,
+        "current": "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day",
+        "hourly": "temperature_2m,precipitation_probability",
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"}))
+    c, h, d = w["current"], w["hourly"], w["daily"]
+    save(OUT, {
+        "at": int(time.time()), "place": place,
+        "now": {"temp": c["temperature_2m"], "feels": c["apparent_temperature"], "humidity": c["relative_humidity_2m"],
+                "wind": c["wind_speed_10m"], "code": c["weather_code"], "day": bool(c["is_day"])},
+        "hours": [{"h": int(t[11:13]), "temp": x, "rain": r or 0} for t, x, r in zip(h["time"], h["temperature_2m"], h["precipitation_probability"])],
+        "days": [{"date": t, "code": k, "max": a, "min": b, "rain": r or 0} for t, k, a, b, r in zip(
+            d["time"], d["weather_code"], d["temperature_2m_max"], d["temperature_2m_min"], d["precipitation_probability_max"])],
+        "sunrise": d["sunrise"][0][11:], "sunset": d["sunset"][0][11:]})
+
+
+def search(q):
+    r = fetch("https://geocoding-api.open-meteo.com/v1/search?" + urllib.parse.urlencode({"name": q, "count": 8, "language": "en"}))
+    print(json.dumps([{"name": x["name"], "region": ", ".join(y for y in (x.get("admin1"), x.get("country")) if y),
+                       "lat": round(x["latitude"], 2), "lon": round(x["longitude"], 2)} for x in r.get("results", [])]))
+
+
+def main(a):
+    if a[:1] == ["search"] and len(a) > 1:
+        search(" ".join(a[1:]))
+        return
+    if a[:1] in (["here"], ["auto"]):
+        places, net = load(PLACES), network()
+        places.pop(net, None)
+        if a[0] == "here":
+            places[net] = {"lat": float(a[1]), "lon": float(a[2]), "name": " ".join(a[3:])}
+        save(PLACES, places)
+    elif a:
+        sys.exit(__doc__)
+    update()
+
+
+try:
+    main(sys.argv[1:])
+except (OSError, ValueError, KeyError) as e:
+    sys.exit("weather: %s" % e)

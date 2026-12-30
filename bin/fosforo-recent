@@ -1,0 +1,28 @@
+#!/usr/bin/python3
+"""Prints the git projects touched last and how full the disk is, as JSON."""
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1]).expanduser()
+
+
+def touched(git):
+    return max((p.stat().st_mtime for p in (git / "index", git / "logs/HEAD", git / "HEAD") if p.exists()), default=0)
+
+
+repos = [g for pat in ("*/.git", "*/*/.git") for g in root.glob(pat) if g.is_dir()]
+out = []
+for git in sorted(repos, key=touched, reverse=True)[:5]:
+    head = (git / "HEAD").read_text().strip()
+    branch = head.split("refs/heads/")[-1] if "refs/heads/" in head else head[:7]
+    try:
+        r = subprocess.run(["git", "--no-optional-locks", "-C", str(git.parent), "status", "--porcelain"], capture_output=True, text=True, timeout=3)
+        dirty = len(r.stdout.splitlines())
+    except subprocess.TimeoutExpired:
+        dirty = 0
+    out.append({"name": git.parent.name, "path": str(git.parent), "branch": branch, "dirty": dirty, "at": int(touched(git))})
+disk = shutil.disk_usage(Path.home())
+print(json.dumps({"repos": out, "disk": disk.used / (disk.used + disk.free), "free": disk.free / 1e9}))

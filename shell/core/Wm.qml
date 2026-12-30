@@ -10,11 +10,16 @@ Singleton {
     property var windows: ({})
     property int focusedId: -1
     property bool overview: false
+    property bool known: false
     readonly property var focused: windows[focusedId] ?? null
     readonly property string output: (workspaces.find(w => w.is_focused) ?? {}).output ?? ""
     readonly property bool online: stream.connected
 
     function on(name) { return workspaces.filter(w => w.output === name).sort((a, b) => a.idx - b.idx); }
+    function empty(name) {
+        const w = workspaces.find(w => w.output === name && w.is_active);
+        return online && known && !!w && count(w.id) === 0;
+    }
     function count(wsId) { return Object.values(windows).filter(w => w.workspace_id === wsId).length; }
     function action(args) { Quickshell.execDetached(["niri", "msg", "action"].concat(args)); }
     // Started by the compositor, so apps get the session environment and not the shell's.
@@ -38,6 +43,7 @@ Singleton {
             const m = {};
             e.WindowsChanged.windows.forEach(w => { m[w.id] = w; if (w.is_focused) focusedId = w.id; });
             windows = m;
+            known = true;
         } else if (e.WindowOpenedOrChanged) {
             const w = e.WindowOpenedOrChanged.window, m = Object.assign({}, windows);
             m[w.id] = w;

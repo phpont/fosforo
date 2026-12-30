@@ -39,6 +39,7 @@ Sheet {
             root.sw("󰆍", "Terminal CRT glow", "terminal_crt"),
             root.sw("󰎈", "Bar visualizer", "visualizer"),
             root.sw("󰂀", "Save on battery", "save_on_battery", "stops visualizer and planet"),
+            root.sw("󰕮", "Widgets on empty workspaces", "home"),
             { head: "shape" },
             root.num("󰃇", "Corners", "radius", 0, 24, 1),
             root.num("󰕴", "Window gaps", "gaps", 0, 32, 2),
@@ -49,6 +50,7 @@ Sheet {
             root.num("󰞷", "Terminal size", "font_size", 8, 18, 0.5, v => v + " pt"),
             { head: "system" },
             root.sw("󰏘", "Theme apps", "theme_apps", "GTK, Qt, Firefox, nvim…"),
+            root.sw("󰖐", "Weather", "weather", "looks up your location online"),
             root.num("󰌾", "Lock after", "lock_minutes", 0, 60, 1, v => v ? v + " min" : "never"),
             root.num("󰶐", "Screen off after", "screen_off_minutes", 0, 60, 1, v => v ? v + " min" : "never")
         ]
