@@ -234,6 +234,10 @@ def login_screen(ctx, wall, bg):
     im.save(tmp, "JPEG", quality=93)
     tmp.chmod(0o644)
     tmp.rename(LOGIN / "background.jpg")
+    try:
+        ctx = dict(ctx, forecast=json.loads((STATE / "weather.json").read_text())["forecast"] if config()["weather"] else "")
+    except (OSError, ValueError, KeyError):
+        ctx = dict(ctx, forecast="")
     write(LOGIN / "theme.conf", render("login.conf", ctx))
     (LOGIN / "theme.conf").chmod(0o644)
 

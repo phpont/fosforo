@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
 import QtQuick
+import "../scene/sky.js" as Sky
 
 // Reads what bin/fosforo-weather leaves on disk and decides when to run it again.
 Singleton {
@@ -25,13 +26,8 @@ Singleton {
     readonly property string where: (place.how === "ip" ? "~ " : "") + (place.name ?? "")
 
     function deg(v) { return Math.round(v) + "°"; }
-    function kind(c) {
-        return c <= 1 ? "clear" : c === 2 ? "partly" : c === 3 ? "cloudy" : c <= 48 ? "fog" : c >= 95 ? "storm" : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : "rain";
-    }
-    function label(c, day) {
-        return ({ 0: day ? "sunny" : "clear night", 1: "mostly clear", 2: "partly cloudy", 3: "cloudy", 45: "fog", 48: "freezing fog", 61: "light rain", 65: "heavy rain", 80: "showers", 81: "showers", 82: "heavy showers", 95: "thunderstorm" })[c]
-            ?? (c <= 57 ? "drizzle" : c >= 95 ? "storm with hail" : kind(c));
-    }
+    function kind(c) { return Sky.kind(c); }
+    function label(c, day) { return Sky.label(c, day); }
     function icon(c, day) {
         return ({ clear: day ? "󰖙" : "󰖔", partly: day ? "󰖕" : "󰼱", cloudy: "󰖐", fog: "󰖑", storm: "󰙾", snow: "󰖘", rain: "󰖗" })[kind(c)];
     }

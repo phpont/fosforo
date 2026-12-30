@@ -35,7 +35,7 @@ Run `fosforo-keys` (or `fosforo-keys word`) for the full list.
 
 ## Empty workspaces
 
-An empty workspace shows a low strip with the sky drawn in ASCII, the next 24 hours, and your latest git projects (click for a terminal, right click for VS Code). It fades out when a window opens.
+An empty workspace shows a low strip with the sky drawn in ASCII, the next 24 hours, and your latest git projects (click for a terminal, right click for VS Code). It fades out when a window opens. The lock and login show a smaller sky, the login from a forecast saved up to two days ahead.
 
 The weather comes from Open-Meteo. The place is found by nearby Wi-Fi (beaconDB, then BigDataCloud for the city name), or by IP (ipwho.is) when that fails. Wrong city? Click the weather and type the right one, it sticks to that network. Both the strip and the weather can be turned off in settings.
 

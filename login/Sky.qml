@@ -1,12 +1,19 @@
 import QtQuick
-import qs.core
 
-// The weather right now, shaded in characters like the planet. One layer per colour.
+// The weather right now, shaded in characters like the planet. One layer per colour. Plain QtQuick, the login uses it too.
 Item {
     id: root
     property string kind: "clear"
     property bool day: true
     property real px: 12
+    property bool lively: true
+    property bool south: false
+    property string mono: "monospace"
+    property color bg: "#190a03"
+    property color ink: "#f7dfd5"
+    property color accent: "#fd9566"
+    property color accent2: "#e6c27a"
+    property color spark: "#f2c14e"
     property real turn: 0
     readonly property int w: 42
     readonly property int h: 17
@@ -17,7 +24,7 @@ Item {
     readonly property real phase: ((Date.now() / 86400000 - 10962.76) % 29.530588 + 29.530588) % 29.530588 / 29.530588 * 2 * Math.PI
     implicitWidth: cloud.implicitWidth
     implicitHeight: cloud.implicitHeight
-    Timer { interval: 100; repeat: true; running: root.visible && Look.lively; onTriggered: root.turn += 0.07 }
+    Timer { interval: 100; repeat: true; running: root.visible && root.lively; onTriggered: root.turn += 0.07 }
 
     function paint(f) {
         let s = "";
@@ -69,7 +76,7 @@ Item {
         if (d < 1) {
             const z = Math.sqrt(1 - d), lon = Math.atan2(u, z) + turn * 0.12, lat = Math.asin(v);
             // South of the equator the lit side is mirrored.
-            const side = (Weather.place.lat ?? 0) < 0 ? -1 : 1;
+            const side = south ? -1 : 1;
             const sun = side * u * Math.sin(phase) - z * Math.cos(phase);
             let pit = 0;
             for (const c of [[0.3, -0.4, 0.34], [1.5, 0.3, 0.42], [2.8, -0.2, 0.36], [3.9, 0.5, 0.3], [5.1, -0.5, 0.4], [5.8, 0.25, 0.28]]) {
@@ -101,32 +108,32 @@ Item {
     readonly property var bolt: ["     /", "    / ", "   /__", "     /", "    / ", "   /  ", "  '   "]
 
     component Layer: Text {
-        font.family: Look.font
+        font.family: root.mono
         font.pixelSize: root.px
         font.bold: true
         lineHeight: 0.92
         textFormat: Text.PlainText
         style: Text.Outline
-        styleColor: Look.alpha(Look.bg, 0.7)
+        styleColor: Qt.rgba(root.bg.r, root.bg.g, root.bg.b, 0.7)
     }
     Layer {
         visible: root.kind === "clear" || root.kind === "partly"
-        color: Qt.lighter(Look.accent, 1.12)
+        color: Qt.lighter(root.accent, 1.12)
         text: visible ? root.paint(root.day ? root.sunAt : root.moonAt) : ""
     }
     Layer {
         id: cloud
-        color: root.kind === "partly" ? Look.text : root.flash ? Look.text : Qt.lighter(Look.accent, 1.12)
+        color: root.kind === "partly" ? root.ink : root.flash ? root.ink : Qt.lighter(root.accent, 1.12)
         text: root.paint(root.kind === "fog" ? root.fogAt : root.clouded ? root.cloudAt : () => " ")
     }
     Layer {
         visible: root.wet
-        color: Look.accent2
+        color: root.accent2
         text: visible ? root.paint(root.fallAt) : ""
     }
     Layer {
         visible: root.flash
-        color: Look.warn
+        color: root.spark
         text: visible ? root.paint((x, y) => root.bolt[y - 9]?.[x - 18] ?? " ") : ""
     }
 }

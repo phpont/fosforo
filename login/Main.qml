@@ -64,6 +64,7 @@ Item {
         pixel: pixel.name
         picture: config.background ? "file://" + config.background : ""
         who: (root.user || "?") + (sddm.hostName ? "@" + sddm.hostName : "")
+        forecast: root.tone("forecast", "")
         status: "waiting for login"
         warning: keyboard.capsLock ? "caps lock is on" : ""
         onSubmit: t => {

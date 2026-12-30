@@ -5,6 +5,7 @@ import Quickshell.Services.UPower
 import QtQuick
 import qs.core
 import qs.parts
+import qs.scene
 
 // What an empty workspace shows: a low strip under the windows, the wallpaper keeps the rest.
 PanelWindow {
@@ -71,6 +72,10 @@ PanelWindow {
                     kind: Weather.kind(Weather.now.code ?? 0)
                     day: Weather.now.day ?? true
                     px: 12 * win.u
+                    south: (Weather.place.lat ?? 0) < 0
+                    lively: Look.lively
+                    mono: Look.font
+                    bg: Look.bg; ink: Look.text; accent: Look.accent; accent2: Look.accent2; spark: Look.warn
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter

@@ -12,6 +12,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 STATE = Path.home() / ".local/state/fosforo"
@@ -100,6 +101,19 @@ def locate():
     return load(OUT).get("place")
 
 
+def login(line):
+    """The login screen can't read the home folder, so it gets two days of forecast ahead. No place name."""
+    conf = Path("/var/lib/fosforo-login/theme.conf")
+    try:
+        old = [x for x in conf.read_text().splitlines() if not x.startswith("forecast=")]
+        tmp = conf.with_name("theme.conf.weather")
+        tmp.write_text("\n".join(old + ["forecast=" + line]) + "\n")
+        tmp.chmod(0o644)
+        tmp.rename(conf)
+    except OSError:
+        pass
+
+
 def update():
     if load(CONF).get("weather") is False:
         return
@@ -110,16 +124,23 @@ def update():
     if not place:
         sys.exit("weather: could not tell where we are")
     w = fetch("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
-        "latitude": place["lat"], "longitude": place["lon"], "timezone": "auto", "forecast_days": 4, "forecast_hours": 24,
+        "latitude": place["lat"], "longitude": place["lon"], "timezone": "auto", "forecast_days": 4, "forecast_hours": 48,
         "current": "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day",
-        "hourly": "temperature_2m,precipitation_probability",
+        "hourly": "temperature_2m,precipitation_probability,weather_code,is_day",
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"}))
     c, h, d = w["current"], w["hourly"], w["daily"]
+    zone = timezone(timedelta(seconds=w["utc_offset_seconds"]))
+    first = int(datetime.fromisoformat(h["time"][0]).replace(tzinfo=zone).timestamp()) // 3600
+    h["temperature_2m"][0], h["weather_code"][0], h["is_day"][0] = c["temperature_2m"], c["weather_code"], c["is_day"]
+    line = "|".join([str(int(place["lat"] < 0)), str(first)] + ["%d/%d/%d/%d" % (round(t), k, sun, r or 0) for t, k, sun, r in zip(
+        h["temperature_2m"], h["weather_code"], h["is_day"], h["precipitation_probability"])])
+    login(line)
     save(OUT, {
+        "forecast": line,
         "at": int(time.time()), "place": place,
         "now": {"temp": c["temperature_2m"], "feels": c["apparent_temperature"], "humidity": c["relative_humidity_2m"],
                 "wind": c["wind_speed_10m"], "code": c["weather_code"], "day": bool(c["is_day"])},
-        "hours": [{"h": int(t[11:13]), "temp": x, "rain": r or 0} for t, x, r in zip(h["time"], h["temperature_2m"], h["precipitation_probability"])],
+        "hours": [{"h": int(t[11:13]), "temp": x, "rain": r or 0} for t, x, r in zip(h["time"], h["temperature_2m"], h["precipitation_probability"])][:24],
         "days": [{"date": t, "code": k, "max": a, "min": b, "rain": r or 0} for t, k, a, b, r in zip(
             d["time"], d["weather_code"], d["temperature_2m_max"], d["temperature_2m_min"], d["precipitation_probability_max"])],
         "sunrise": d["sunrise"][0][11:], "sunset": d["sunset"][0][11:]})

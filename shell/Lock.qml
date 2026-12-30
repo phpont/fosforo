@@ -52,6 +52,7 @@ Scope {
                 mono: Look.font
                 pixel: Look.titleFont
                 lively: Look.lively
+                forecast: Weather.enabled ? Weather.data.forecast ?? "" : ""
                 picture: Look.wallpaper ? "file://" + Look.wallpaper.split("/").map(encodeURIComponent).join("/") : ""
                 who: (Quickshell.env("USER") ?? "") + "@" + host.text().trim()
                 status: "locked at " + root.since + (Alerts.all.length ? " ── " + Alerts.all.length + (Alerts.all.length > 1 ? " notifications" : " notification") : "")

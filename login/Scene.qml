@@ -1,4 +1,5 @@
 import QtQuick
+import "sky.js" as Codes
 
 // The screen saver shared by the lock (shell/Lock.qml) and the login (Main.qml).
 // Only plain QtQuick here: it has to survive Qt and Quickshell updates.
@@ -22,6 +23,8 @@ Item {
     // [{ name, value 0..1 or undefined, text, tone }]
     property var gauges: []
     property string playing: ""
+    property string forecast: ""
+    readonly property var weather: Codes.pick(forecast, now.getTime())
     default property alias extra: tools.data
     signal submit(string text)
     signal arrow(int d)
@@ -122,6 +125,30 @@ Item {
         spacing: 7 * root.unit
         Pixel { text: "┌─ " + root.who; font.pixelSize: 18 * root.unit }
         Pixel { text: "└─ " + root.status + (Math.floor(root.now.getTime() / 1000) % 2 ? " █" : "  "); color: root.ink; font.pixelSize: 15 * root.unit }
+    }
+
+    // Under it: the weather, smaller than on the empty workspace
+    Row {
+        visible: root.weather !== null
+        x: 48 * root.unit; y: 112 * root.unit
+        spacing: 16 * root.unit
+        Sky {
+            kind: root.weather?.kind ?? "clear"
+            day: root.weather?.day ?? true
+            south: root.weather?.south ?? false
+            lively: root.lively
+            px: 8.5 * root.unit
+            mono: root.mono
+            bg: root.bg; ink: root.ink; accent: root.accent; accent2: root.accent2; spark: root.accent2
+        }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 6 * root.unit
+            Pixel { text: Math.round(root.weather?.temp ?? 0) + "°"; font.pixelSize: 34 * root.unit }
+            Pixel { text: root.weather?.label ?? ""; color: root.ink; font.pixelSize: 15 * root.unit }
+            Mono { text: Math.round(root.weather?.low ?? 0) + "° to " + Math.round(root.weather?.high ?? 0) + "°"; font.pixelSize: 13 * root.unit }
+            Mono { visible: text !== ""; text: root.weather?.rain ?? ""; color: root.accent2; font.pixelSize: 13 * root.unit }
+        }
     }
 
     // Top right: the ringed planet
