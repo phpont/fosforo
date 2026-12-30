@@ -9,13 +9,15 @@ import qs.scene
 // covers the change and rolls away behind the beam. The terminal itself is never touched.
 Scope {
     id: root
-    // Same numbers as apps/kitty/quick.conf
+    // From apps/kitty/quick.conf, plus the bar above it and the padding kitty adds.
     readonly property int side: 220
-    readonly property int top: 52
-    readonly property int tall: 520
+    readonly property int top: 94
+    readonly property int tall: 557
     readonly property bool busy: guard.running
     readonly property string file: Quickshell.env("XDG_RUNTIME_DIR") + "/fosforo-drop.ppm"
     property int shots: 0
+    // 1 when the terminal is showing. Hidden, it waits in the background layer.
+    readonly property string look: 'on() { niri msg --json layers | grep -o "\\"fosforo-drop\\"[^}]*" | grep -c "\\"Top\\"\\|\\"Overlay\\""; }; '
     property bool closing: false
 
     function flip() { Wm.launch(["fosforo-term", "--drop"]); }
@@ -29,7 +31,7 @@ Scope {
         win.t = 0;
         shots++;
         const g = win.screen;
-        still.command = ["grim", "-t", "ppm", "-g", `${g.x + win.left},${g.y} ${g.width - 2 * win.left}x${win.deep}`, file];
+        still.command = ["sh", "-c", look + 'on & grim -t ppm -g "$1" "$2"; r=$?; wait; exit $r', "sh", `${g.x + win.left},${g.y} ${g.width - 2 * win.left}x${win.deep}`, file];
         still.running = true;
         guard.restart();
     }
@@ -37,8 +39,15 @@ Scope {
     // Whatever goes wrong, the cover comes off.
     Timer { id: guard; interval: 3500; onTriggered: root.end() }
 
+    // The key talks straight to this socket: the usual IPC command takes longer to start than the animation.
+    SocketServer {
+        active: true
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/fosforo-drop.sock"
+        handler: Socket { onConnectedChanged: if (connected) { root.toggle(); connected = false; } }
+    }
     Process {
         id: still
+        stdout: SplitParser { onRead: l => root.closing = l !== "0" }
         onExited: code => {
             if (!root.busy) return;
             if (code !== 0) { root.end(); root.flip(); return; }
@@ -46,17 +55,15 @@ Scope {
             win.visible = true;
         }
     }
-    // Prints what is there now, flips it, then waits for it to change.
+    // Flips it through niri, so the terminal outlives the shell, then waits for it to change.
     Process {
         id: watch
-        command: ["sh", "-c", 'on() { niri msg --json layers | grep -o "\\"fosforo-drop\\"[^}]*" | grep -c "\\"Top\\"\\|\\"Overlay\\""; }; a=$(on); echo "$a"; niri msg action spawn -- fosforo-term --drop; for i in $(seq 100); do [ "$(on)" = "$a" ] || break; sleep 0.015; done; echo go']
+        command: ["sh", "-c", root.look + 'niri msg action spawn -- fosforo-term --drop; for i in $(seq 200); do [ "$(on)" = "$1" ] || break; sleep 0.005; done; echo go', "sh", root.closing ? "1" : "0"]
         stdout: SplitParser {
-            onRead: l => {
-                if (l === "go") settle.restart(); else root.closing = l !== "0";
-            }
+            onRead: settle.restart()
         }
     }
-    Timer { id: settle; interval: root.closing ? 20 : 60; onTriggered: roll.start() }
+    Timer { id: settle; interval: root.closing ? 1 : 25; onTriggered: roll.start() }
 
     PanelWindow {
         id: win
@@ -89,13 +96,12 @@ Scope {
                 cache: false
             }
         }
-        // Two more frames, so the still is really on screen before anything moves under it.
-        onBackingWindowVisibleChanged: if (backingWindowVisible) up.restart()
-        Timer { id: up; interval: 40; onTriggered: watch.running = true }
+        // kitty needs some 100 ms to answer, by then the still is on screen.
+        onBackingWindowVisibleChanged: if (backingWindowVisible) watch.running = true
 
         Beam {
             id: beam
-            readonly property real grow: root.closing ? Math.min(1, (1 - win.t) * 5) : Math.min(1, win.t * 5)
+            readonly property real grow: root.closing ? Math.min(1, (1 - win.t) * 8) : Math.min(1, win.t * 8)
             visible: win.t > 0 && win.t < 1
             width: (win.width - 2 * root.side) * grow
             x: (win.width - width) / 2
@@ -103,13 +109,12 @@ Scope {
             flip: !root.closing
             tone: Look.accent
             mono: Look.font
-            opacity: Math.min(1, 6 * (1 - win.t))
         }
         NumberAnimation {
             id: roll
             target: win; property: "t"; from: 0; to: 1
-            duration: Look.ms(root.closing ? 230 : 320)
-            easing.type: root.closing ? Easing.InOutQuad : Easing.OutCubic
+            duration: Look.ms(root.closing ? 130 : 170)
+            easing.type: Easing.InOutSine
             onFinished: root.end()
         }
     }

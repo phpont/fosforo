@@ -4,7 +4,9 @@ case "$1" in
     volume | brightness) exec quickshell -p "$repo/shell" ipc call ui "$1" "$2" ;;
     saver) exec quickshell -p "$repo/shell" ipc call ui saver "${2:-}" ;;
     shot) exec quickshell -p "$repo/shell" ipc call ui shot "${2:-area}" ;;
-    drop) exec quickshell -p "$repo/shell" ipc call ui drop ;;
+    drop)
+        python3 -ISc 'import os, socket; socket.socket(socket.AF_UNIX).connect(os.environ["XDG_RUNTIME_DIR"] + "/fosforo-drop.sock")' 2>/dev/null && exit 0
+        exec quickshell -p "$repo/shell" ipc call ui drop ;;
     lock | locked | close | dnd) exec quickshell -p "$repo/shell" ipc call ui "$1" ;;
     *) exec quickshell -p "$repo/shell" ipc call ui toggle "$1" ;;
 esac
