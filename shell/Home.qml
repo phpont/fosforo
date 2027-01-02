@@ -1,7 +1,6 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Services.UPower
 import QtQuick
 import qs.core
 import qs.parts
@@ -27,8 +26,7 @@ PanelWindow {
     onWantChanged: if (want) wait.restart(); else { wait.stop(); on = false; }
     Timer { id: wait; interval: 140; running: win.want; onTriggered: win.on = true }
     visible: on || strip.opacity > 0
-    onOnChanged: if (on) { recent.poke(); Machine.watchers++; } else Machine.watchers--
-    Component.onDestruction: if (on) Machine.watchers--
+    onOnChanged: if (on) recent.poke()
     mask: Region { regions: [Region { item: sky }, Region { item: ahead }, Region { item: work }] }
 
     component Label: Tx { style: Text.Outline; styleColor: Look.alpha(Look.bg, 0.6); px: Math.round(14 * win.u) }
@@ -73,7 +71,7 @@ PanelWindow {
                     day: Weather.now.day ?? true
                     px: 12 * win.u
                     south: (Weather.place.lat ?? 0) < 0
-                    lively: Look.lively
+                    lively: Look.lively && Ui.panel === "" && !Ui.saver
                     mono: Look.font
                     bg: Look.bg; ink: Look.text; accent: Look.accent; accent2: Look.accent2; spark: Look.warn
                 }
@@ -134,6 +132,12 @@ PanelWindow {
                             Label { text: col.index % 4 === 0 && col.hour ? col.hour.h + "h" : " "; color: Look.dim; px: Math.round(12 * win.u); width: 1 }
                         }
                     }
+                    Item {
+                        width: 1; height: 1
+                        component Mark: Label { x: 6 * win.u; color: Look.dim; px: Math.round(12 * win.u) }
+                        Mark { text: "temp"; y: 29 * win.u - height / 2 }
+                        Mark { text: "rain"; y: 65 * win.u - height / 2 }
+                    }
                 }
                 Row {
                     Repeater {
@@ -184,14 +188,15 @@ PanelWindow {
                         Label { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: recent.ago(repo.modelData.at); color: Look.dim }
                     }
                 }
-                Item { width: 1; height: 4 * win.u }
                 Label {
+                    visible: text !== ""
                     anchors.right: parent.right
-                    color: Look.dim
+                    color: Look.warn
                     text: {
-                        const b = UPower.displayDevice, left = b?.timeToEmpty ?? 0;
-                        const t = UPower.onBattery && left > 0 ? "battery " + Math.floor(left / 3600) + "h" + String(Math.floor(left / 60) % 60).padStart(2, "0") + " left ── " : "";
-                        return t + "memory " + Math.round(Machine.mem * 100) + "%" + (recent.free > 0 ? " ── " + Math.round(recent.free) + " GB free" : "");
+                        const low = [];
+                        if (Machine.mem > 0.9) low.push("memory " + Math.round(Machine.mem * 100) + "%");
+                        if (recent.free > 0 && recent.free < 15) low.push("only " + Math.round(recent.free) + " GB free");
+                        return low.join(" ── ");
                     }
                 }
             }

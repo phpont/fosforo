@@ -12,10 +12,13 @@ Sheet {
     implicitWidth: 900
     implicitHeight: 520
     title: "dashboard"
-    note: Qt.locale("en_US").toString(clock.date, "dddd, d MMMM")
     hints: "w wifi ── b bluetooth ── a audio ── n notifications ── s settings ── esc close"
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     property int month: 0
+    readonly property string timeLeft: {
+        const b = UPower.displayDevice, s = (UPower.onBattery ? b?.timeToEmpty : b?.timeToFull) ?? 0;
+        return s > 0 ? " " + Math.floor(s / 3600) + "h" + String(Math.floor(s / 60) % 60).padStart(2, "0") : "";
+    }
     Component.onCompleted: { Machine.watchers++; forceActiveFocus(); }
     Component.onDestruction: Machine.watchers--
     Keys.onPressed: e => {
@@ -36,6 +39,7 @@ Sheet {
         property string label
         property bool on
         signal hit
+        signal more
         width: 118; height: 40; radius: 8
         color: on ? Look.accent : h.containsMouse ? Look.alpha(Look.accent, 0.16) : Look.alpha(Look.raised, 0.7)
         Behavior on color { ColorAnimation { duration: Look.ms(160) } }
@@ -45,7 +49,7 @@ Sheet {
             Tx { text: tg.icon; color: tg.on ? Look.onAccent : Look.dim; px: Look.size + 2 }
             Tx { text: tg.label; color: tg.on ? Look.onAccent : Look.text; px: Look.size - 2 }
         }
-        MouseArea { id: h; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tg.hit() }
+        MouseArea { id: h; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: m => { if (m.button === Qt.RightButton) tg.more(); else tg.hit(); } }
     }
     Row {
         anchors.fill: parent
@@ -79,7 +83,7 @@ Sheet {
                     Line { name: "cpu"; v: Machine.cpu; t: Math.round(Machine.cpu * 100) + "%"; c: Machine.cpu > 0.85 ? Look.alert : Look.accent }
                     Line { name: "memory"; v: Machine.mem; t: Machine.memGb.toFixed(1) + " GB"; c: Machine.mem > 0.9 ? Look.alert : Look.accent2 }
                     Line { name: "temp"; v: Machine.temp / 100; t: Math.round(Machine.temp) + " °C"; c: Machine.temp > 85 ? Look.alert : Look.accent3 }
-                    Line { name: "battery"; v: UPower.displayDevice?.percentage ?? 0; t: Math.round((UPower.displayDevice?.percentage ?? 0) * 100) + "%"; c: Look.ok }
+                    Line { name: "battery"; v: UPower.displayDevice?.percentage ?? 0; t: Math.round((UPower.displayDevice?.percentage ?? 0) * 100) + "%" + root.timeLeft; c: Look.ok }
                 }
             }
             Box {
@@ -140,19 +144,19 @@ Sheet {
                 columns: 3
                 spacing: 10
                 anchors.horizontalCenter: parent.horizontalCenter
-                Toggle { icon: "󰤨"; label: "wi-fi"; on: Networking.wifiEnabled; onHit: Ui.open("wifi") }
-                Toggle { icon: "󰂯"; label: "bluetooth"; on: Bluetooth.defaultAdapter?.enabled ?? false; onHit: Ui.open("bluetooth") }
+                Toggle { icon: "󰤨"; label: "wi-fi"; on: Networking.wifiEnabled; onHit: Networking.wifiEnabled = !Networking.wifiEnabled; onMore: Ui.open("wifi") }
+                Toggle { icon: "󰂯"; label: "bluetooth"; on: Bluetooth.defaultAdapter?.enabled ?? false; onHit: { const a = Bluetooth.defaultAdapter; if (a) a.enabled = !a.enabled; } onMore: Ui.open("bluetooth") }
                 Toggle { icon: "󰂛"; label: "silence"; on: Alerts.dnd; onHit: Alerts.dnd = !Alerts.dnd }
                 Toggle { icon: "󰅶"; label: "awake"; on: Ui.caffeine; onHit: Ui.caffeine = !Ui.caffeine }
-                Toggle { icon: "󰋩"; label: "wallpaper"; on: false; onHit: Ui.open("wallpaper") }
-                Toggle { icon: "󰒓"; label: "settings"; on: false; onHit: Ui.open("settings") }
+                Toggle { icon: "󰋩"; label: "wallpaper ▸"; on: false; onHit: Ui.open("wallpaper") }
+                Toggle { icon: "󰒓"; label: "settings ▸"; on: false; onHit: Ui.open("settings") }
             }
             Box {
                 width: parent.width; height: 78
                 Column {
                     anchors.centerIn: parent
                     spacing: 6
-                    Row { spacing: 12; Tx { text: "󰕾"; color: Look.accent; width: 20 } Gauge { cells: 28; value: Sound.muted ? 0 : Sound.volume; onNudged: d => Sound.step(d * 0.05); onMoved: v => { if (Sound.sink?.audio) { Sound.sink.audio.muted = false; Sound.sink.audio.volume = v; } } } Tx { text: Math.round(Sound.volume * 100) + "%"; width: 46; px: Look.size - 1 } }
+                    Row { spacing: 12; Tx { text: "󰕾"; color: Look.accent; width: 20 } Gauge { cells: 28; value: Sound.muted ? 0 : Sound.volume; onNudged: d => Sound.step(d * 0.05); onMoved: v => { if (Sound.sink?.audio) { Sound.sink.audio.muted = false; Sound.sink.audio.volume = v; } } } Tx { text: Sound.muted ? "muted" : Math.round(Sound.volume * 100) + "%"; width: 46; px: Look.size - 1 } }
                     Row { visible: Machine.brightness >= 0; spacing: 12; Tx { text: "󰃠"; color: Look.accent2; width: 20 } Gauge { cells: 28; tone: Look.accent2; value: Machine.brightness; onNudged: d => moved(Math.max(0, Math.min(1, value + d * 0.05))); onMoved: v => { Machine.brightness = v; if (!dimmer.running) dimmer.start(); } } Tx { text: Math.round(Machine.brightness * 100) + "%"; width: 46; px: Look.size - 1 } }
                 }
             }

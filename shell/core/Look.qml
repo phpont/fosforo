@@ -23,7 +23,7 @@ Singleton {
     readonly property string titleFont: get("title_font") ?? font
     readonly property int size: get("ui_size") ?? 14
     readonly property int radius: get("radius") ?? 12
-    readonly property real opacity: Math.max(get("opacity"), pal.min_opacity ?? 0) ?? 0.82
+    readonly property real opacity: Math.max(get("opacity") ?? 0.82, pal.min_opacity ?? 0)
     readonly property bool blur: get("blur") ?? true
     readonly property real glow: get("glow") ?? 0.5
     readonly property real scanlines: get("scanlines") ?? 0.4

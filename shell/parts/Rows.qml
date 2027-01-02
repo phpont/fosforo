@@ -162,7 +162,7 @@ ListView {
                 onNudged: d => root.nudge(row.it, d)
                 anchors.verticalCenter: parent.verticalCenter
             }
-            Tx { visible: text !== ""; text: row.it.right ?? ""; color: row.it.rightTone ?? (row.here ? row.tone : Look.dim); px: Look.size - 1; anchors.verticalCenter: parent.verticalCenter }
+            Tx { visible: text !== ""; text: row.it.right ?? ""; width: row.it.value !== undefined ? Math.max(implicitWidth, Look.size * 4) : implicitWidth; horizontalAlignment: Text.AlignRight; color: row.it.rightTone ?? (row.here ? row.tone : Look.dim); px: Look.size - 1; anchors.verticalCenter: parent.verticalCenter }
         }
     }
 }
