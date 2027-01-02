@@ -217,7 +217,11 @@ if [ "${1:-}" = --home ]; then
     missing zsh nvim eza fzf && add zsh neovim eza fzf
     swap() { # source destination
         [ -L "$2" ] && [ "$(readlink -f "$2")" = "$1" ] && return
-        [ -e "$2" ] && { [ ! -e "$2.before-fosforo" ] || die "$2.before-fosforo already exists, sort that out first"; mv "$2" "$2.before-fosforo"; }
+        if [ -e "$2" ]; then
+            diff -rq "$1" "$2" >/dev/null 2>&1 && return
+            [ ! -e "$2.before-fosforo" ] || { say "kept your $2, $2.before-fosforo is already there"; return; }
+            mv "$2" "$2.before-fosforo"
+        fi
         mkdir -p "$(dirname "$2")"
         cp -r "$1" "$2"
     }
@@ -272,8 +276,7 @@ ln -sfn "$repo/bin/fosforo-keys" "$HOME/.local/bin/cheatsheet"
 mkdir -p "$HOME/.local/share/nautilus-python/extensions"
 ln -sfn "$repo/apps/nautilus/fosforo-colors.py" "$HOME/.local/share/nautilus-python/extensions/fosforo-colors.py"
 "$repo/bin/fosforo" apply
-niri validate -c "$repo/niri/config.kdl" 2>&1 | grep -v DEBUG || true
-niri validate -c "$repo/niri/config.kdl" >/dev/null 2>&1 || die "niri does not like the config"
+out=$(niri validate -c "$repo/niri/config.kdl" 2>&1) || die "niri does not like the config:"$'\n'"$out"
 sed "s|@REPO@|$repo|" "$repo/session/fosforo-session" | sudo install -m 755 /dev/stdin "$launcher"
 sudo install -Dm 644 "$repo/session/fosforo.desktop" "$entry"
 echo "done. Log out and pick \"Fosforo (niri)\" on the login screen. Keep this folder where it is, the session runs from it."

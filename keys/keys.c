@@ -90,7 +90,6 @@ static int width(const char *s) {
     return w;
 }
 
-
 static const char *skip(const char *p) {
     for (;;) {
         while (isspace((unsigned char)*p) || *p == ';') p++;
@@ -116,9 +115,10 @@ static const char *nice_key(const char *k) {
         {"Left", "←"}, {"Right", "→"}, {"Up", "↑"}, {"Down", "↓"}, {"Return", "Enter"}, {"Page_Down", "PgDn"}, {"Page_Up", "PgUp"},
         {"BracketLeft", "["}, {"BracketRight", "]"}, {"Comma", ","}, {"Period", "."}, {"Minus", "-"}, {"Equal", "="}, {"Apostrophe", "'"},
         {"Slash", "/"}, {"Escape", "Esc"}, {"Delete", "Del"}, {"Print", "PrtSc"}, {"WheelScrollDown", "Wheel_↓"}, {"WheelScrollUp", "Wheel_↑"},
-        {"WheelScrollLeft", "Wheel_←"}, {"WheelScrollRight", "Wheel_→"}, {"XF86AudioRaiseVolume", "Vol_up"}, {"XF86AudioLowerVolume", "Vol_down"},
-        {"XF86AudioMute", "Mute"}, {"XF86AudioMicMute", "Mic_mute"}, {"XF86AudioPlay", "Play"}, {"XF86AudioStop", "Stop"}, {"XF86AudioPrev", "Prev"},
-        {"XF86AudioNext", "Next"}, {"XF86MonBrightnessUp", "Light_up"}, {"XF86MonBrightnessDown", "Light_down"}};
+        {"WheelScrollLeft", "Wheel_←"}, {"WheelScrollRight", "Wheel_→"},
+        {"XF86AudioRaiseVolume", "Vol_up"}, {"XF86AudioLowerVolume", "Vol_down"}, {"XF86AudioMute", "Mute"}, {"XF86AudioMicMute", "Mic_mute"},
+        {"XF86AudioPlay", "Play"}, {"XF86AudioStop", "Stop"}, {"XF86AudioPrev", "Prev"}, {"XF86AudioNext", "Next"},
+        {"XF86MonBrightnessUp", "Light_up"}, {"XF86MonBrightnessDown", "Light_down"}};
     for (size_t i = 0; i < sizeof map / sizeof *map; i++)
         if (!strcmp(k, map[i][0])) return map[i][1];
     return strncmp(k, "XF86", 4) ? k : k + 4;
@@ -353,7 +353,6 @@ static bool palette(void) {
     free(t);
     return true;
 }
-
 
 static Str out;
 static struct termios before;
@@ -641,7 +640,10 @@ static void draw(void) {
     if (nview > list_h) {
         int bar = list_h * list_h / nview, at = top * (list_h - (bar ? bar : 1)) / (nview - list_h);
         if (bar < 1) bar = 1;
-        for (int y = 0; y < list_h; y++) go(W - 1, list_y + y), fg(y >= at && y < at + bar ? ACCENT : LINE), puts_(&out, y >= at && y < at + bar ? "┃" : "│");
+        for (int y = 0; y < list_h; y++) {
+            bool on = y >= at && y < at + bar;
+            go(W - 1, list_y + y), fg(on ? ACCENT : LINE), puts_(&out, on ? "┃" : "│");
+        }
     }
 
     Item *it = nview ? &items[view[sel]] : NULL;
@@ -658,7 +660,8 @@ static void draw(void) {
     go(pad + 2, H - 1);
     if (now() < flash_until) fg(ACCENT), cut(flash, W - pad - 3);
     else {
-        const char *hint[][2] = {{"↑↓", "move"}, {"←→", "section"}, {"/", "search"}, {"↵", "copy command"}, {"esc", *query || typing ? "clear" : "close"}};
+        const char *hint[][2] = {{"↑↓", "move"}, {"←→", "section"}, {"/", "search"}, {"↵", "copy command"},
+                                 {"esc", *query || typing ? "clear" : "close"}};
         int x = pad + 2;
         bool first = true;
         for (int i = 0; i < 5; i++) {
@@ -705,7 +708,8 @@ static void copy_command(void) {
     size_t n = strlen(cmd);
     printf("\e]52;c;");
     for (size_t i = 0; i < n; i += 3) {
-        unsigned v = (unsigned char)cmd[i] << 16 | (i + 1 < n ? (unsigned char)cmd[i + 1] : 0) << 8 | (i + 2 < n ? (unsigned char)cmd[i + 2] : 0);
+        unsigned v = 0;
+        for (size_t k = i; k < i + 3; k++) v = v << 8 | (k < n ? (unsigned char)cmd[k] : 0);
         printf("%c%c%c%c", abc[v >> 18], abc[v >> 12 & 63], i + 1 < n ? abc[v >> 6 & 63] : '=', i + 2 < n ? abc[v & 63] : '=');
     }
     printf("\a");

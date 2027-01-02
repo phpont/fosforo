@@ -19,7 +19,7 @@ GRUB = Path(os.environ.get("FOSFORO_GRUB", "/boot/grub/themes/fosforo"))
 PLY = Path(os.environ.get("FOSFORO_PLYMOUTH", "/usr/share/plymouth/themes/fosforo"))
 PIXEL = HERE / "DepartureMonoNerdFontMono-Regular.otf"
 MONO = HERE / "BlexMonoNerdFontMono-Bold.ttf"
-BASE = {"bg": "#190a03", "text": "#f7dfd5", "dim": "#ba998b", "line": "#6b4a3c", "accent": "#fd9566", "accent2": "#e6c27a", "alert": "#f66d67"}
+BASE = {"bg": "#190a03", "text": "#f7dfd5", "dim": "#ba998b", "accent": "#fd9566", "accent2": "#e6c27a"}
 DIGITS = ["111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",
           "111100111001111", "111100111101111", "111001001001001", "111101111101111", "111101111001111"]
 FRAMES = 150
@@ -85,7 +85,8 @@ def shade(im, colour, box, stops):
 
 
 def light(p):
-    return sum(w * (v / 255 / 12.92 if v < 10.4 else ((v / 255 + 0.055) / 1.055) ** 2.4) for w, v in zip((0.2126, 0.7152, 0.0722), p))
+    r, g, b = (v / 255 / 12.92 if v < 10.4 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in p)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
 def readable(im, col, area, spread):
@@ -118,8 +119,8 @@ def planet(turn):
                 z = math.sqrt(1 - r2)
                 lon = math.atan2(u, z) + turn
                 land = math.sin(lon * 3 + math.sin(v * 5) * 1.3) + math.cos(v * 7 + lon) * 0.6
-                light = max(0, -u * 0.55 - v * 0.45 + z * 0.7)
-                row += ramp[max(1, min(9, math.floor(light * 7 + land * 1.4 + 1.6)))]
+                lit = max(0, -u * 0.55 - v * 0.45 + z * 0.7)
+                row += ramp[max(1, min(9, math.floor(lit * 7 + land * 1.4 + 1.6)))]
             elif on:
                 row += "·" if math.sin(math.atan2(tilt, u) * 9 + turn * 3) > -0.4 else "="
             else:
@@ -224,19 +225,31 @@ def draw(c, picture):
         out = Image.new("RGBA", g.size, col["accent"] + (0,))
         out.putalpha(ImageChops.lighter(g, g.filter(ImageFilter.GaussianBlur(8 * s)).point(lambda v: v * 0.45)))
         save(out, PLY / f"digit-{n}.png")
-    vals = {"X": px(52), "Y": base, "PAD": pad, "STEP": dw + round(cell), "PX": spot[0], "PY": spot[1], "FRAMES": FRAMES,
-            "LIST": px(52) + dw * 2 + round(cell) + px(56), "ROW": px(36), "DROP": px(4), "IN": max(11, round(22 * s / 11) * 11) // 11 * 14, "FOOT": H - px(48 + 26), "SIZE": px(22), "TOP": px(40), "TOP2": px(40) + 28,
-            "HOST": re.sub(r"[^\w.-]", "", os.uname().nodename)}
-    for k in ("text", "dim", "accent", "accent2", "alert"):
+    # The pixel font is only sharp in steps of 11.
+    size, row = max(11, round(22 * s / 11) * 11), px(36)
+    dot = size // 11
+    vals = {
+        "X": px(52), "Y": base, "PAD": pad, "STEP": dw + round(cell), "PX": spot[0], "PY": spot[1], "FRAMES": FRAMES,
+        "LIST": px(52) + dw * 2 + round(cell) + px(56), "ROW": row, "DROP": px(4), "IN": dot * 14, "FOOT": H - px(48 + 26),
+        "SIZE": px(22), "TOP": px(40), "TOP2": px(40) + 28, "HOST": re.sub(r"[^\w.-]", "", os.uname().nodename),
+    }
+    for k in ("text", "dim", "accent", "accent2"):
         vals[k] = ", ".join("%.3f" % (v / 255) for v in col[k])
     fill = lambda t: re.sub(r"@(\w+)@", lambda m: str(vals[m[1]]), t)
     put(PLY / "fosforo.script", fill((HERE / "plymouth.script").read_text()).encode())
-    put(PLY / "fosforo.plymouth", f"[Plymouth Theme]\nName=fosforo\nDescription=Same scene as the login\nModuleName=script\n\n[script]\nImageDir={PLY}\nScriptFile={PLY}/fosforo.script\n".encode())
+    theme = f"""[Plymouth Theme]
+Name=fosforo
+Description=Same scene as the login
+ModuleName=script
+
+[script]
+ImageDir={PLY}
+ScriptFile={PLY}/fosforo.script
+"""
+    put(PLY / "fosforo.plymouth", theme.encode())
 
     im.paste(first, spot, first)
     save(im, GRUB / "background.jpg", quality=92, subsampling=0)
-    size, row = max(11, round(22 * s / 11) * 11), px(36)
-    dot = size // 11
     mark = Image.new("RGBA", (dot * 14, row), col["accent"] + (0,))
     save(mark, GRUB / "item_w.png")
     for i, n in enumerate((1, 2, 3, 4, 3, 2, 1)):
@@ -250,12 +263,13 @@ def draw(c, picture):
     put(GRUB / "digits.pf2", digits_font(cell, "Fosforo Digits"))
     if not (GRUB / f"pixel-{size}.pf2").exists():
         with tempfile.TemporaryDirectory() as t:
-            subprocess.run(["grub-mkfont", "-s", str(size), "-n", "Fosforo Pixel", "-r", "0x20-0x17f,0x2010-0x2027,0x2190-0x2193,0x2500-0x259f,0x25a0-0x25ff",
-                            "-o", t + "/f.pf2", str(PIXEL)], check=True)
+            glyphs = "0x20-0x17f,0x2010-0x2027,0x2190-0x2193,0x2500-0x25ff"
+            subprocess.run(["grub-mkfont", "-s", str(size), "-n", "Fosforo Pixel", "-r", glyphs, "-o", t + "/f.pf2", str(PIXEL)], check=True)
             for old in GRUB.glob("pixel-*.pf2"):
                 old.unlink()
             put(GRUB / f"pixel-{size}.pf2", Path(t, "f.pf2").read_bytes())
-    vals.update(c, MW=min(px(1100), W - vals["LIST"] - px(52)), MH=row * 4, DH=dh + 2, DW=dw * 2 + round(cell) * 2, FONT=f"Fosforo Pixel Regular {size}", BAR=px(6))
+    vals.update(c, FONT=f"Fosforo Pixel Regular {size}", BAR=px(6), MW=min(px(1100), W - vals["LIST"] - px(52)), MH=row * 4,
+                DW=dw * 2 + round(cell) * 2, DH=dh + 2)
     put(GRUB / "theme.txt", fill((HERE / "grub.txt").read_text()).encode())
 
 
