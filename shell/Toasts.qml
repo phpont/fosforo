@@ -6,7 +6,6 @@ import qs.core
 import qs.parts
 
 PanelWindow {
-    id: root
     visible: Alerts.popups.length > 0 && !Ui.locked
     WlrLayershell.namespace: "fosforo-toast"
     WlrLayershell.layer: WlrLayer.Overlay

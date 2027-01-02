@@ -1,4 +1,5 @@
 import QtQuick
+import "art.js" as Art
 
 // Plain QtQuick, the login uses it too.
 Item {
@@ -11,7 +12,6 @@ Item {
     property bool flip: false
     readonly property real step: Math.round(px * 1.05)
     height: 2
-    function noise(a, b) { return Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1; }
     Repeater {
         model: root.rows
         Text {
@@ -22,8 +22,8 @@ Item {
             text: {
                 const n = Math.ceil(root.width / (root.px * 0.6)) + 1, k = 1 - index / root.rows;
                 let s = "";
-                for (let i = 0; i < n; i++) s += root.noise(i, index + 1) < k * k
-                    ? "·.:-=+*#%@"[Math.min(9, Math.floor(k * 7 + root.noise(index, i) * 3))]
+                for (let i = 0; i < n; i++) s += Art.noise(i, index + 1) < k * k
+                    ? "·.:-=+*#%@"[Math.min(9, Math.floor(k * 7 + Art.noise(index, i) * 3))]
                     : " ";
                 return s;
             }

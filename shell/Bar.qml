@@ -1,7 +1,6 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Services.Mpris
 import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
 import Quickshell.Networking
@@ -32,7 +31,6 @@ PanelWindow {
         ]
     }
 
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property var net: wifi?.networks.values.find(n => n.connected) ?? null
     readonly property bool wired: Networking.devices.values.some(d => d.type === DeviceType.Wired && d.connected)
@@ -120,7 +118,7 @@ PanelWindow {
         }
         Tx {
             id: viz
-            readonly property bool on: !!(Look.get("visualizer") && bar.player?.isPlaying && Look.lively)
+            readonly property bool on: !!(Look.get("visualizer") && Sound.player?.isPlaying && Look.lively)
             property string bars: ""
             visible: on && bars !== ""
             text: bars
@@ -137,10 +135,10 @@ PanelWindow {
             }
         }
         BarItem {
-            visible: !!bar.player?.trackTitle
-            label: (bar.player?.isPlaying ? "▶ " : "‖ ") + (bar.player?.trackTitle ?? "").slice(0, 32)
+            visible: !!Sound.player?.trackTitle
+            label: (Sound.player?.isPlaying ? "▶ " : "‖ ") + (Sound.player?.trackTitle ?? "").slice(0, 32)
             tone: Look.dim
-            onClicked: m => { if (m.button === Qt.LeftButton) bar.player.togglePlaying(); else bar.player.next(); }
+            onClicked: m => { if (m.button === Qt.LeftButton) Sound.player.togglePlaying(); else Sound.player.next(); }
         }
     }
 

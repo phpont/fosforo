@@ -23,7 +23,7 @@ PanelWindow {
     function load() {
         if (!source) return;
         const next = flip ? a : b;
-        next.source = "file://" + source.split("/").map(encodeURIComponent).join("/");
+        next.source = Look.url(source);
     }
     function show(img) {
         if (img !== (flip ? a : b)) return;
@@ -39,7 +39,6 @@ PanelWindow {
         onStatusChanged: if (status === Image.Ready) root.show(this)
     }
     Item {
-        id: stack
         anchors.fill: parent
         Pic { id: a; opacity: 1; z: root.flip ? 0 : 1 }
         Pic { id: b; opacity: 0; z: root.flip ? 1 : 0 }
@@ -47,7 +46,6 @@ PanelWindow {
         layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 48; brightness: -0.18 }
     }
     Loader {
-        id: dust
         anchors.fill: parent
         active: root.backdrop && (Wm.overview || opacity > 0)
         opacity: root.backdrop && Wm.overview && Look.get("effects") ? 1 : 0

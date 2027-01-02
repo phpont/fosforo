@@ -43,7 +43,6 @@ ShellRoot {
             Machine.setBrightness(what === "up" ? 5 : -5);
             bright.restart();
         }
-        function dump(): string { return Ui.panel; }
         function dnd(): void { Alerts.dnd = !Alerts.dnd; }
     }
     Timer { id: bright; interval: 180; onTriggered: Ui.flash("󰃠", Math.round(Machine.brightness * 100) + "%", Machine.brightness) }

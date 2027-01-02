@@ -16,7 +16,6 @@ Singleton {
     property string said: "copied"
     readonly property string tool: Look.repo + "/bin/fosforo-shot"
 
-    function url(p) { return p ? "file://" + p.split("/").map(encodeURIComponent).join("/") : ""; }
     function rest(w, h, sw, sh) {
         const k = Math.min(1, 248 / w, 156 / h), tw = Math.max(120, Math.round(w * k)), th = Math.max(48, Math.round(h * k));
         return Qt.rect(sw - tw - 28, sh - th - 58, tw, th);

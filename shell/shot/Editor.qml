@@ -102,7 +102,7 @@ LazyLoader {
                 id: sheet
                 width: pic.implicitWidth; height: pic.implicitHeight
                 clip: true
-                Image { id: pic; source: Shots.url(Shots.editing); cache: false; mipmap: true }
+                Image { id: pic; source: Look.url(Shots.editing); cache: false; mipmap: true }
                 component Blur: ShaderEffectSource {
                     property var m
                     readonly property real block: Math.max(14, (m?.size ?? 5) * 4)

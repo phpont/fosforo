@@ -1,5 +1,6 @@
 import QtQuick
 import "sky.js" as Codes
+import "art.js" as Art
 
 // The screen saver shared by the lock (shell/Lock.qml) and the login (Main.qml).
 // Only plain QtQuick here: it has to survive Qt and Quickshell updates.
@@ -67,7 +68,6 @@ Item {
 
     Rectangle { anchors.fill: parent; color: root.bg }
     Image {
-        id: pic
         anchors.fill: parent
         source: root.picture
         sourceSize: Qt.size(root.width, 0)
@@ -166,27 +166,8 @@ Item {
         id: planet
         anchors { right: parent.right; top: parent.top; rightMargin: 52 * root.unit; topMargin: 30 * root.unit }
         width: globe.implicitWidth; height: globe.implicitHeight
-        readonly property string art: {
-            const W = 43, H = 19, ramp = " .:-=+*#%@", turn = root.turn * 0.6;
-            let out = "";
-            for (let y = 0; y < H; y++) {
-                for (let x = 0; x < W; x++) {
-                    const u = (x - W / 2 + 0.5) / 12, v = (y - H / 2 + 0.5) / 6.6, r2 = u * u + v * v;
-                    const tilt = v + u * 0.32, ring = Math.sqrt(u * u + tilt * tilt * 14);
-                    const onRing = ring > 1.36 && ring < 1.72;
-                    if (r2 < 1 && !(onRing && tilt > 0)) {
-                        const z = Math.sqrt(1 - r2), lon = Math.atan2(u, z) + turn;
-                        const land = Math.sin(lon * 3 + Math.sin(v * 5) * 1.3) + Math.cos(v * 7 + lon) * 0.6;
-                        const light = Math.max(0, -u * 0.55 - v * 0.45 + z * 0.7);
-                        out += ramp[Math.max(1, Math.min(9, Math.floor(light * 7 + land * 1.4 + 1.6)))];
-                    } else out += onRing ? (Math.sin(Math.atan2(tilt, u) * 9 + turn * 3) > -0.4 ? "·" : "=") : " ";
-                }
-                if (y < H - 1) out += "\n";
-            }
-            return out;
-        }
+        readonly property string art: Art.planet(43, 19, 12, 6.6, root.turn * 0.6)
         Canvas {
-            id: halo
             anchors.centerIn: parent
             width: globe.implicitWidth * 1.5; height: globe.implicitHeight * 1.7
             property color c: root.bg
@@ -218,18 +199,6 @@ Item {
         Row {
             id: clock
             readonly property string value: Qt.formatTime(root.now, "HH:mm")
-            readonly property var map: ({
-                "0": "111101101101111",
-                "1": "010110010010111",
-                "2": "111001111100111",
-                "3": "111001111001111",
-                "4": "101101111001001",
-                "5": "111100111001111",
-                "6": "111100111101111",
-                "7": "111001001001001",
-                "8": "111101111101111",
-                "9": "111101111001111"
-            })
             readonly property real cell: 27 * root.unit
             spacing: cell
             Repeater {
@@ -244,7 +213,7 @@ Item {
                         model: parent.colon ? 5 : 15
                         Item {
                             required property int index
-                            readonly property bool on: parent.colon ? index % 2 === 1 : clock.map[parent.ch]?.[index] === "1"
+                            readonly property bool on: parent.colon ? index % 2 === 1 : Art.digits[parent.ch]?.[index] === "1"
                             width: clock.cell; height: clock.cell
                             Rectangle {
                                 anchors.centerIn: parent
@@ -365,9 +334,8 @@ Item {
         }
     }
     readonly property var moon: {
-        const age = (((now.getTime() / 86400000 - 10962.76) % 29.530588) + 29.530588) % 29.530588,
-            lit = (1 - Math.cos(age / 29.530588 * 2 * Math.PI)) / 2;
-        const name = lit < 0.03 ? "new" : lit > 0.97 ? "full" : age < 14.77 ? "waxing" : "waning";
+        const age = Art.moon(now.getTime()), lit = (1 - Math.cos(age * 2 * Math.PI)) / 2;
+        const name = lit < 0.03 ? "new" : lit > 0.97 ? "full" : age < 0.5 ? "waxing" : "waning";
         return { name: "moon", value: lit, text: name, tone: accent2 };
     }
 
@@ -453,7 +421,7 @@ Item {
         Pixel {
             anchors { horizontalCenter: parent.horizontalCenter; top: team.bottom; topMargin: 26 * root.unit }
             text: root.busy
-                ? "checking" + "...".slice(0, 1 + Math.floor(root.turn * 4) % 3)
+                ? "checking" + ".".repeat(1 + Math.floor(root.turn * 4) % 3)
                 : root.error || root.warning || "enter to unlock ── esc to clear"
             color: root.error || root.warning ? Qt.lighter(root.alert, 1.25) : root.ink
             styleColor: root.fade(root.bg, 0.95)
@@ -514,7 +482,7 @@ Item {
         tone: root.accent
         mono: root.mono
         px: 12 * root.unit
-        NumberAnimation on gap { id: lit; running: root.moves; from: 0; to: 1; duration: 460; easing.type: Easing.OutCubic }
+        NumberAnimation on gap { running: root.moves; from: 0; to: 1; duration: 460; easing.type: Easing.OutCubic }
         NumberAnimation on gap { id: shut; running: false; to: 0; duration: 220; easing.type: Easing.InCubic }
     }
 }

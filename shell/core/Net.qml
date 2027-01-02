@@ -29,11 +29,10 @@ Singleton {
         }
     }
     function run(args, done, feed) {
-        job.createObject(
-            root,
-            { command: ["env", "LC_ALL=C.UTF-8", "nmcli"].concat(args), done: done ?? null, feed: feed ?? "" }
-        ).running = true;
+        const command = ["env", "LC_ALL=C.UTF-8", "nmcli"].concat(args);
+        job.createObject(root, { command: command, done: done ?? null, feed: feed ?? "" }).running = true;
     }
+    function args(pairs) { return Object.entries(pairs).flat(); }
     function why(text) { return text.trim().split("\n")[0].replace(/^Error: /, ""); }
 
     Process {
@@ -70,10 +69,8 @@ Singleton {
             const d = pairs(out);
             run(["-t", "-e", "yes", "-f", "ACTIVE,CHAN,FREQ,RATE,BSSID", "device", "wifi", "list", "ifname", name, "--rescan", "no"], (ok, out) => {
                 const f = (out.split("\n").find(l => l.startsWith("yes:")) ?? "").split(":");
-                if (f.length > 4) Object.assign(
-                    d,
-                    { chan: f[1], freq: parseInt(f[2]), rate: f[3], bssid: f.slice(4).join(":").replace(/\\/g, "") }
-                );
+                if (f.length > 4)
+                    Object.assign(d, { chan: f[1], freq: parseInt(f[2]), rate: f[3], bssid: f.slice(4).join(":").replace(/\\/g, "") });
                 done(d);
             });
         });
@@ -109,25 +106,18 @@ Singleton {
     }
     function fields(s) {
         const mgmt = { psk: "wpa-psk", sae: "sae", owe: "owe", eap: "wpa-eap", eap192: "wpa-eap-suite-b-192" }[s.kind];
-        const a = mgmt ? ["802-11-wireless-security.key-mgmt", mgmt] : [];
-        if (s.kind !== "eap" && s.kind !== "eap192") return a;
+        const a = mgmt ? { "802-11-wireless-security.key-mgmt": mgmt } : {};
+        if (s.kind !== "eap" && s.kind !== "eap192") return args(a);
         const ca = s.ca || root.ca;
-        return a.concat([
-            "802-1x.eap",
-            s.method,
-            "802-1x.phase2-auth",
-            s.inner,
-            "802-1x.identity",
-            s.login,
-            "802-1x.anonymous-identity",
-            s.anonymous,
-            "802-1x.ca-cert",
-            s.verify ? ca : "",
-            "802-1x.system-ca-certs",
-            s.verify && !ca ? "yes" : "no",
-            "802-1x.domain-suffix-match",
-            s.verify ? s.domain : ""
-        ]);
+        return args(Object.assign(a, {
+            "802-1x.eap": s.method,
+            "802-1x.phase2-auth": s.inner,
+            "802-1x.identity": s.login,
+            "802-1x.anonymous-identity": s.anonymous,
+            "802-1x.ca-cert": s.verify ? ca : "",
+            "802-1x.system-ca-certs": s.verify && !ca ? "yes" : "no",
+            "802-1x.domain-suffix-match": s.verify ? s.domain : ""
+        }));
     }
     function reason(err, eap) {
         if (/secrets|802\.1X/i.test(err)) return eap ? "sign-in refused: check login, password and server name" : "wrong password";
@@ -143,7 +133,8 @@ Singleton {
         const finish = (uuid, error) => {
             if (error && fresh && uuid) run(["connection", "delete", uuid], () => refresh()); else refresh();
             busy = "";
-            if (error && Ui.panel !== "wifi") Quickshell.execDetached(["notify-send", "-a", "network", "-i", "network-wireless", "Could not connect to " + s.ssid, error]);
+            if (error && Ui.panel !== "wifi")
+                Quickshell.execDetached(["notify-send", "-a", "network", "-i", "network-wireless", "Could not connect to " + s.ssid, error]);
             joined(s.ssid, error);
         };
         const start = uuid => up(uuid, err => {
@@ -158,28 +149,14 @@ Singleton {
             }, "set " + (eap ? "802-1x.password " : "802-11-wireless-security.psk ") + s.password + "\nsave persistent\nquit\n");
         };
         if (!fresh) return modify(s.uuid, fields(s), err => err ? finish(s.uuid, err) : fill(s.uuid));
-        run(
-            [
-                "connection",
-                "add",
-                "type",
-                "wifi",
-                "con-name",
-                s.ssid,
-                "ifname",
-                "*",
-                "ssid",
-                s.ssid,
-                "connection.autoconnect",
-                "no",
-                "802-11-wireless.hidden",
-                s.hidden ? "yes" : "no"
-            ].concat(fields(s), eap ? ["connection.permissions", "user:" + Quickshell.env("USER")] : []),
-            (ok, out, err) => {
-                const id = out.match(/\(([0-9a-f-]{36})\) successfully added/);
-                if (ok && id) fill(id[1]);
-                else finish("", why(err));
-            }
-        );
+        const add = ["connection", "add", "type", "wifi", "con-name", s.ssid, "ifname", "*", "ssid", s.ssid].concat(args({
+            "connection.autoconnect": "no",
+            "802-11-wireless.hidden": s.hidden ? "yes" : "no"
+        }), fields(s), eap ? ["connection.permissions", "user:" + Quickshell.env("USER")] : []);
+        run(add, (ok, out, err) => {
+            const id = out.match(/\(([0-9a-f-]{36})\) successfully added/);
+            if (ok && id) fill(id[1]);
+            else finish("", why(err));
+        });
     }
 }

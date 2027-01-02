@@ -1,15 +1,12 @@
 import QtQuick
 import qs.core
+import "../scene/art.js" as Art
 
 Row {
     id: root
     property string value: ""
     property real cell: 10
     property color tone: Look.accent
-    readonly property var glyphs: ({
-        "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111",
-        "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001",
-        "8": "111101111101111", "9": "111101111001111", ":": "010", "-": "000000111000000", "°": "111101111000000" })
     spacing: cell
     Repeater {
         model: root.value.length
@@ -23,7 +20,7 @@ Row {
                 model: parent.colon ? 5 : 15
                 Rectangle {
                     required property int index
-                    readonly property bool on: parent.colon ? index % 2 === 1 : (root.glyphs[parent.ch] ?? "")[index] === "1"
+                    readonly property bool on: parent.colon ? index % 2 === 1 : (Art.digits[parent.ch] ?? "")[index] === "1"
                     width: root.cell
                     height: root.cell
                     radius: root.cell * 0.16

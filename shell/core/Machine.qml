@@ -34,7 +34,20 @@ Singleton {
     FileView { id: stat; path: "/proc/stat"; blockLoading: true }
     FileView { id: memf; path: "/proc/meminfo"; blockLoading: true }
     FileView { id: netf; path: "/proc/net/dev"; blockLoading: true }
-    FileView { id: tempf; path: "/sys/class/thermal/thermal_zone0/temp"; blockLoading: true; printErrors: false }
+    FileView { id: tempf; blockLoading: true; printErrors: false }
+    // thermal_zone0 is often the board and not the processor.
+    Process {
+        running: true
+        command: ["sh", "-c", `
+            for z in /sys/class/thermal/thermal_zone*; do
+                case $(cat "$z/type") in x86_pkg_temp | cpu* | soc*) echo "$z/temp"; exit ;; esac
+            done
+            for h in /sys/class/hwmon/hwmon*; do
+                case $(cat "$h/name") in k10temp | zenpower | coretemp) echo "$h/temp1_input"; exit ;; esac
+            done
+            echo /sys/class/thermal/thermal_zone0/temp`]
+        stdout: StdioCollector { onStreamFinished: tempf.path = text.trim() }
+    }
     Timer {
         interval: root.watchers > 0 ? 1500 : 5000
         running: true

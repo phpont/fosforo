@@ -1,4 +1,5 @@
 import QtQuick
+import "art.js" as Art
 
 // Plain QtQuick, the login uses it too.
 Item {
@@ -17,11 +18,10 @@ Item {
     property real turn: 0
     readonly property int w: 42
     readonly property int h: 17
-    readonly property string ramp: " .:-=+*#%@"
     readonly property bool clouded: kind === "partly" || kind === "cloudy" || wet
     readonly property bool wet: kind === "rain" || kind === "storm" || kind === "snow"
     readonly property bool flash: kind === "storm" && Math.sin(turn * 1.3) + Math.sin(turn * 3.1) > 1.05
-    readonly property real phase: ((Date.now() / 86400000 - 10962.76) % 29.530588 + 29.530588) % 29.530588 / 29.530588 * 2 * Math.PI
+    readonly property real phase: Art.moon(Date.now()) * 2 * Math.PI
     implicitWidth: cloud.implicitWidth
     implicitHeight: cloud.implicitHeight
     Timer { interval: 100; repeat: true; running: root.visible && root.lively; onTriggered: root.turn += 0.07 }
@@ -34,8 +34,7 @@ Item {
         }
         return s;
     }
-    function shade(v) { return ramp[Math.max(1, Math.min(9, Math.floor(v)))]; }
-    function noise(a, b) { return Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1; }
+    function shade(v) { return Art.ramp[Math.max(1, Math.min(9, Math.floor(v)))]; }
 
     // [x, y, radius] in rows, a character is about half as wide as tall.
     readonly property var puffs: {
@@ -93,18 +92,18 @@ Item {
                 const q = Math.sqrt(e * e + (lat - c[1]) * (lat - c[1])) / c[2];
                 pit += q < 0.8 ? -2.2 : q < 1.1 ? 1.3 : 0;
             }
-            return sun <= 0.02 ? (noise(x, y) > 0.7 ? "." : " ") : shade(3 + sun * 5.5 + pit);
+            return sun <= 0.02 ? (Art.noise(x, y) > 0.7 ? "." : " ") : shade(3 + sun * 5.5 + pit);
         }
-        return d > 1.5 && noise(x, y) > 0.965 ? (Math.sin(turn * 1.4 + x * 3 + y) > 0.1 ? "+" : "·") : " ";
+        return d > 1.5 && Art.noise(x, y) > 0.965 ? (Math.sin(turn * 1.4 + x * 3 + y) > 0.1 ? "+" : "·") : " ";
     }
     function fallAt(x, y) {
         if (y < 10 || x < 4 || x > 37) return " ";
         if (kind === "snow") {
             const sway = Math.round(Math.sin(turn * 0.9 + y * 0.8) * 1.2);
-            return noise(x + sway, y - Math.floor(turn * 3)) > 0.88 ? "*·+"[(x + y) % 3] : " ";
+            return Art.noise(x + sway, y - Math.floor(turn * 3)) > 0.88 ? "*·+"[(x + y) % 3] : " ";
         }
-        if (y === h - 1) return noise(x, Math.floor(turn * 5)) > 0.8 ? "_" : noise(x, Math.floor(turn * 5)) > 0.72 ? "." : " ";
-        const n = noise(x + y, y - Math.floor(turn * 10));
+        if (y === h - 1) return Art.noise(x, Math.floor(turn * 5)) > 0.8 ? "_" : Art.noise(x, Math.floor(turn * 5)) > 0.72 ? "." : " ";
+        const n = Art.noise(x + y, y - Math.floor(turn * 10));
         return n > 0.86 ? "/" : n > 0.8 ? "," : " ";
     }
     function fogAt(x, y) {

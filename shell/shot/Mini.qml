@@ -39,7 +39,7 @@ PanelWindow {
             id: pic
             x: 8; y: 8
             width: root.spot.width; height: root.spot.height
-            source: Shots.url(Shots.path)
+            source: Look.url(Shots.path)
             fillMode: Image.PreserveAspectFit
             cache: false
             smooth: true

@@ -26,7 +26,7 @@ Scope {
         // A fullscreen window would hide it, and it would still take the keyboard.
         const f = Wm.focused?.layout?.window_size, o = Quickshell.screens.find(s => s.name === Wm.output);
         if (f && o && f[0] >= o.width && f[1] >= o.height) Wm.action(["fullscreen-window"]);
-        if (busy || Look.motion <= 0 || !Look.get("effects") || !Wm.online) { end(); flip(); return; }
+        if (busy || !Look.effects || !Wm.online) { end(); flip(); return; }
         win.screen = Quickshell.screens.find(s => s.name === Wm.output) ?? Quickshell.screens[0];
         win.t = 0;
         shots++;

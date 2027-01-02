@@ -36,16 +36,16 @@ Singleton {
     }
 
     function refresh() {
-        if (enabled && !job.running && (place.name || Look.get("locate"))) {
-            tried = Date.now();
-            job.command = [Look.repo + "/bin/fosforo-weather"];
-            job.running = true;
-        }
+        if (enabled && !job.running && (place.name || Look.get("locate"))) put([]);
     }
     function put(args) {
-        if (!job.running) { tried = Date.now(); job.command = [Look.repo + "/bin/fosforo-weather"].concat(args); job.running = true; }
+        if (job.running) { next = args; return; }
+        tried = Date.now();
+        job.command = [Look.repo + "/bin/fosforo-weather"].concat(args);
+        job.running = true;
     }
-    Process { id: job }
+    property var next: null
+    Process { id: job; onExited: if (root.next) Qt.callLater(() => { const args = root.next; root.next = null; root.put(args); }) }
     FileView {
         path: Look.state + "/weather.json"
         watchChanges: true

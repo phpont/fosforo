@@ -16,8 +16,7 @@ Scope {
     property string typed: ""
     signal wrong
     signal leave
-    readonly property bool moves: Look.motion > 0 && !!Look.get("effects")
-    Timer { id: out; interval: root.moves ? 230 : 1; onTriggered: { root.busy = false; Ui.locked = false; } }
+    Timer { id: out; interval: Look.effects ? 230 : 1; onTriggered: { root.busy = false; Ui.locked = false; } }
 
     function submit(t) {
         if (busy || t === "") return;
@@ -40,7 +39,6 @@ Scope {
     WlSessionLock {
         locked: Ui.locked
         WlSessionLockSurface {
-            id: face
             color: Look.bg
             Scene {
                 id: scene
@@ -55,23 +53,19 @@ Scope {
                 mono: Look.font
                 pixel: Look.titleFont
                 lively: Look.lively
-                moves: root.moves
+                moves: Look.effects
                 forecast: Weather.enabled ? Weather.data.forecast ?? "" : ""
-                picture: Look.wallpaper ? "file://" + Look.wallpaper.split("/").map(encodeURIComponent).join("/") : ""
+                picture: Look.url(Look.wallpaper)
                 who: (Quickshell.env("USER") ?? "") + "@" + host.text().trim()
                 status: "locked at " + root.since
                     + (Alerts.all.length ? " ── " + Alerts.all.length + (Alerts.all.length > 1 ? " notifications" : " notification") : "")
                 playing: root.player?.isPlaying ? [root.player.trackTitle, root.player.trackArtist].filter(t => t).join(" ── ") : ""
-                gauges: UPower.displayDevice?.isLaptopBattery
-                    ? [
-                        {
-                            name: "battery",
-                            value: root.charge,
-                            text: Math.round(root.charge * 100) + "%" + (UPower.onBattery ? "" : " +"),
-                            tone: root.charge < 0.15 ? Look.alert : root.charge < 0.3 ? Look.warn : Look.accent
-                        }
-                    ]
-                    : []
+                gauges: UPower.displayDevice?.isLaptopBattery ? [{
+                    name: "battery",
+                    value: root.charge,
+                    text: Math.round(root.charge * 100) + "%" + (UPower.onBattery ? "" : " +"),
+                    tone: root.charge < 0.15 ? Look.alert : root.charge < 0.3 ? Look.warn : Look.accent
+                }] : []
                 onSubmit: t => root.submit(t)
                 Component.onCompleted: if (!Ui.saver) focusField()
             }

@@ -13,7 +13,6 @@ Sheet {
     hints: "↵ copy ── del delete ── esc close"
     property var items: []
     Process {
-        id: load
         running: true
         command: ["cliphist", "list"]
         stdout: StdioCollector { onStreamFinished: root.items = text.split("\n").filter(l => l).slice(0, 300) }

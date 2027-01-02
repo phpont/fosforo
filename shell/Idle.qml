@@ -32,7 +32,7 @@ Scope {
     // Locks before the lid or the menu suspends the machine.
     Process {
         running: true
-        command: ["sh", "-c", "exec gdbus monitor --system --dest org.freedesktop.login1 --object-path /org/freedesktop/login1"]
+        command: ["gdbus", "monitor", "--system", "--dest", "org.freedesktop.login1", "--object-path", "/org/freedesktop/login1"]
         stdout: SplitParser { onRead: l => { if (l.includes("PrepareForSleep (true")) Ui.lock(); } }
     }
 }

@@ -1,5 +1,6 @@
 pragma Singleton
 import Quickshell
+import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import QtQuick
 
@@ -13,6 +14,7 @@ Singleton {
     readonly property var sinks: nodes.filter(n => n.isSink && !n.isStream)
     readonly property var sources: nodes.filter(n => !n.isSink && !n.isStream)
     readonly property var streams: nodes.filter(n => n.isStream && n.isSink)
+    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     function name(n) { return n ? (n.description || n.nickname || n.name) : "no device"; }
     function step(d) {
         if (!sink?.audio) return;

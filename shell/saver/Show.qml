@@ -19,7 +19,7 @@ Item {
         px: Math.round(13 * root.unit)
         glow: Look.glow
         scan: Look.scanlines
-        picture: Look.wallpaper ? "file://" + Look.wallpaper.split("/").map(encodeURIComponent).join("/") : ""
+        picture: Look.url(Look.wallpaper)
         wet: Weather.ready && ["rain", "storm", "snow"].includes(Weather.kind(Weather.now.code)) ? 1 : (Ui.seed * 7.3) % 1 > 0.65 ? 0.7 : 0
         bg: Look.bg
         tones: [Look.line, Look.dim, Look.accent, Look.accent2, Look.accent3, Look.text, Look.alert, Look.warn]

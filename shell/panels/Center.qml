@@ -1,5 +1,4 @@
 import Quickshell
-import Quickshell.Services.Mpris
 import Quickshell.Services.UPower
 import Quickshell.Networking
 import Quickshell.Bluetooth
@@ -13,7 +12,6 @@ Sheet {
     implicitHeight: 520
     title: "dashboard"
     hints: "w wifi ── b bluetooth ── a audio ── n notifications ── s settings ── esc close"
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     property int month: 0
     readonly property string timeLeft: {
         const b = UPower.displayDevice, s = (UPower.onBattery ? b?.timeToEmpty : b?.timeToFull) ?? 0;
@@ -26,7 +24,7 @@ Sheet {
         if (go) Ui.open(go);
         else if (e.key === Qt.Key_Right) month++;
         else if (e.key === Qt.Key_Left) month--;
-        else if (e.key === Qt.Key_Space && player) player.togglePlaying();
+        else if (e.key === Qt.Key_Space && Sound.player) Sound.player.togglePlaying();
         else return;
         e.accepted = true;
     }
@@ -120,13 +118,13 @@ Sheet {
             Box {
                 width: parent.width; height: 118
                 title: "playing"
-                Tx { visible: !root.player; anchors.centerIn: parent; text: "silence"; color: Look.dim }
+                Tx { visible: !Sound.player; anchors.centerIn: parent; text: "silence"; color: Look.dim }
                 Row {
-                    visible: !!root.player
+                    visible: !!Sound.player
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 14
                     Image {
-                        source: root.player?.trackArtUrl ?? ""
+                        source: Sound.player?.trackArtUrl ?? ""
                         visible: status === Image.Ready
                         width: 68
                         height: 68
@@ -135,15 +133,15 @@ Sheet {
                     }
                     Column {
                         spacing: 5
-                        Tx { text: root.player?.trackTitle ?? ""; width: 270; elide: Text.ElideRight; color: Look.accent }
-                        Tx { text: root.player?.trackArtist ?? ""; width: 270; elide: Text.ElideRight; color: Look.dim; px: Look.size - 1 }
+                        Tx { text: Sound.player?.trackTitle ?? ""; width: 270; elide: Text.ElideRight; color: Look.accent }
+                        Tx { text: Sound.player?.trackArtist ?? ""; width: 270; elide: Text.ElideRight; color: Look.dim; px: Look.size - 1 }
                         Row {
                             spacing: 18
                             Repeater {
                                 model: [
-                                    ["󰒮", () => root.player.previous()],
-                                    [root.player?.isPlaying ? "󰏤" : "󰐊", () => root.player.togglePlaying()],
-                                    ["󰒭", () => root.player.next()]
+                                    ["󰒮", () => Sound.player.previous()],
+                                    [Sound.player?.isPlaying ? "󰏤" : "󰐊", () => Sound.player.togglePlaying()],
+                                    ["󰒭", () => Sound.player.next()]
                                 ]
                                 Tx {
                                     required property var modelData

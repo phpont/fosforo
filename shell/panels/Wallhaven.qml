@@ -53,10 +53,10 @@ Sheet {
         hint: "search: city, forest, retro…"
         onTextChanged: wait.restart()
         onKeyed: e => {
-            if (e.key === Qt.Key_Tab || e.key === Qt.Key_Down) { grid.forceActiveFocus(); e.accepted = true; } else if (e.key === Qt.Key_Return) {
-                root.search(false);
-                e.accepted = true;
-            }
+            if (e.key === Qt.Key_Tab || e.key === Qt.Key_Down) grid.forceActiveFocus();
+            else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) root.search(false);
+            else return;
+            e.accepted = true;
         }
     }
     WallGrid {

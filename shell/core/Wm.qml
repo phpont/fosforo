@@ -46,6 +46,7 @@ Singleton {
             workspaces = workspaces.map(w => w.id === u.id ? Object.assign({}, w, { is_urgent: u.urgent }) : w);
         } else if (e.WindowsChanged) {
             const m = {};
+            focusedId = -1;
             e.WindowsChanged.windows.forEach(w => { m[w.id] = w; if (w.is_focused) focusedId = lastFocused = w.id; });
             windows = m;
             known = true;

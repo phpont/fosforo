@@ -21,7 +21,13 @@ Item {
         if (kind === "box") {
             const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y), r = Math.min(w * 1.5, Math.abs(b.x - a.x) / 2, Math.abs(b.y - a.y) / 2);
             const X = Math.max(a.x, b.x), Y = Math.max(a.y, b.y), arc = `A ${n(r)} ${n(r)} 0 0 1 `;
-            return `M ${n(x + r)} ${n(y)} L ${n(X - r)} ${n(y)} ${arc}${n(X)} ${n(y + r)} L ${n(X)} ${n(Y - r)} ${arc}${n(X - r)} ${n(Y)} L ${n(x + r)} ${n(Y)} ${arc}${n(x)} ${n(Y - r)} L ${n(x)} ${n(y + r)} ${arc}${n(x + r)} ${n(y)} Z`;
+            return [
+                `M ${n(x + r)} ${n(y)}`,
+                `L ${n(X - r)} ${n(y)} ${arc}${n(X)} ${n(y + r)}`,
+                `L ${n(X)} ${n(Y - r)} ${arc}${n(X - r)} ${n(Y)}`,
+                `L ${n(x + r)} ${n(Y)} ${arc}${n(x)} ${n(Y - r)}`,
+                `L ${n(x)} ${n(y + r)} ${arc}${n(x + r)} ${n(y)} Z`
+            ].join(" ");
         }
         if (kind === "arrow") {
             const d = Math.hypot(b.x - a.x, b.y - a.y) || 1, h = Math.min(d, w * 5) * 0.8;
@@ -29,7 +35,10 @@ Item {
         }
         // Through the middle of each pair of points, which rounds off the hand.
         let s = `M ${n(a.x)} ${n(a.y)}`;
-        for (let i = 1; i < p.length - 1; i++) s += ` Q ${n(p[i].x)} ${n(p[i].y)} ${n((p[i].x + p[i + 1].x) / 2)} ${n((p[i].y + p[i + 1].y) / 2)}`;
+        for (let i = 1; i < p.length - 1; i++) {
+            const c = p[i], d = p[i + 1];
+            s += ` Q ${n(c.x)} ${n(c.y)} ${n((c.x + d.x) / 2)} ${n((c.y + d.y) / 2)}`;
+        }
         return s + ` L ${n(b.x)} ${n(b.y)}`;
     }
     readonly property string head: {

@@ -59,7 +59,7 @@ LazyLoader {
         Image {
             id: frozen
             anchors.fill: parent
-            source: Shots.dir ? Shots.url(Shots.dir + "/" + root.modelData.name + ".ppm") : ""
+            source: Shots.dir ? Look.url(Shots.dir + "/" + root.modelData.name + ".ppm") : ""
             cache: false
             visible: !win.taken
             onStatusChanged: if (status === Image.Error) Shots.done()

@@ -7,7 +7,6 @@ import qs.scene
 Scope {
     id: root
     required property var modelData
-    readonly property bool on: Look.motion > 0 && !!Look.get("effects")
 
     PanelWindow {
         id: full
@@ -86,7 +85,6 @@ Scope {
         NumberAnimation { id: streak; target: thin; property: "t"; from: 0; to: 1; duration: Look.ms(320); easing.type: Easing.InOutQuad }
         Timer { id: done; interval: Look.ms(320) + 80; onTriggered: thin.visible = false }
         Text {
-            id: comet
             readonly property string tail: "· · ··.·..:.::-:--=-==+=++*+**#*##%#%%@%@@"
             anchors.verticalCenter: parent.verticalCenter
             x: thin.dir > 0 ? -width + (thin.width + width) * thin.t : thin.width - (thin.width + width) * thin.t
@@ -102,14 +100,14 @@ Scope {
 
     Connections {
         target: Wm
-        enabled: root.on && !Ui.locked
+        enabled: Look.effects && !Ui.locked
         function onSwitched(output, d) { if (output === root.modelData.name && !Wm.overview) full.play("workspace", d, 300); }
         function onRefocused(output, d) { if (output === root.modelData.name && !Wm.overview) thin.play(d); }
         function onOverviewChanged() { full.play("overview", Wm.overview ? 1 : -1, 340); }
     }
     Connections {
         target: Ui
-        enabled: root.on
+        enabled: Look.effects
         function onLeaving() { full.ready(); }
         function onWoke() { full.play("unlock", 1, 380); }
         function onLockedChanged() { if (!Ui.locked) full.play("unlock", 1, 380); }

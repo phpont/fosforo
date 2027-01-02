@@ -40,12 +40,13 @@ PanelWindow {
         Behavior on rise { NumberAnimation { duration: Look.ms(win.on ? 480 : 120); easing.type: Easing.OutCubic } }
 
         Rectangle {
+            id: shade
             anchors.fill: parent
             readonly property real a: Math.min(1, Math.max(0.78, Look.opacity * 0.98))
             gradient: Gradient {
                 GradientStop { position: 0; color: Look.alpha(Look.bg, 0) }
-                GradientStop { position: 0.45; color: Look.alpha(Look.bg, strip.children[0].a * 0.72) }
-                GradientStop { position: 1; color: Look.alpha(Look.bg, strip.children[0].a) }
+                GradientStop { position: 0.45; color: Look.alpha(Look.bg, shade.a * 0.72) }
+                GradientStop { position: 1; color: Look.alpha(Look.bg, shade.a) }
             }
         }
 

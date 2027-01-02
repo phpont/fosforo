@@ -44,10 +44,14 @@ Sheet {
                 act: () => root.ad.discovering = !root.ad.discovering
             }
         ].concat(root.devs.slice(0, 14).map(d => ({
-            key: d.address, dev: d, icon: d.connected ? "●" : " ", label: d.name || d.deviceName || d.address, on: d.connected,
+            key: d.address,
+            dev: d,
+            icon: d.connected ? "●" : " ",
+            label: d.name || d.deviceName || d.address,
+            on: d.connected,
             meta: d.batteryAvailable ? Math.round(d.battery * 100) + "%" : "",
             right: d.pairing ? "pairing" : d.connected ? "connected" : d.paired ? "paired" : "new",
-            act: () => { if (d.connected) d.disconnect(); else if (d.paired) d.connect(); else { d.trusted = true; d.pair(); } } })))
-            : [{ icon: "󰂲", label: "No adapter found" }]
+            act: () => { if (d.connected) d.disconnect(); else if (d.paired) d.connect(); else { d.trusted = true; d.pair(); } }
+        }))) : [{ icon: "󰂲", label: "No adapter found" }]
     }
 }

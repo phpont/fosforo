@@ -13,21 +13,12 @@ Sheet {
     property int armed: -1
     readonly property var acts: [
         { n: "lock", k: "L", art: " ┌──┐ \n┌┴──┴┐\n│ ▪▪ │\n└────┘", run: () => Ui.lock() },
-        {
-            n: "suspend",
-            k: "S",
-            art: "  z Z \n ╭──╮z\n │  │ \n ╰──╯ ",
-            run: () => { Ui.lock(); Quickshell.execDetached(["systemctl", "suspend"]); }
-        },
+        { n: "suspend", k: "S", art: "  z Z \n ╭──╮z\n │  │ \n ╰──╯ ", run: () => { Ui.lock(); system("suspend"); } },
         { n: "exit", k: "E", ask: true, art: "┌───┐ \n│  ─┼▶\n│   │ \n└───┘ ", run: () => Wm.quit() },
-        {
-            n: "reboot",
-            k: "R",
-            ask: true,
-            art: " ╭──▶ \n │  ╷ \n ╵  │ \n ◀──╯ ",
-            run: () => Quickshell.execDetached(["systemctl", "reboot"])
-        },
-        { n: "shut down", k: "D", ask: true, art: "  ╷   \n╭ │ ╮ \n│ ╵ │ \n╰───╯ ", run: () => Quickshell.execDetached(["systemctl", "poweroff"]) }]
+        { n: "reboot", k: "R", ask: true, art: " ╭──▶ \n │  ╷ \n ╵  │ \n ◀──╯ ", run: () => system("reboot") },
+        { n: "shut down", k: "D", ask: true, art: "  ╷   \n╭ │ ╮ \n│ ╵ │ \n╰───╯ ", run: () => system("poweroff") }
+    ]
+    function system(what) { Quickshell.execDetached(["systemctl", what]); }
     function go(i) {
         at = i;
         const a = acts[i];

@@ -160,11 +160,8 @@ Sheet {
         what = "join";
         const e = k.startsWith("eap");
         go("form");
-        form.open((e ? [{
-            id: "login",
-            label: "Login",
-            value: c["802-1x.identity"] ?? ""
-        }] : []).concat(
+        form.open([].concat(
+            e ? [{ id: "login", label: "Login", value: c["802-1x.identity"] ?? "" }] : [],
             [{ id: "password", label: "Password", secret: true }],
             e ? login(name, c, () => true) : [],
             [{ id: "go", label: "Connect", button: true }]
@@ -215,26 +212,20 @@ Sheet {
         if (what === "address") {
             const manual = v.method === "manual", ip = v.ip.trim(), dns = v.dns.trim(), own = dns ? "yes" : "no";
             if (manual && !ip) { trouble = "type the address"; return; }
-            const args = [
-                "ipv4.method",
-                v.method,
-                "ipv4.addresses",
-                manual ? ip + (ip.includes("/") ? "" : "/24") : "",
-                "ipv4.gateway",
-                manual ? v.gateway.trim() : "",
-                "ipv4.dns",
-                dns,
-                "ipv4.ignore-auto-dns",
-                own,
-                "ipv6.ignore-auto-dns",
-                own
-            ];
+            const args = Net.args({
+                "ipv4.method": v.method,
+                "ipv4.addresses": manual ? ip + (ip.includes("/") ? "" : "/24") : "",
+                "ipv4.gateway": manual ? v.gateway.trim() : "",
+                "ipv4.dns": dns,
+                "ipv4.ignore-auto-dns": own,
+                "ipv6.ignore-auto-dns": own
+            });
             if (v.six === "disabled" || conf["ipv6.method"] === "disabled") args.push("ipv6.method", v.six);
-            Net.modify(
-                target.uuid,
-                args,
-                err => { if (err) trouble = err; else { back(); if (linked) Net.reapply(dev.name, settle); else settle(""); } }
-            );
+            Net.modify(target.uuid, args, err => {
+                if (err) { trouble = err; return; }
+                back();
+                if (linked) Net.reapply(dev.name, settle); else settle("");
+            });
             return;
         }
         if (Net.busy) return;
@@ -279,6 +270,28 @@ Sheet {
             }
         })));
     }
+    function around() {
+        return switches().concat(nets.slice(0, 14).map(n => ({
+            key: "n" + n.name,
+            net: n,
+            icon: n.connected ? "●" : " ",
+            label: n.name,
+            on: n.connected,
+            right: word(n) + "  " + bars(n.signalStrength),
+            act: () => pick(n),
+            alt: () => open(n)
+        })), [{ icon: "󰒓", label: "More options", right: "…", act: () => go("more"), alt: () => go("more") }]);
+    }
+    function saved() {
+        return Net.saved.map(p => ({
+            key: p.uuid,
+            uuid: p.uuid,
+            icon: p.active ? "●" : " ",
+            label: p.name,
+            on: p.active,
+            act: () => details(p.name, p.uuid)
+        }));
+    }
     function more() {
         return [
             { icon: "󰛐", label: "Hidden network", right: "…", act: () => hidden() },
@@ -304,12 +317,73 @@ Sheet {
         return () => change([key, all[(i + 1) % all.length]], key === "802-11-wireless.cloned-mac-address");
     }
     function sheet() {
-        const c = conf,
-            d = link,
-            auto = c["connection.autoconnect"] === "yes",
-            mac = c["802-11-wireless.cloned-mac-address"] ?? "",
-            met = c["connection.metered"] ?? "",
-            locked = !!c["802-11-wireless-security.key-mgmt"];
+        const c = conf, d = link, rows = [];
+        const known = !!c["connection.id"], mgmt = c["802-11-wireless-security.key-mgmt"];
+        if (live) rows.push({
+            icon: linked ? "●" : "󰤨",
+            label: linked ? "Disconnect" : "Connect",
+            on: linked,
+            right: word(live) + "  " + bars(live.signalStrength),
+            act: () => pick(live)
+        });
+        if (linked && known && !mgmt) rows.push({
+            icon: "󰖟",
+            label: "Open the sign-in page",
+            act: () => { Wm.launch(["xdg-open", "http://neverssl.com"]); Ui.close(); }
+        });
+        if (known) {
+            const auto = c["connection.autoconnect"] === "yes";
+            rows.push({
+                icon: "󰑓",
+                label: "Connect automatically",
+                right: auto ? "[ on ]" : "[ off ]",
+                act: () => change(["connection.autoconnect", auto ? "no" : "yes"])
+            });
+        }
+        if (mgmt) rows.push({
+            icon: "󰈈",
+            label: "Password",
+            meta: shownKey,
+            right: shownKey ? "hide" : "show",
+            act: () => {
+                if (shownKey) shownKey = "";
+                else Net.secret(target.uuid, eap, p => { shownKey = p; if (!p) trouble = "no password saved"; });
+            }
+        }, {
+            icon: "󰌋",
+            label: eap ? "Change login" : "Change password",
+            meta: eap ? c["802-1x.identity"] : "",
+            right: "…",
+            act: () => {
+                const kind = mgmt === "wpa-eap-suite-b-192" ? "eap192" : eap ? "eap" : mgmt === "sae" ? "sae" : "psk";
+                ask(target.name, target.uuid, kind, c);
+            }
+        });
+        if (known) {
+            const mac = c["802-11-wireless.cloned-mac-address"] ?? "", met = c["connection.metered"] ?? "";
+            rows.push({
+                icon: "󰩟",
+                label: "IP and DNS",
+                right: c["ipv4.method"] === "manual" ? "manual" : c["ipv4.dns"] ? "own dns" : "automatic",
+                act: () => address()
+            }, {
+                icon: "󰒃",
+                label: "MAC address",
+                right: ({ "": "default", stable: "one per network", random: "always random" })[mac] ?? mac,
+                act: cycle("802-11-wireless.cloned-mac-address", ["", "stable", "random"])
+            }, {
+                icon: "󰓅",
+                label: "Metered",
+                right: met === "yes" || met === "no" ? met : "automatic",
+                act: cycle("connection.metered", ["unknown", "yes", "no"])
+            }, {
+                icon: "󰆴",
+                label: sure ? "Press again to forget" : "Forget network",
+                tone: Look.alert,
+                on: sure,
+                act: () => { if (!sure) { clear(); sure = true; return; } Net.forget(target.uuid); home(); }
+            });
+        }
         const info = [
             ["Address", d["IP4.ADDRESS[1]"]],
             ["Router", d["IP4.GATEWAY"]],
@@ -320,99 +394,8 @@ Sheet {
             ["Access point", d.bssid],
             ["MAC", d["GENERAL.HWADDR"]]
         ].filter(r => r[1]);
-        return []
-            .concat(
-                live
-                    ? [
-                        {
-                            icon: linked ? "●" : "󰤨",
-                            label: linked ? "Disconnect" : "Connect",
-                            on: linked,
-                            right: word(live) + "  " + bars(live.signalStrength),
-                            act: () => pick(live)
-                        }
-                    ]
-                    : [],
-                linked && !locked && c["connection.id"]
-                    ? [
-                        {
-                            icon: "󰖟",
-                            label: "Open the sign-in page",
-                            act: () => { Wm.launch(["xdg-open", "http://neverssl.com"]); Ui.close(); }
-                        }
-                    ]
-                    : [],
-                !c["connection.id"]
-                    ? []
-                    : [
-                        {
-                            icon: "󰑓",
-                            label: "Connect automatically",
-                            right: auto ? "[ on ]" : "[ off ]",
-                            act: () => change(["connection.autoconnect", auto ? "no" : "yes"])
-                        }
-                    ],
-                !locked
-                    ? []
-                    : [
-                        {
-                            icon: "󰈈",
-                            label: "Password",
-                            meta: shownKey,
-                            right: shownKey ? "hide" : "show",
-                            act: () => {
-                                if (shownKey) shownKey = "";
-                                else Net.secret(target.uuid, eap, p => { shownKey = p; if (!p) trouble = "no password saved"; });
-                            }
-                        },
-                        {
-                            icon: "󰌋",
-                            label: eap ? "Change login" : "Change password",
-                            meta: eap ? c["802-1x.identity"] : "",
-                            right: "…",
-                            act: () => {
-                                const m = c["802-11-wireless-security.key-mgmt"];
-                                ask(
-                                    target.name,
-                                    target.uuid,
-                                    m === "wpa-eap-suite-b-192" ? "eap192" : eap ? "eap" : m === "sae" ? "sae" : "psk",
-                                    c
-                                );
-                            }
-                        }
-                    ],
-                !c["connection.id"]
-                    ? []
-                    : [
-                        {
-                            icon: "󰩟",
-                            label: "IP and DNS",
-                            right: c["ipv4.method"] === "manual" ? "manual" : c["ipv4.dns"] ? "own dns" : "automatic",
-                            act: () => address()
-                        },
-                        {
-                            icon: "󰒃",
-                            label: "MAC address",
-                            right: mac === "" ? "default" : mac === "stable" ? "one per network" : mac === "random" ? "always random" : mac,
-                            act: cycle("802-11-wireless.cloned-mac-address", ["", "stable", "random"])
-                        },
-                        {
-                            icon: "󰓅",
-                            label: "Metered",
-                            right: met === "yes" || met === "no" ? met : "automatic",
-                            act: cycle("connection.metered", ["unknown", "yes", "no"])
-                        },
-                        {
-                            icon: "󰆴",
-                            label: sure ? "Press again to forget" : "Forget network",
-                            tone: Look.alert,
-                            on: sure,
-                            act: () => { if (!sure) { clear(); sure = true; return; } Net.forget(target.uuid); home(); }
-                        }
-                    ],
-                info.length ? [{ head: "connection" }] : [],
-                info.map(r => ({ key: "i" + r[0], icon: " ", label: r[0], right: r[1], act: () => copy(r[1]) }))
-            );
+        if (info.length) rows.push({ head: "connection" });
+        return rows.concat(info.map(r => ({ key: "i" + r[0], icon: " ", label: r[0], right: r[1], act: () => copy(r[1]) })));
     }
 
     onLinkedChanged: if (page === "net") { link = {}; load(); }
@@ -444,19 +427,9 @@ Sheet {
                 e.accepted = true;
             }
             items: root.page === "more" ? root.more()
-                : root.page === "saved" ? Net.saved.map(p => ({
-                    key: p.uuid,
-                    uuid: p.uuid,
-                    icon: p.active ? "●" : " ",
-                    label: p.name,
-                    on: p.active,
-                    act: () => root.details(p.name, p.uuid)
-                }))
+                : root.page === "saved" ? root.saved()
                 : root.page === "net" ? root.sheet()
-                : root.switches().concat(root.nets.slice(0, 14).map(n => ({
-                    key: "n" + n.name, net: n, icon: n.connected ? "●" : " ", label: n.name, on: n.connected,
-                    right: root.word(n) + "  " + root.bars(n.signalStrength), act: () => root.pick(n), alt: () => root.open(n) })))
-                .concat([{ icon: "󰒓", label: "More options", right: "…", act: () => root.go("more"), alt: () => root.go("more") }])
+                : root.around()
         }
         Form {
             id: form

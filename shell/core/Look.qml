@@ -29,6 +29,7 @@ Singleton {
     readonly property real scanlines: get("scanlines") ?? 0.4
     readonly property real motion: get("motion") ?? 1
     readonly property bool lively: motion > 0 && !(UPower.onBattery && get("save_on_battery"))
+    readonly property bool effects: motion > 0 && !!get("effects")
     function ms(t) { return Math.round(t * motion); }
 
     // One animated value drives every colour, so a new wallpaper fades in as a whole.
@@ -61,10 +62,10 @@ Singleton {
     readonly property color ok: tone("ok", "#8fce7a", t)
     readonly property color warn: tone("warn", "#f2c14e", t)
     readonly property color onAccent: tone("on_accent", "#170f06", t)
-    readonly property color accentSoft: tone("accent_soft", "#4a3216", t)
     readonly property color glass: Qt.rgba(bg.r, bg.g, bg.b, opacity)
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a); }
 
+    function url(path) { return path ? "file://" + path.split("/").map(encodeURIComponent).join("/") : ""; }
     function parse(t, old) {
         try { return JSON.parse(t); } catch (e) { return old; }
     }

@@ -19,8 +19,14 @@ Sheet {
     Timer { id: wipe; interval: 700; onTriggered: root.draft = {} }
     function num(icon, label, k, min, max, step, fmt) {
         const fit = n => Math.round(Math.max(min, Math.min(max, Math.round(n / step) * step)) * 100) / 100;
-        return { icon: icon, label: label, value: (val(k) - min) / (max - min), right: fmt ? fmt(val(k)) : String(val(k)),
-            slide: v => put(k, fit(min + v * (max - min))), nudge: d => put(k, fit(val(k) + d * step)), act: () => {} };
+        return {
+            icon: icon,
+            label: label,
+            value: (val(k) - min) / (max - min),
+            right: fmt ? fmt(val(k)) : String(val(k)),
+            slide: v => put(k, fit(min + v * (max - min))),
+            nudge: d => put(k, fit(val(k) + d * step))
+        };
     }
     function sw(icon, label, k, meta) {
         const v = val(k);
@@ -29,6 +35,7 @@ Sheet {
     readonly property var pct: v => Math.round(v * 100) + "%"
     readonly property var trips: ["random"].concat(Ui.worlds)
     readonly property var fonts: ["BlexMono Nerd Font Mono", "CommitMono Nerd Font Mono", "Iosevka Nerd Font Mono"]
+        .filter(f => Qt.fontFamilies().includes(f))
     Rows {
         id: list
         anchors { fill: parent; bottomMargin: 42 }
