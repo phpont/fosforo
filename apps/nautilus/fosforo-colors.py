@@ -1,4 +1,5 @@
 """Dresses Nautilus in the fosforo look and repaints open windows when the palette changes."""
+import os
 from pathlib import Path
 
 import gi
@@ -17,9 +18,17 @@ class FosforoColors(GObject.GObject, Nautilus.MenuProvider):
         super().__init__()
         self.provider = None
         self.pending = GLib.idle_add(self.reload)
+        if os.environ.get("FOSFORO_RESIDENT"):
+            GLib.idle_add(self.stay)
         self.monitors = [Gio.File.new_for_path(str(f)).monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, None) for f in (COMMON, OWN)]
         for m in self.monitors:
             m.connect("changed", self.changed)
+
+    def stay(self):
+        app = Gio.Application.get_default()
+        if app:
+            app.hold()
+        return GLib.SOURCE_REMOVE
 
     def changed(self, *_):
         if self.pending:

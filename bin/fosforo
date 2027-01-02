@@ -25,6 +25,7 @@ DEFAULTS = json.loads((REPO / "defaults.json").read_text())
 
 PRIVATE = {
     "kitty.conf": "kitty.conf",
+    "shell.zsh": "shell.zsh",
     "kitty-crt.pipeline": "kitty-crt.pipeline",
     "fuzzel.ini": "fuzzel.ini",
     "btop.theme": "btop/btop/themes/fosforo.theme",

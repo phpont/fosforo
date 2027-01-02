@@ -65,6 +65,8 @@ debug {
 }
 
 spawn-at-startup "fosforo-shell"
+spawn-at-startup "fosforo-term" "--server"
+spawn-at-startup "env" "FOSFORO_RESIDENT=1" "nautilus" "--gapplication-service"
 spawn-sh-at-startup "wl-paste --type text --watch cliphist store"
 spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
 spawn-sh-at-startup "command -v dopepad >/dev/null && exec dopepad --daemon"

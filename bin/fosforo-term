@@ -5,11 +5,14 @@ export KITTY_CONFIG_DIRECTORY="$repo/apps/kitty"
 export YAZI_CONFIG_HOME="$state/yazi"
 kitty="$HOME/.local/opt/kitty/bin/kitty"
 [ -x "$kitty" ] || kitty=$(command -v kitty) || exec alacritty
+# New windows come from a kitty that is already running, starting one takes half a second.
+group=fosforo-${NIRI_SOCKET##*/}
 case "$1" in
+    --server) exec "$kitty" -1 --instance-group "$group" --start-as=hidden ;;
     --drop) exec "${kitty%/*}/kitten" quick-access-terminal --config "$repo/apps/kitty/quick.conf" ;;
     --float) shift; set -- --class fosforo-float "$@" ;;
     --hold) shift; set -- --hold "$@" ;;
     -*) ;;
     ?*) set -- "$@" ;;
 esac
-exec "$kitty" "$@"
+exec "$kitty" -1 --instance-group "$group" "$@"

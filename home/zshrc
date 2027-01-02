@@ -15,134 +15,164 @@ export HISTORY_IGNORE="(ls|cd|pwd|exit|sudo reboot|history|cd -|cd ..)"
 export SUDO_PROMPT="Deploying root access for %u. Password pls: "
 export BAT_THEME="base16"
 
-if [ -d "$HOME/.local/bin" ] ;
-  then PATH="$HOME/.local/bin:$PATH"
-fi
-
-#  ┬  ┌─┐┌─┐┌┬┐  ┌─┐┌┐┌┌─┐┬┌┐┌┌─┐
-#  │  │ │├─┤ ││  ├┤ ││││ ┬││││├┤
-#  ┴─┘└─┘┴ ┴─┴┘  └─┘┘└┘└─┘┴┘└┘└─┘
-autoload -Uz compinit
-
+typeset -U path fpath
+[[ -d "$HOME/.local/bin" ]] && path=("$HOME/.local/bin" $path)
 mkdir -p "$HOME/.config/zsh"
-zcompdump="$HOME/.config/zsh/zcompdump"
 
-if [[ -n "$zcompdump"(#qN.mh+24) ]]; then
-    compinit -i -d "$zcompdump"
-else
-    compinit -C -d "$zcompdump"
-fi
-
-if [[ ! -f "${zcompdump}.zwc" || "$zcompdump" -nt "${zcompdump}.zwc" ]]; then
-    zcompile -U "$zcompdump"
-fi
-
-
+#  ┌┬┐┬ ┬┌─┐┌┬┐┌─┐
+#   │ ├─┤├┤ │││├┤
+#   ┴ ┴ ┴└─┘┴ ┴└─┘
+# Plain terminal colours until fosforo says what the wallpaper asks for.
+typeset -gA ink=(accent magenta accent2 yellow accent3 blue dim 8 line 8 alert red warn yellow)
+zmodload -F zsh/stat b:zstat
+zmodload zsh/datetime
 autoload -Uz add-zsh-hook
-autoload -Uz vcs_info
-precmd () { vcs_info }
+
+ink_load () {
+	local file="$HOME/.local/state/fosforo/shell.zsh" at
+	zstat -A at +mtime "$file" 2>/dev/null || return
+	[[ "$at" == "$ink_at" ]] && return
+	ink_at=$at
+	source "$file"
+	zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+}
+ink_load
+
+#  ┌─┐┌─┐┌┬┐┌─┐┬  ┌─┐┌┬┐┬┌─┐┌┐┌
+#  │  │ ││││├─┘│  ├┤  │ ││ ││││
+#  └─┘└─┘┴ ┴┴  ┴─┘└─┘ ┴ ┴└─┘┘└┘
+autoload -Uz compinit
+() {
+	local dump="$HOME/.config/zsh/zcompdump" old
+	old=("$HOME/.config/zsh/zcompdump"(N.mh+24))
+	if [[ ! -f "$dump" || -n "$old" ]]; then
+		compinit -i -d "$dump"
+		touch "$dump"
+	else
+		compinit -C -d "$dump"
+	fi
+	[[ "$dump" -nt "$dump.zwc" ]] && zcompile -U "$dump"
+}
 _comp_options+=(globdots)
 
-zstyle ':completion:*' menu select
+zstyle ':completion:*' menu no
 zstyle ':completion:*:descriptions' format '[%d]'
-zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*' matcher-list \
 		'm:{a-zA-Z}={A-Za-z}' \
 		'+r:|[._-]=* r:|=*' \
 		'+l:|=*'
-zstyle ':vcs_info:*' formats ' %B%s-[%F{magenta}%f %F{yellow}%b%f]-'
-zstyle ':fzf-tab:*' fzf-flags --style=full --height=90% --pointer '>' \
-                --color 'pointer:green:bold,bg+:-1:,fg+:green:bold,info:blue:bold,marker:yellow:bold,hl:gray:bold,hl+:yellow:bold' \
-                --input-label ' Search ' --color 'input-border:blue,input-label:blue:bold' \
-                --list-label ' Results ' --color 'list-border:green,list-label:green:bold' \
-                --preview-label ' Preview ' --color 'preview-border:magenta,preview-label:magenta:bold'
-zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --icons=always --color=always -a $realpath'
-zstyle ':fzf-tab:complete:eza:*' fzf-preview 'eza -1 --icons=always --color=always -a $realpath'
-zstyle ':fzf-tab:complete:bat:*' fzf-preview 'bat --color=always --theme=base16 $realpath'
+zstyle ':fzf-tab:*' use-fzf-default-opts yes
+zstyle ':fzf-tab:*' fzf-flags --height=~45%
+zstyle ':fzf-tab:*' single-group header
 zstyle ':fzf-tab:*' fzf-bindings 'space:accept'
 zstyle ':fzf-tab:*' accept-line enter
-
-#  ┬ ┬┌─┐┬┌┬┐┬┌┐┌┌─┐  ┌┬┐┌─┐┌┬┐┌─┐
-#  │││├─┤│ │ │││││ ┬   │││ │ │ └─┐
-#  └┴┘┴ ┴┴ ┴ ┴┘└┘└─┘  ─┴┘└─┘ ┴ └─┘
-expand-or-complete-with-dots() {
-  echo -n "\e[31m…\e[0m"
-  zle expand-or-complete
-  zle redisplay
-}
-zle -N expand-or-complete-with-dots
-bindkey "^I" expand-or-complete-with-dots
+zstyle ':fzf-tab:complete:(cd|eza|ls|ll):*' fzf-preview 'eza -1 --icons=always --color=always -a $realpath 2>/dev/null'
+zstyle ':fzf-tab:complete:(bat|cat|nvim|less):*' fzf-preview '[[ -d $realpath ]] && eza -1 --icons=always --color=always -a $realpath || bat --color=always --style=plain --line-range=:200 $realpath 2>/dev/null'
 
 #  ┬ ┬┬┌─┐┌┬┐┌─┐┬─┐┬ ┬
 #  ├─┤│└─┐ │ │ │├┬┘└┬┘
 #  ┴ ┴┴└─┘ ┴ └─┘┴└─ ┴
 HISTFILE=~/.config/zsh/zhistory
-HISTSIZE=5000
-SAVEHIST=5000
-HISTDUP=erase
-setopt appendhistory
+HISTSIZE=20000
+SAVEHIST=20000
 setopt sharehistory
 setopt hist_ignore_space
 setopt hist_ignore_all_dups
 setopt hist_save_no_dups
-setopt hist_ignore_dups
 setopt hist_find_no_dups
+# Whole scripts pasted in the prompt stay in this session, not in the file.
+zshaddhistory () { (( ${#1} < 4000 )) || return 2 }
 
 #  ┌─┐┌─┐┬ ┬  ┌─┐┌─┐┌─┐┬    ┌─┐┌─┐┌┬┐┬┌─┐┌┐┌┌─┐
 #  ┌─┘└─┐├─┤  │  │ ││ ││    │ │├─┘ │ ││ ││││└─┐
 #  └─┘└─┘┴ ┴  └─┘└─┘└─┘┴─┘  └─┘┴   ┴ ┴└─┘┘└┘└─┘
+setopt INTERACTIVE_COMMENTS
 setopt AUTOCD              # change directory just by typing its name
 setopt PROMPT_SUBST        # enable command substitution in prompt
-setopt MENU_COMPLETE       # Automatically highlight first element of completion menu
-setopt LIST_PACKED		   # The completion menu takes less space.
+setopt LIST_PACKED         # The completion menu takes less space.
 setopt AUTO_LIST           # Automatically list choices on ambiguous completion.
 setopt COMPLETE_IN_WORD    # Complete from both ends of a word.
 
 #  ┌┬┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌┬┐┌─┐┌┬┐
 #   │ ├─┤├┤   ├─┘├┬┘│ ││││├─┘ │
 #   ┴ ┴ ┴└─┘  ┴  ┴└─└─┘┴ ┴┴   ┴
-function dir_icon {
-  if [[ "$PWD" == "$HOME" ]]; then
-    echo "%B%F{cyan}%f%b"
-  else
-    echo "%B%F{cyan}%f%b"
-  fi
+# who where ── branch +changed files ▸              how long it took, how it failed
+typeset -gA git_slow
+prompt_git () {
+	git_line=
+	local d=$PWD out line head ab n=0
+	while [[ -n "$d" && ! -e "$d/.git" ]]; do d=${d%/*}; done
+	[[ -n "$d" ]] || return
+	if [[ -z "${git_slow[$d]}" ]]; then
+		out=$(timeout 0.4 git --no-optional-locks status --porcelain=v2 --branch 2>/dev/null)
+		(( $? == 124 )) && git_slow[$d]=1
+	fi
+	if [[ -n "${git_slow[$d]}" ]]; then
+		head=$(git symbolic-ref --short HEAD 2>/dev/null)
+	else
+		for line in ${(f)out}; do
+			case $line in
+				'# branch.oid '*) local oid=${line##* } ;;
+				'# branch.head '*) head=${line#\# branch.head } ;;
+				'# branch.ab '*) ab=${line#\# branch.ab } ;;
+				[12u?]*) (( ++n )) ;;
+			esac
+		done
+		[[ "$head" == '(detached)' ]] && head=${oid[1,7]}
+	fi
+	[[ -n "$head" ]] || return
+	git_line=" %F{$ink[line]}──%f %F{$ink[dim]}${head//\%/%%}%f"
+	(( n )) && git_line+=" %F{$ink[warn]}+$n%f"
+	[[ -n "$ab" && "$ab" != '+0'* ]] && git_line+=" %F{$ink[accent3]}↑${${ab%% *}#+}%f"
+	[[ -n "$ab" && "$ab" != *'-0' ]] && git_line+=" %F{$ink[accent3]}↓${ab##*-}%f"
 }
+prompt_start () { ran_at=$EPOCHREALTIME }
+prompt_end () {
+	took=
+	if [[ -n "$ran_at" ]]; then
+		local s=$(( int(EPOCHREALTIME - ran_at) ))
+		if (( s >= 3600 )); then took="$(( s / 3600 ))h$(( s % 3600 / 60 ))m"
+		elif (( s >= 60 )); then took="$(( s / 60 ))m$(( s % 60 ))s"
+		elif (( s >= 3 )); then took="${s}s"; fi
+		ran_at=
+	fi
+	ink_load
+	prompt_git
+}
+zmodload zsh/mathfunc
+add-zsh-hook preexec prompt_start
+add-zsh-hook precmd prompt_end
 
-PS1='%B%F{red}%f%b  %B%F{magenta}%n%f%b $(dir_icon)  %B%F{red}%~%f%b${vcs_info_msg_0_} %(?.%B%F{green}.%F{red})%f%b '
+PS1='%F{$ink[dim]}%n${SSH_CONNECTION:+@%m}%f %F{$ink[accent]}%B%(5~|…/%3~|%~)%b%f${git_line} %(?.%F{$ink[accent]}.%F{$ink[alert]})%(!.#.▸)%f '
+RPROMPT='%F{$ink[dim]}${took}%f%(?.. %F{$ink[alert]}%?%f)'
 
 #  ┌─┐┬  ┬ ┬┌─┐┬┌┐┌┌─┐
 #  ├─┘│  │ ││ ┬││││└─┐
 #  ┴  ┴─┘└─┘└─┘┴┘└┘└─┘
-
-
-# Debian-safe plugin loading
-[[ -f "$HOME/.config/zsh/plugins/fzf-tab/fzf-tab.zsh" ]] && source "$HOME/.config/zsh/plugins/fzf-tab/fzf-tab.zsh"
-[[ -f "/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] && source "/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
-[[ -f "/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] && source "/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-[[ -f "$HOME/.config/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh" ]] && source "$HOME/.config/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh"
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=200
+for plugin in \
+	/usr/share/doc/fzf/examples/key-bindings.zsh \
+	~/.config/zsh/plugins/fzf-tab/fzf-tab.zsh \
+	/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+	/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+	~/.config/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
+do [[ -f "$plugin" ]] && source "$plugin"; done
+unset plugin
 bindkey '^[[A' history-substring-search-up
 bindkey '^[[B' history-substring-search-down
 bindkey '^[[3~' delete-char
 bindkey "^[[H" beginning-of-line
 bindkey "^[[F" end-of-line
 
-#  ┌─┐┬ ┬┌─┐┌┐┌┌─┐┌─┐  ┌┬┐┌─┐┬─┐┌┬┐┬┌┐┌┌─┐┬  ┌─┐  ┌┬┐┬┌┬┐┬  ┌─┐
-#  │  ├─┤├─┤││││ ┬├┤    │ ├┤ ├┬┘│││││││├─┤│  └─┐   │ │ │ │  ├┤
-#  └─┘┴ ┴┴ ┴┘└┘└─┘└─┘   ┴ └─┘┴└─┴ ┴┴┘└┘┴ ┴┴─┘└─┘   ┴ ┴ ┴ ┴─┘└─┘
-function xterm_title_precmd () {
-	print -Pn -- '\e]2;%n@%m %~\a'
-	[[ "$TERM" == 'screen'* ]] && print -Pn -- '\e_\005{g}%n\005{-}@\005{m}%m\005{-} \005{B}%~\005{-}\e\\'
-}
-
-function xterm_title_preexec () {
-	print -Pn -- '\e]2;%n@%m %~ %# ' && print -n -- "${(q)1}\a"
-	[[ "$TERM" == 'screen'* ]] && { print -Pn -- '\e_\005{g}%n\005{-}@\005{m}%m\005{-} \005{B}%~\005{-} %# ' && print -n -- "${(q)1}\e\\"; }
-}
-
-if [[ "$TERM" == (kitty*|alacritty*|tmux*|screen*|xterm*) ]]; then
-	add-zsh-hook -Uz precmd xterm_title_precmd
-	add-zsh-hook -Uz preexec xterm_title_preexec
+#  ┌┬┐┬┌┬┐┬  ┌─┐
+#   │ │ │ │  ├┤
+#   ┴ ┴ ┴ ┴─┘└─┘
+# kitty does its own
+if [[ "$TERM" == (alacritty*|foot*|tmux*|screen*|xterm-256color) ]]; then
+	title_dir () { print -Pn -- '\e]2;%~\a' }
+	title_cmd () { print -n -- "\e]2;${(q)1[1,80]}\a" }
+	add-zsh-hook precmd title_dir
+	add-zsh-hook preexec title_cmd
 fi
 
 #  ┌─┐┬  ┬┌─┐┌─┐
@@ -158,3 +188,43 @@ alias cs="cheatsheet"
 
 # Machine specific things go here, this file is not in the repo.
 [[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
+
+#  ┌─┐┬─┐┌┬┐
+#  ├─┤├┬┘ │
+#  ┴ ┴┴└─ ┴
+# A new one in every terminal. "art" shows another, "art moon" that one.
+art_dir=${${(%):-%x}:A:h}/art
+[[ -d "$art_dir" ]] || art_dir=~/.config/zsh/art
+art () {
+	local last="${XDG_RUNTIME_DIR:-/tmp}/fosforo-art-$UID" old text line i
+	local -a all tones=(accent accent2 accent3 text dim)
+	all=("$art_dir"/${1:-*}.txt(N:t:r))
+	[[ -r "$last" ]] && old=$(<"$last")
+	(( $#all > 1 )) && all=(${all:#$old})
+	(( $#all )) || { print -l "$art_dir"/*.txt(N:t:r); return 1 }
+	old=${all[RANDOM % $#all + 1]}
+	print -r -- "$old" >| "$last"
+	text=$(<"$art_dir/$old.txt")
+	# {ts}: t picks the colour, s how lit it is, 0 to 4
+	local t s c k w hex
+	local -a lit=(36 52 74 100 55) r
+	for t in {1..5}; do
+		hex=${ink[$tones[t]]:-default}
+		r=()
+		[[ "$hex" == "#"* ]] && r=($((0x${hex[2,3]})) $((0x${hex[4,5]})) $((0x${hex[6,7]})))
+		for s in {0..4}; do
+			k=$lit[s+1] w=0
+			(( s == 4 )) && w=115
+			if (( $#r )); then
+				c=$'\e'"[38;2;$((r[1]*k/100+w));$((r[2]*k/100+w));$((r[3]*k/100+w))m"
+			else
+				c="%F{$hex}" c=${(%)c}
+			fi
+			text=${text//"{$t$s}"/$c}
+		done
+	done
+	print
+	for line in ${(f)text}; do print -r -- "  $line"; done
+	print $'\e[0m'
+}
+if (( LINES >= 24 && COLUMNS >= 50 )) && [[ -r /proc/$PPID/comm && "$(</proc/$PPID/comm)" == (kitty|kitten|foot|alacritty|konsole) ]]; then art; fi
