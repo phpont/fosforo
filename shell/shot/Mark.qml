@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import qs.core
 
-// One thing drawn over the picture, in picture pixels. A dark edge keeps it readable on any background.
+// The dark edge keeps it readable on any background.
 Item {
     id: root
     property var m: null

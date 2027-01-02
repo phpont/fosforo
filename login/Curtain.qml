@@ -1,6 +1,5 @@
 import QtQuick
 
-// The tube turning on and off: two halves that part from a bright line in the middle.
 Item {
     id: root
     property real gap: 1

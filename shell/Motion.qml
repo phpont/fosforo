@@ -4,13 +4,11 @@ import QtQuick
 import qs.core
 import qs.scene
 
-// Light that follows what the compositor does. The windows only exist while something moves.
 Scope {
     id: root
     required property var modelData
     readonly property bool on: Look.motion > 0 && !!Look.get("effects")
 
-    // Whole screen: workspaces, overview and the way out of the lock.
     PanelWindow {
         id: full
         screen: root.modelData
@@ -64,7 +62,6 @@ Scope {
         }
     }
 
-    // Focus: a streak through the gap under the bar, towards the window that got it.
     PanelWindow {
         id: thin
         screen: root.modelData

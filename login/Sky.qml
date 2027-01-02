@@ -1,6 +1,6 @@
 import QtQuick
 
-// The weather right now, shaded in characters like the planet. One layer per colour. Plain QtQuick, the login uses it too.
+// Plain QtQuick, the login uses it too.
 Item {
     id: root
     property string kind: "clear"
@@ -37,7 +37,7 @@ Item {
     function shade(v) { return ramp[Math.max(1, Math.min(9, Math.floor(v)))]; }
     function noise(a, b) { return Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1; }
 
-    // Cloud: lit balls, flat at the bottom. [x, y, radius], in rows; a character is about half as wide as tall.
+    // [x, y, radius] in rows, a character is about half as wide as tall.
     readonly property var puffs: {
         const low = kind === "partly" ? 2.5 : 0;
         return [

@@ -1,7 +1,6 @@
 import QtQuick
 import qs.core
 
-// Big clock drawn with blocks.
 Row {
     id: root
     property string value: ""

@@ -1,7 +1,6 @@
 import QtQuick
 import qs.core
 
-// ████████░░░░ that can be clicked, dragged and scrolled.
 Item {
     id: root
     property real value: 0

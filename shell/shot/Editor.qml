@@ -4,7 +4,7 @@ import QtQuick
 import qs.core
 import qs.parts
 
-// Draw on a screenshot. Everything lives in picture pixels, so it is saved at full size.
+// Everything is in picture pixels, so it saves at full size.
 LazyLoader {
     active: Shots.editing !== ""
     PanelWindow {

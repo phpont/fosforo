@@ -65,7 +65,6 @@ Singleton {
     readonly property color glass: Qt.rgba(bg.r, bg.g, bg.b, opacity)
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a); }
 
-
     function parse(t, old) {
         try { return JSON.parse(t); } catch (e) { return old; }
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Draws the GRUB and Plymouth themes. Runs as root, so it only trusts colours that look like colours and re-encodes the picture."""
+"""Draws the GRUB and Plymouth themes. Runs as root, so the colours are checked and the picture is re-encoded."""
 import hashlib
 import io
 import math
@@ -213,7 +213,6 @@ def draw(c, picture):
     im = readable(im, col, (px(52), base - px(6), px(1060), base + dh), px(110))
     im = readable(im, col, (px(52), px(34), px(300), px(104)), px(90))
 
-    # Plymouth
     save(im, PLY / "background.png")
     for i in range(FRAMES):
         g = globe(i * 2 * math.pi / FRAMES) if i else first
@@ -234,7 +233,6 @@ def draw(c, picture):
     put(PLY / "fosforo.script", fill((HERE / "plymouth.script").read_text()).encode())
     put(PLY / "fosforo.plymouth", f"[Plymouth Theme]\nName=fosforo\nDescription=Same scene as the login\nModuleName=script\n\n[script]\nImageDir={PLY}\nScriptFile={PLY}/fosforo.script\n".encode())
 
-    # GRUB
     im.paste(first, spot, first)
     save(im, GRUB / "background.jpg", quality=92, subsampling=0)
     size, row = max(11, round(22 * s / 11) * 11), px(36)

@@ -2,7 +2,6 @@ import Quickshell
 import QtQuick
 import qs.core
 
-// Keyboard and mouse list used by every menu.
 // Item: { key, icon, label, meta, right, on, tone, value, act(), slide(v), nudge(d), alt() }
 // Rows are matched by key (label by default), so new data updates them in place instead of rebuilding the list.
 ListView {

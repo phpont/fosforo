@@ -28,7 +28,6 @@ Item {
     default property alias extra: tools.data
     signal submit(string text)
     property bool moves: true
-    // Closes the tube. The caller decides when to leave.
     function leave() { if (moves) shut.restart(); }
     signal arrow(int d)
 
@@ -98,7 +97,6 @@ Item {
         NumberAnimation on sweep { from: 0; to: 1; duration: 1100 }
     }
 
-    // Drifting dust
     Repeater {
         model: 26
         Text {
@@ -127,7 +125,6 @@ Item {
         onPressed: { root.wake(); root.focusField(); }
     }
 
-    // Top left: who and what
     Column {
         x: 48 * root.unit; y: 40 * root.unit
         spacing: 7 * root.unit
@@ -139,7 +136,6 @@ Item {
         }
     }
 
-    // Under it: the weather, smaller than on the empty workspace
     Row {
         visible: root.weather !== null
         x: 48 * root.unit; y: 112 * root.unit
@@ -166,7 +162,6 @@ Item {
         }
     }
 
-    // Top right: the ringed planet
     Item {
         id: planet
         anchors { right: parent.right; top: parent.top; rightMargin: 52 * root.unit; topMargin: 30 * root.unit }
@@ -217,7 +212,6 @@ Item {
         }
     }
 
-    // Bottom left: the clock
     Column {
         anchors { left: parent.left; bottom: parent.bottom; leftMargin: 52 * root.unit; bottomMargin: 48 * root.unit }
         spacing: 26 * root.unit
@@ -287,7 +281,6 @@ Item {
         Pixel { text: Qt.locale("en_US").toString(root.now, "dddd, d MMMM"); color: root.ink; font.pixelSize: 22 * root.unit }
     }
 
-    // Bottom right: calendar and small gauges
     Column {
         anchors { right: parent.right; bottom: parent.bottom; rightMargin: 52 * root.unit; bottomMargin: 48 * root.unit }
         spacing: 20 * root.unit
@@ -378,7 +371,7 @@ Item {
         return { name: "moon", value: lit, text: name, tone: accent2 };
     }
 
-    // Password: one random critter per key. They say nothing about what was typed.
+    // Random on purpose, they say nothing about what was typed.
     ListModel { id: critters }
     function critter() {
         let s = "";

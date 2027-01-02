@@ -3,7 +3,6 @@ import qs.core
 import qs.parts
 import qs.scene
 
-// The screen saver itself, the same over the desktop and over the lock. It only draws, waking up is up to whoever shows it.
 Item {
     id: root
     property bool covered: false
@@ -24,7 +23,7 @@ Item {
         wet: Weather.ready && ["rain", "storm", "snow"].includes(Weather.kind(Weather.now.code)) ? 1 : (Ui.seed * 7.3) % 1 > 0.65 ? 0.7 : 0
         bg: Look.bg
         tones: [Look.line, Look.dim, Look.accent, Look.accent2, Look.accent3, Look.text, Look.alert, Look.warn]
-        // Characters don't need 60 frames, and the battery thanks.
+        // Characters don't need 60 fps.
         Timer {
             interval: Look.lively ? 40 : 90
             running: root.covered && !Ui.dark
@@ -65,7 +64,6 @@ Item {
         mono: Look.font
         px: 12 * root.unit
     }
-    // Shuts over whatever is there, swaps it, opens.
     SequentialAnimation {
         id: turn
         NumberAnimation { target: tube; property: "gap"; to: 0; duration: Look.ms(380); easing.type: Easing.InCubic }

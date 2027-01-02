@@ -1,6 +1,6 @@
 import QtQuick
 
-// A line of light with a tail of characters. Everything that moves in fosforo uses it. Plain QtQuick, the login needs it.
+// Plain QtQuick, the login uses it too.
 Item {
     id: root
     property color tone: "#fd9566"

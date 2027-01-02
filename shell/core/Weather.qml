@@ -5,7 +5,6 @@ import Quickshell.Networking
 import QtQuick
 import "../scene/sky.js" as Sky
 
-// Reads what bin/fosforo-weather leaves on disk and decides when to run it again.
 Singleton {
     id: root
     readonly property bool enabled: Look.get("weather") ?? true

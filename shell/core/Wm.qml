@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// Everything the shell knows about the compositor lives here.
 Singleton {
     id: root
     property var workspaces: []

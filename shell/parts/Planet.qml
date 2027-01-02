@@ -1,7 +1,6 @@
 import QtQuick
 import qs.core
 
-// A small ringed planet, drawn in characters. Only runs while visible.
 Glow {
     id: root
     property real turn: 0

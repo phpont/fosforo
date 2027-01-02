@@ -4,7 +4,6 @@ import QtQuick
 import qs.core
 import qs.parts
 
-// What was just taken. Click to draw on it.
 PanelWindow {
     id: root
     readonly property bool on: Shots.mini && !Ui.locked

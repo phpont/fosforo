@@ -1,7 +1,6 @@
 import QtQuick
 import qs.core
 
-// Title that resolves out of noise.
 Glow {
     id: root
     property string value: ""

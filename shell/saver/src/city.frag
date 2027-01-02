@@ -1,4 +1,4 @@
-// A rainy avenue that never ends. Buildings live in a grid, one ray walks it cell by cell.
+// Buildings are in a grid and the ray walks it cell by cell.
 const float ROAD = 1.5;
 
 float tall(vec2 id) {
@@ -25,7 +25,6 @@ Hit facade(vec2 id, vec3 p, vec3 n, float d, float h) {
     vec2 q = vec2(u * (7.0 + floor(b * 3.0)), p.y * (8.0 + floor(b * 5.0)));
     vec2 w = floor(q), f = fract(q);
     float r = hash(w + id * 17.0 + (east ? 0.0 : 5.0));
-    // Somebody goes to bed, somebody gets home
     float life = hash(vec2(r * 91.0, floor(time * 0.05 + r * 7.0)));
     float lit = step(0.66 - 0.2 * b, life);
     // Far away a window is smaller than a character, so it fades into the average of the wall.
@@ -37,7 +36,6 @@ Hit facade(vec2 id, vec3 p, vec3 n, float d, float h) {
     float l = max(wall, mix(far, glass, detail));
     float c = b < 0.4 ? ACCENT3 : b < 0.72 ? ACCENT : b < 0.86 ? INK : ACCENT2;
     if (l <= wall + 0.01) c = LINE;
-    // Corners catch the light, that is what makes it a building
     vec2 c0 = vec2(id.x, id.y + 0.5);
     float rim = abs(abs(east ? p.z - c0.y : p.x - c0.x) - (0.5 - 0.06 - 0.05 * hash(id + 8.0)));
     if (rim < 0.008 + 0.0035 * d && d < 14.0) { l = 0.40 * side + 0.08; c = DIM; }
@@ -45,7 +43,6 @@ Hit facade(vec2 id, vec3 p, vec3 n, float d, float h) {
     return Hit(l, c);
 }
 
-// Neon hanging over the sidewalk, facing whoever drives by.
 Hit neon(vec3 ro, vec3 rd, float cell, float far, inout float d) {
     Hit best = Hit(0.0, LINE);
     float z = cell + 0.32, t = (z - ro.z) / rd.z;
@@ -107,7 +104,6 @@ Hit trace(vec3 ro, vec3 rd, int steps, out float dist) {
                 h = facade(id, ro + rd * a, n, a, H);
                 break;
             }
-            // Mast with a warning light
             if (H > 2.4) {
                 vec3 q = vec3(c.x, 0.0, c.y) - ro;
                 float t = dot(q.xz, rd.xz) / dot(rd.xz, rd.xz), y = ro.y + rd.y * t, off = length(ro.xz + rd.xz * t - c);
@@ -127,7 +123,6 @@ Hit trace(vec3 ro, vec3 rd, int steps, out float dist) {
 Hit sky(vec3 rd) {
     Hit h = stars(rd, 0.10);
     h.l *= smoothstep(0.05, 0.4, rd.y) * 0.8;
-    // The moon waits at the end of the avenue
     vec2 m = rd.xy / rd.z - vec2(0.05, 0.27);
     float r = length(m) / 0.20;
     if (r < 1.0 && rd.z > 0.0) {
@@ -191,7 +186,6 @@ void main() {
     if (d < 9e4 && haze > 0.75 && h.l < 0.30) h.c = LINE;
     traffic(h, ro, rd, d, 1.0);
 
-    // Rain, in screen columns
     if (pour > 0.05) {
         vec2 g = floor(qt_TexCoord0 * view / vec2(2.0, 3.0));
         for (int i = 0; i < 2; i++) {

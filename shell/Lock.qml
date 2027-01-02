@@ -75,7 +75,7 @@ Scope {
                 onSubmit: t => root.submit(t)
                 Component.onCompleted: if (!Ui.saver) focusField()
             }
-            // Over the lock, never in its way: any key or movement removes it.
+            // Any key or movement removes it.
             Loader {
                 anchors.fill: parent
                 focus: active

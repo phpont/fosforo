@@ -8,7 +8,7 @@ import qs.core
 Scope {
     id: root
     readonly property real saver: Look.get("saver_minutes") ?? 5
-    // On battery the screen goes off two minutes into the show.
+    // On battery the screen goes off two minutes after the saver starts.
     readonly property real off: {
         const m = Look.get("screen_off_minutes") ?? 15;
         return m > 0 && saver > 0 && UPower.onBattery ? Math.min(m, saver + 2) : m;

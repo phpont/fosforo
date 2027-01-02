@@ -135,14 +135,11 @@ Hit fly(vec2 uv, float t) {
         float day = max(0.0, dot(n, normalize(vec3(-0.85, 0.42, -0.10))));
         float l = 0.05 + pow(day, 0.8) * 1.0;
         float c = kind < 0.5 ? (h0 > 1.05 ? INK : h0 > 0.5 ? ACCENT : ACCENT2) : kind < 1.5 ? (day > 0.55 ? ACCENT3 : ACCENT) : kind < 2.5 ? (n.y > 0.8 ? ACCENT : ACCENT2) : (h0 > 0.35 ? ACCENT : ACCENT3);
-        // Rock grain, and strata on the walls
         float near = smoothstep(9.0, 2.0, d);
         l *= mix(1.0, 0.62 + 0.75 * fbm(p.xz * 7.0), near);
         if (n.y < 0.75) l *= mix(1.0, 0.55 + 0.6 * noise(vec2(p.y * 26.0, p.x + p.z)), near);
-        // Contour lines, like an old map
         float w = abs(fract(h0 * 9.0) - 0.5);
         if (kind < 2.5 && kind > 1.5) l += 0.16 * step(0.40, w) * smoothstep(7.0, 2.0, d);
-        // Somebody lives here
         vec2 g = floor(p.xz * 6.0), v = fract(p.xz * 6.0) - 0.5;
         if (hash(g + world) > 0.975 && n.y > 0.7 && length(v) < 0.10 + 0.02 * d && d < 11.0) { l = 0.8; c = WARN; }
         h = Hit(l, c);

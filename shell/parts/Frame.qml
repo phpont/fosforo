@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Shapes
 import qs.core
 
-// Glass box with a terminal border. The title sits inside the line, like ╭─ title ─╮.
 Item {
     id: root
     property string title: ""
@@ -17,9 +16,6 @@ Item {
     property bool glass: true
     default property alias content: body.data
     readonly property alias body: body
-
-
-
 
     function play() { if (Look.motion > 0) { drawAnim.restart(); sweepAnim.restart(); titleText.play(); } }
     Component.onCompleted: if (draw) play()

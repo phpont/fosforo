@@ -90,7 +90,6 @@ static int width(const char *s) {
     return w;
 }
 
-// ---- data ----
 
 static const char *skip(const char *p) {
     for (;;) {
@@ -350,7 +349,6 @@ static bool palette(void) {
     return true;
 }
 
-// ---- screen ----
 
 static Str out;
 static struct termios before;

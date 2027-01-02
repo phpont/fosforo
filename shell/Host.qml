@@ -4,7 +4,6 @@ import QtQuick
 import qs.core
 import qs.parts
 
-// One surface for every menu: only one can be open at a time.
 PanelWindow {
     id: root
     property string shown: ""

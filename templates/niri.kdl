@@ -53,7 +53,7 @@ blur {
 }
 animations {
     slowdown {{slowdown}}
-    // The window lights up like a tube: a bright line that opens into blocks, scanlines and then the picture.
+    // A bright line that opens into blocks, then scanlines, then the window.
     window-open {
         duration-ms 320
         curve "ease-out-expo"

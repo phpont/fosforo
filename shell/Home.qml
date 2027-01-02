@@ -6,7 +6,6 @@ import qs.core
 import qs.parts
 import qs.scene
 
-// What an empty workspace shows: a low strip under the windows, the wallpaper keeps the rest.
 PanelWindow {
     id: win
     required property var modelData
@@ -50,7 +49,6 @@ PanelWindow {
             }
         }
 
-        // Left: the sky right now
         MouseArea {
             id: sky
             visible: Weather.enabled
@@ -101,7 +99,6 @@ PanelWindow {
             }
         }
 
-        // Middle: what comes next
         Item {
             id: ahead
             visible: Weather.ready && Weather.hours.length > 1
@@ -194,7 +191,6 @@ PanelWindow {
             }
         }
 
-        // Right: pick up where you left off
         Item {
             id: work
             anchors { right: parent.right; rightMargin: 52 * win.u; bottom: parent.bottom; bottomMargin: 44 * win.u - strip.rise }

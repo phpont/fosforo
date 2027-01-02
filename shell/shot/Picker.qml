@@ -4,7 +4,6 @@ import QtQuick
 import qs.core
 import qs.parts
 
-// The frozen screen. What gets picked lights up and flies to the corner.
 LazyLoader {
     id: root
     required property var modelData
@@ -65,7 +64,6 @@ LazyLoader {
             visible: !win.taken
             onStatusChanged: if (status === Image.Error) Shots.done()
         }
-        // Everything outside the selection goes dark.
         Item {
             id: veil
             anchors.fill: parent
@@ -84,7 +82,6 @@ LazyLoader {
         Hair { x: Math.round(mouse.mouseX); width: 1; height: parent.height }
         Hair { y: Math.round(mouse.mouseY); height: 1; width: parent.width }
 
-        // Light around the selection, brighter at the corners.
         Item {
             visible: win.held && !win.taken
             x: win.sel.x; y: win.sel.y; width: win.sel.width; height: win.sel.height
@@ -143,7 +140,6 @@ LazyLoader {
             }
         }
 
-        // The picked piece: a line of light runs over it, then it goes to its corner.
         ShaderEffectSource {
             id: piece
             property real t: 0

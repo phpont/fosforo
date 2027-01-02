@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Effects
 import qs.core
 
-// Text with a phosphor halo. Only for titles, focus and big numbers.
 Text {
     id: root
     property int px: Look.size

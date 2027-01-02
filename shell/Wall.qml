@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Effects
 import qs.core
 
-// The wallpaper itself. A blurred copy fills the overview.
 PanelWindow {
     id: root
     required property var modelData
@@ -47,7 +46,6 @@ PanelWindow {
         layer.enabled: root.backdrop
         layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 48; brightness: -0.18 }
     }
-    // Dust that only shows in the overview.
     Loader {
         id: dust
         anchors.fill: parent

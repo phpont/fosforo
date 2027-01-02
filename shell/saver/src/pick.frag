@@ -14,7 +14,7 @@ void main() {
         if (s.r > top) { top = s.r; tone = s.g; }
     }
     float sum = dot(l + r, vec3(1.0)) / 6.0;
-    // Exaggerate the differences inside the cell, that is what makes edges crisp.
+    // Exaggerating the differences inside the cell keeps edges sharp.
     float m = max(top, 1e-3);
     l = pow(l / m, vec3(1.7)) * m;
     r = pow(r / m, vec3(1.7)) * m;
