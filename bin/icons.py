@@ -109,5 +109,5 @@ def build(p, base, root):
     for (g, color), names in groups.items():
         put(mimes, g, names, page(p, g, p[color]))
     section = "\n[scalable/%s]\nSize=64\nContext=%s\nType=Scalable\nMinSize=16\nMaxSize=512\n"
-    (root / "index.theme").write_text("[Icon Theme]\nName=%s\nInherits=Papirus-Dark,Adwaita,hicolor\nDirectories=scalable/places,scalable/mimetypes\n" % root.name
-                                      + section % ("places", "Places") + section % ("mimetypes", "MimeTypes"))
+    head = "[Icon Theme]\nName=%s\nInherits=Papirus-Dark,Adwaita,hicolor\nDirectories=scalable/places,scalable/mimetypes\n" % root.name
+    (root / "index.theme").write_text(head + section % ("places", "Places") + section % ("mimetypes", "MimeTypes"))

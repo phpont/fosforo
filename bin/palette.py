@@ -95,18 +95,16 @@ def analyse(path):
     raw = im.tobytes()
     px = [rgb_to_lch(*raw[i:i + 3]) for i in range(0, len(raw), 3)]
     n = len(px)
-    bins = [[0.0, 0.0, 0.0, 0] for _ in range(36)]
-    vivid = 0
+    bins = [[0.0, 0.0] for _ in range(36)]
+    lively = 0
     for L, C, H in px:
         if C < 0.035 or L < 0.16 or L > 0.985:
             continue
-        vivid += 1
+        lively += 1
         b = bins[int(H // 10) % 36]
         w = C * (0.35 + min(L, 0.85))
         b[0] += w
         b[1] += w * C
-        b[2] += w * L
-        b[3] += 1
     smooth = []
     for i in range(36):
         a, b, c = bins[i - 1], bins[i], bins[(i + 1) % 36]
@@ -119,7 +117,7 @@ def analyse(path):
         if any(hue_gap(hue, p["h"]) < 35 for p in peaks):
             continue
         b = bins[i]
-        peaks.append({"h": hue, "c": b[1] / b[0], "l": b[2] / b[0], "w": smooth[i], "area": b[3] / n})
+        peaks.append({"h": hue, "c": b[1] / b[0], "w": smooth[i]})
     if peaks:
         top = peaks[0]["w"]
         peaks = [p for p in peaks if p["w"] > top * 0.05][:5]
@@ -131,7 +129,7 @@ def analyse(path):
     return {
         "glare": glare,
         "peaks": peaks,
-        "vivid": vivid / n,
+        "vivid": lively / n,
         "dark_h": math.degrees(math.atan2(ay, ax)) % 360,
         "dark_c": math.hypot(ax, ay),
         "light": sum(p[0] for p in px) / n,
@@ -203,23 +201,11 @@ def build(path, mood="faithful"):
     pull = {"phosphor": 0.55, "amber": 0.55, "duotone": 0.4}.get(mood, 0.16)
     cc = 0.07 if mood == "mist" else 0.16 if mood == "neon" else min(max(c1, 0.09), 0.14)
     base = {"red": 25, "green": 148, "yellow": 88, "blue": 255, "magenta": 325, "cyan": 200}
-    order = ["red", "green", "yellow", "blue", "magenta", "cyan"]
-    ansi = [s2] + [readable(0.74, cc, hue_mix(base[k], h1, pull if k != "red" else pull / 3), s2, 4.6) for k in order] + [out["text"]]
-    ansi += [readable(0.56, 0.02, h1, bg, 4.6)] + [readable(0.83, cc * 0.9, hue_mix(base[k], h1, pull if k != "red" else pull / 3), s2, 6) for k in order]
-    ansi += [lch_hex(0.97, 0.008, h1)]
-    out["ansi"] = ansi
+    # Red moves the least, it has to keep looking like an error.
+    hues = [hue_mix(h, h1, pull / 3 if k == "red" else pull) for k, h in base.items()]
+    out["ansi"] = [
+        s2, *(readable(0.74, cc, h, s2, 4.6) for h in hues), out["text"],
+        readable(0.56, 0.02, h1, bg, 4.6), *(readable(0.83, cc * 0.9, h, s2, 6) for h in hues), lch_hex(0.97, 0.008, h1),
+    ]
     out["min_opacity"] = solid_enough(bg, info["glare"], out["dim"])
-    out["mood"] = mood
-    out["mono"] = mono
-    out["light_wall"] = info["light"] > 0.6
-    out["swatches"] = [lch_hex(min(max(p["l"], 0.35), 0.85), p["c"], p["h"]) for p in peaks]
     return out
-
-
-def audit(p):
-    pairs = [(f, b) for f in ("text", "dim", "accent", "accent2", "accent3", "alert", "ok", "warn") for b in ("bg", "surface", "raised")]
-    bad = [(f, b, round(contrast(p[f], p[b]), 2)) for f, b in pairs if contrast(p[f], p[b]) < 4.5]
-    bad += [("ansi%d" % i, "bg", round(contrast(c, p["bg"]), 2)) for i, c in enumerate(p["ansi"]) if i and contrast(c, p["bg"]) < 4.5]
-    if contrast(p["on_accent"], p["accent"]) < 4.5:
-        bad.append(("on_accent", "accent", round(contrast(p["on_accent"], p["accent"]), 2)))
-    return bad

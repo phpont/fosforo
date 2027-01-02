@@ -12,7 +12,5 @@ case "$1" in
     --drop) exec "${kitty%/*}/kitten" quick-access-terminal --config "$repo/apps/kitty/quick.conf" ;;
     --float) shift; set -- --class fosforo-float "$@" ;;
     --hold) shift; set -- --hold "$@" ;;
-    -*) ;;
-    ?*) set -- "$@" ;;
 esac
 exec "$kitty" -1 --instance-group "$group" "$@"

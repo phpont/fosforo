@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+import contextlib
 import fcntl
 import hashlib
 import json
@@ -68,6 +69,8 @@ def config():
 
 
 def write(path, text):
+    # Dotfiles are often links, the link has to survive.
+    path = path.resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.is_file() and path.read_text(errors="replace") == text:
         return False
@@ -77,30 +80,43 @@ def write(path, text):
     return True
 
 
+@contextlib.contextmanager
+def locked():
+    STATE.mkdir(parents=True, exist_ok=True)
+    with open(STATE / "lock", "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
 def set_config(key, value):
     if key not in DEFAULTS:
         sys.exit("fosforo: unknown option: " + key)
     kind = type(DEFAULTS[key])
-    if kind is bool:
-        value = str(value).lower() in ("1", "true", "sim", "on")
-    else:
-        value = kind(value)
     try:
-        user = json.loads(CONF.read_text())
-    except (FileNotFoundError, ValueError):
-        user = {}
-    user[key] = value
-    write(CONF, json.dumps(user, indent=2, ensure_ascii=False) + "\n")
+        value = value.lower() in ("1", "true", "yes", "on") if kind is bool else kind(value)
+    except ValueError:
+        sys.exit("fosforo: %s needs a number" % key)
+    with locked():
+        try:
+            user = json.loads(CONF.read_text())
+        except FileNotFoundError:
+            user = {}
+        except ValueError as e:
+            sys.exit("fosforo: fix %s first: %s" % (CONF, e))
+        user[key] = value
+        write(CONF, json.dumps(user, indent=2, ensure_ascii=False) + "\n")
+
+
+def pictures(folder, *patterns):
+    found = (f for pat in patterns or ("*",) for f in Path(folder).glob(pat))
+    return [f for f in found if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp") and f.is_file()]
 
 
 def wallpaper(c):
     p = STATE / "wallpaper"
     if p.exists() and Path(p.read_text().strip()).is_file():
         return p.read_text().strip()
-    pics = sorted(
-        str(f) for f in Path(c["wallpaper_dir"]).expanduser().glob("*") if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")
-    )
-    return pics[0] if pics else str(REPO / "assets/default.png")
+    return str(min(pictures(c["wallpaper_dir"]), default=REPO / "assets/default.png"))
 
 
 def context(p, c, wall):
@@ -218,8 +234,11 @@ def session_pids(names):
 
 
 def gsetting(*a):
-    r = subprocess.run(["gsettings", a[0], "org.gnome.desktop.interface", "icon-theme", *a[1:]], capture_output=True, text=True, timeout=5)
-    return r.stdout.strip().strip("'")
+    cmd = ["gsettings", a[0], "org.gnome.desktop.interface", "icon-theme", *a[1:]]
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=5).stdout.strip().strip("'")
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
 
 
 def icon_theme(p):
@@ -241,23 +260,27 @@ def icon_theme(p):
             shutil.rmtree(old, ignore_errors=True)
 
 
-def login_screen(ctx, wall, bg):
+def login_screen(ctx, c, wall):
     """The SDDM theme reads these files. The folder is made by install.sh and only holds colours and a picture."""
     if not os.access(LOGIN, os.W_OK):
         return
-    im = palette.Image.open(wall)
-    im.draft("RGB", (2560, 1440))
-    im = im.convert("RGB")
-    im.thumbnail((2560, 2560))
-    tmp = LOGIN / "background.tmp"
-    im.save(tmp, "JPEG", quality=93)
-    tmp.chmod(0o644)
-    tmp.rename(LOGIN / "background.jpg")
+    # The boot theme is redrawn whenever this picture changes, so only touch it for a new wallpaper.
+    done, this = STATE / "login-wallpaper", "%s %s\n" % (wall, os.path.getmtime(wall))
+    if not (LOGIN / "background.jpg").exists() or not done.exists() or done.read_text() != this:
+        im = palette.Image.open(wall)
+        im.draft("RGB", (2560, 1440))
+        im = im.convert("RGB")
+        im.thumbnail((2560, 2560))
+        tmp = LOGIN / "background.tmp"
+        im.save(tmp, "JPEG", quality=93)
+        tmp.chmod(0o644)
+        tmp.rename(LOGIN / "background.jpg")
+        write(done, this)
     try:
-        ctx = dict(ctx, forecast=json.loads((STATE / "weather.json").read_text())["forecast"] if config()["weather"] else "")
+        forecast = json.loads((STATE / "weather.json").read_text())["forecast"] if c["weather"] else ""
     except (OSError, ValueError, KeyError):
-        ctx = dict(ctx, forecast="")
-    write(LOGIN / "theme.conf", render("login.conf", ctx))
+        forecast = ""
+    write(LOGIN / "theme.conf", render("login.conf", dict(ctx, forecast=forecast)))
     (LOGIN / "theme.conf").chmod(0o644)
 
 
@@ -278,13 +301,12 @@ def notify_apps():
     except OSError:
         pass
     if shutil.which("dopepad") and any(session_pids({"dopepad"})):
-        subprocess.run(["dopepad", "--reload-theme"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+        with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+            subprocess.run(["dopepad", "--reload-theme"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
 
 
 def apply():
-    STATE.mkdir(parents=True, exist_ok=True)
-    with open(STATE / "lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with locked():
         c = config()
         wall = wallpaper(c)
         key = [wall, os.path.getmtime(wall), c["mood"]]
@@ -301,7 +323,7 @@ def apply():
         yazi_home()
         for t, dst in PRIVATE.items():
             write(STATE / dst, render(t, ctx))
-        login_screen(ctx, wall, p["bg"])
+        login_screen(ctx, c, wall)
         editors(ctx)
         # Outside our own session only the private files are written.
         if "FOSFORO" not in os.environ:
@@ -347,17 +369,16 @@ def restore():
 def thumbs():
     """Prints every wallpaper with its thumbnail, newest first, then makes the missing ones."""
     from concurrent.futures import ThreadPoolExecutor
-    from hashlib import md5
     cache = HOME / ".cache/fosforo/thumbs"
     cache.mkdir(parents=True, exist_ok=True)
-    root = Path(config()["wallpaper_dir"]).expanduser()
-    files = [f for pat in ("*", "*/*") for f in root.glob(pat) if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp") and f.is_file()]
+    files = pictures(config()["wallpaper_dir"], "*", "*/*")
     todo = []
     for mtime, f in sorted(((f.stat().st_mtime, f) for f in files), reverse=True):
-        t = cache / (md5(("%s%s" % (f, mtime)).encode()).hexdigest() + ".jpg")
+        t = cache / (hashlib.md5(("%s%s" % (f, mtime)).encode()).hexdigest() + ".jpg")
         if not t.exists():
             todo.append((f, t))
         print("%s\t%s" % (f, t if t.exists() else f))
+    # The menu waits for the end of the list, not for the thumbnails.
     sys.stdout.flush()
     os.close(1)
 
@@ -393,9 +414,8 @@ def pack(where):
         for f in (CONF, CONF.with_name("niri.kdl"), CONF.with_name("cheatsheet.txt")):
             if f.exists():
                 tar.add(f, "fosforo/personal/" + f.name)
-        pics = {f for f in Path(c["wallpaper_dir"]).glob("*") if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")}
         now = Path(wallpaper(c))
-        for f in sorted(pics | {now}):
+        for f in sorted({now, *pictures(c["wallpaper_dir"])}):
             tar.add(f, "fosforo/personal/wallpapers/" + f.name)
         name = STATE / "pack.tmp"
         name.write_text(now.name + "\n")
@@ -424,7 +444,10 @@ def main(a):
         img = Path(rest[0]).expanduser().absolute()
         if not img.is_file():
             sys.exit("fosforo: image not found: %s" % img)
-        palette.Image.open(img).verify()
+        try:
+            palette.Image.open(img).verify()
+        except (OSError, SyntaxError) as e:
+            sys.exit("fosforo: not a picture I can read: %s" % e)
         write(STATE / "wallpaper", str(img) + "\n")
         apply()
     elif cmd == "mood" and rest and rest[0] in palette.MOODS:
@@ -447,4 +470,5 @@ def main(a):
         sys.exit(HELP)
 
 
-main(sys.argv[1:])
+if __name__ == "__main__":
+    main(sys.argv[1:])
