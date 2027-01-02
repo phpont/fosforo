@@ -21,7 +21,10 @@ Sheet {
                     const [p, t] = l.split("\t");
                     return { path: p, thumb: "file://" + t.split("/").map(encodeURIComponent).join("/") };
                 });
-                Qt.callLater(() => { grid.currentIndex = Math.max(0, root.pics.findIndex(p => p.path === Look.wallpaper)); grid.positionViewAtIndex(grid.currentIndex, GridView.Contain); });
+                Qt.callLater(() => {
+                    grid.currentIndex = Math.max(0, root.pics.findIndex(p => p.path === Look.wallpaper));
+                    grid.positionViewAtIndex(grid.currentIndex, GridView.Contain);
+                });
             }
         }
     }

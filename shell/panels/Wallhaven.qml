@@ -52,7 +52,12 @@ Sheet {
         width: parent.width
         hint: "search: city, forest, retro…"
         onTextChanged: wait.restart()
-        onKeyed: e => { if (e.key === Qt.Key_Tab || e.key === Qt.Key_Down) { grid.forceActiveFocus(); e.accepted = true; } else if (e.key === Qt.Key_Return) { root.search(false); e.accepted = true; } }
+        onKeyed: e => {
+            if (e.key === Qt.Key_Tab || e.key === Qt.Key_Down) { grid.forceActiveFocus(); e.accepted = true; } else if (e.key === Qt.Key_Return) {
+                root.search(false);
+                e.accepted = true;
+            }
+        }
     }
     WallGrid {
         id: grid
@@ -64,9 +69,19 @@ Sheet {
             root.trouble = "downloading " + it.id + "…";
             const dir = (Look.get("wallpaper_dir") ?? "").replace(/^~/, Look.home);
             fetch.dest = dir + "/" + it.url.split("/").pop();
-            fetch.command = ["sh", "-c", 'mkdir -p "$2" && { [ -s "$3" ] || { curl -sfL -m 90 -o "$3.part" "$1" && mv "$3.part" "$3"; }; }', "sh", it.url, dir, fetch.dest];
+            fetch.command = [
+                "sh",
+                "-c",
+                'mkdir -p "$2" && { [ -s "$3" ] || { curl -sfL -m 90 -o "$3.part" "$1" && mv "$3.part" "$3"; }; }',
+                "sh",
+                it.url,
+                dir,
+                fetch.dest
+            ];
             fetch.running = true;
         }
-        Keys.onPressed: e => { if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab) { field.forceActiveFocus(); e.accepted = true; } else key(e); }
+        Keys.onPressed: e => {
+            if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab) { field.forceActiveFocus(); e.accepted = true; } else key(e);
+        }
     }
 }

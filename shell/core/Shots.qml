@@ -61,7 +61,12 @@ Singleton {
     Timer { id: wait; onTriggered: grab.running = true }
     Process {
         id: grab
-        command: ["sh", "-c", 'd=$(mktemp -d "$XDG_RUNTIME_DIR/fosforo-shot.XXXXXX") || exit 1; for o; do grim -o "$o" -t ppm "$d/$o.ppm" & done; wait; echo "$d"', "sh"].concat(root.mode === "screen" ? [root.place] : Quickshell.screens.map(s => s.name))
+        command: [
+            "sh",
+            "-c",
+            'd=$(mktemp -d "$XDG_RUNTIME_DIR/fosforo-shot.XXXXXX") || exit 1; for o; do grim -o "$o" -t ppm "$d/$o.ppm" & done; wait; echo "$d"',
+            "sh"
+        ].concat(root.mode === "screen" ? [root.place] : Quickshell.screens.map(s => s.name))
         stdout: StdioCollector { onStreamFinished: { root.dir = text.trim(); if (root.dir) root.picking = true; } }
     }
     Process {

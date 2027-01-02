@@ -15,7 +15,12 @@ Item {
         id: r
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
-        Tx { visible: root.icon !== ""; text: root.icon; color: area.containsMouse || Ui.panel === root.panel && root.panel ? Look.accent : root.tone; px: Look.size + 1 }
+        Tx {
+            visible: root.icon !== ""
+            text: root.icon
+            color: area.containsMouse || Ui.panel === root.panel && root.panel ? Look.accent : root.tone
+            px: Look.size + 1
+        }
         Tx { visible: root.label !== ""; text: root.label; color: area.containsMouse ? Look.accent : root.tone; px: Look.size - 1 }
     }
     MouseArea {

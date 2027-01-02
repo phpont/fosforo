@@ -12,10 +12,20 @@ Sheet {
     hints: "←→ volume ── ↵ mute or pick ── esc close"
     Component.onCompleted: list.forceActiveFocus()
     function gauge(n, icon, label) {
-        return { key: "v" + n.id, icon: n.audio.muted ? "󰝟" : icon, label: label.slice(0, 24), value: n.audio.muted ? 0 : Math.min(1, n.audio.volume), on: true, right: Math.round(n.audio.volume * 100) + "%",
-            act: () => n.audio.muted = !n.audio.muted, slide: v => { n.audio.muted = false; n.audio.volume = v; } };
+        return {
+            key: "v" + n.id,
+            icon: n.audio.muted ? "󰝟" : icon,
+            label: label.slice(0, 24),
+            value: n.audio.muted ? 0 : Math.min(1, n.audio.volume),
+            on: true,
+            right: Math.round(n.audio.volume * 100) + "%",
+            act: () => n.audio.muted = !n.audio.muted,
+            slide: v => { n.audio.muted = false; n.audio.volume = v; }
+        };
     }
-    function dev(n, cur) { return { key: "d" + n.id, icon: n === cur ? "●" : "○", label: Sound.name(n), on: n === cur, act: () => Sound.use(n) }; }
+    function dev(n, cur) {
+        return { key: "d" + n.id, icon: n === cur ? "●" : "○", label: Sound.name(n), on: n === cur, act: () => Sound.use(n) };
+    }
     Rows {
         id: list
         width: parent.width

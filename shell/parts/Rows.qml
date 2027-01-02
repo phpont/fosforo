@@ -139,7 +139,14 @@ ListView {
                 asynchronous: true
                 anchors.verticalCenter: parent.verticalCenter
             }
-            Tx { visible: !!row.it.icon; text: row.it.icon ?? ""; color: row.it.on ? row.tone : Look.dim; width: 20; px: Look.size + 1; anchors.verticalCenter: parent.verticalCenter }
+            Tx {
+                visible: !!row.it.icon
+                text: row.it.icon ?? ""
+                color: row.it.on ? row.tone : Look.dim
+                width: 20
+                px: Look.size + 1
+                anchors.verticalCenter: parent.verticalCenter
+            }
             Tx {
                 text: row.it.label ?? ""
                 color: row.it.on ? row.tone : Look.text
@@ -147,7 +154,14 @@ ListView {
                 width: Math.min(implicitWidth, row.width - right.width - 90)
                 anchors.verticalCenter: parent.verticalCenter
             }
-            Tx { text: row.it.meta ?? ""; color: Look.dim; px: Look.size - 2; elide: Text.ElideRight; width: Math.min(implicitWidth, Math.max(0, row.width - right.width - x - 40)); anchors.verticalCenter: parent.verticalCenter }
+            Tx {
+                text: row.it.meta ?? ""
+                color: Look.dim
+                px: Look.size - 2
+                elide: Text.ElideRight
+                width: Math.min(implicitWidth, Math.max(0, row.width - right.width - x - 40))
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
         Row {
             id: right
@@ -162,7 +176,15 @@ ListView {
                 onNudged: d => root.nudge(row.it, d)
                 anchors.verticalCenter: parent.verticalCenter
             }
-            Tx { visible: text !== ""; text: row.it.right ?? ""; width: row.it.value !== undefined ? Math.max(implicitWidth, Look.size * 4) : implicitWidth; horizontalAlignment: Text.AlignRight; color: row.it.rightTone ?? (row.here ? row.tone : Look.dim); px: Look.size - 1; anchors.verticalCenter: parent.verticalCenter }
+            Tx {
+                visible: text !== ""
+                text: row.it.right ?? ""
+                width: row.it.value !== undefined ? Math.max(implicitWidth, Look.size * 4) : implicitWidth
+                horizontalAlignment: Text.AlignRight
+                color: row.it.rightTone ?? (row.here ? row.tone : Look.dim)
+                px: Look.size - 1
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
     }
 }

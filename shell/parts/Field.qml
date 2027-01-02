@@ -45,7 +45,14 @@ FocusScope {
                 Keys.onPressed: e => root.keyed(e)
                 onAccepted: root.accepted()
             }
-            Tx { visible: input.text === ""; text: root.hint; color: Look.dim; x: 14; px: Look.size; anchors.verticalCenter: parent.verticalCenter }
+            Tx {
+                visible: input.text === ""
+                text: root.hint
+                color: Look.dim
+                x: 14
+                px: Look.size
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
     }
 }

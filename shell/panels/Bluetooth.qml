@@ -13,7 +13,10 @@ Sheet {
     note: ad?.discovering ? "scanning…" : ""
     hints: "↵ connect ── del forget ── esc close"
     readonly property var ad: Bluetooth.defaultAdapter
-    readonly property var devs: (ad?.devices.values ?? []).filter(d => d.deviceName || d.paired).slice().sort((a, b) => b.connected - a.connected || b.paired - a.paired)
+    readonly property var devs: (ad?.devices.values ?? [])
+        .filter(d => d.deviceName || d.paired)
+        .slice()
+        .sort((a, b) => b.connected - a.connected || b.paired - a.paired)
     Component.onCompleted: list.forceActiveFocus()
     Component.onDestruction: if (ad?.discovering) ad.discovering = false
     Rows {
@@ -26,8 +29,20 @@ Sheet {
             if (e.key === Qt.Key_Delete && d?.paired) { d.forget(); e.accepted = true; } else key(e);
         }
         items: root.ad ? [
-            { icon: "󰂯", label: "Bluetooth", right: root.ad.enabled ? "[ on ]" : "[ off ]", on: root.ad.enabled, act: () => root.ad.enabled = !root.ad.enabled },
-            { icon: "󰍉", label: "Scan for devices", right: root.ad.discovering ? "[ stop ]" : "", on: root.ad.discovering, act: () => root.ad.discovering = !root.ad.discovering }
+            {
+                icon: "󰂯",
+                label: "Bluetooth",
+                right: root.ad.enabled ? "[ on ]" : "[ off ]",
+                on: root.ad.enabled,
+                act: () => root.ad.enabled = !root.ad.enabled
+            },
+            {
+                icon: "󰍉",
+                label: "Scan for devices",
+                right: root.ad.discovering ? "[ stop ]" : "",
+                on: root.ad.discovering,
+                act: () => root.ad.discovering = !root.ad.discovering
+            }
         ].concat(root.devs.slice(0, 14).map(d => ({
             key: d.address, dev: d, icon: d.connected ? "●" : " ", label: d.name || d.deviceName || d.address, on: d.connected,
             meta: d.batteryAvailable ? Math.round(d.battery * 100) + "%" : "",

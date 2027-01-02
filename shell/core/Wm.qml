@@ -67,9 +67,15 @@ Singleton {
             focusedId = e.WindowFocusChanged.id ?? -1;
             // Menus take the focus away for a moment, so the last real window is what counts.
             if (focusedId < 0) return;
-            const a = windows[lastFocused], b = windows[focusedId], p = a?.layout?.pos_in_scrolling_layout, q = b?.layout?.pos_in_scrolling_layout;
+            const a = windows[lastFocused],
+                b = windows[focusedId],
+                p = a?.layout?.pos_in_scrolling_layout,
+                q = b?.layout?.pos_in_scrolling_layout;
             if (a && b && a.id !== b.id && a.workspace_id === b.workspace_id)
-                refocused(workspaces.find(w => w.id === b.workspace_id)?.output ?? "", p && q ? (q[0] - p[0] || q[1] - p[1]) < 0 ? -1 : 1 : 1);
+                refocused(
+                    workspaces.find(w => w.id === b.workspace_id)?.output ?? "",
+                    p && q ? (q[0] - p[0] || q[1] - p[1]) < 0 ? -1 : 1 : 1
+                );
             lastFocused = focusedId;
         }
         if (e.ScreenshotCaptured) captured(e.ScreenshotCaptured.path ?? "");

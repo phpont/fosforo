@@ -44,8 +44,22 @@ Item {
         color: on ? scene.accent : scene.fade(scene.bg, 0.75)
         border.width: 1
         border.color: scene.fade(scene.accent, 0.45)
-        Text { id: kt; anchors.centerIn: parent; text: k.label; font.family: mono.name; font.pixelSize: 14 * scene.unit; color: k.on ? root.tone("onAccent", "#190a03") : scene.ink }
-        MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onContainsMouseChanged: scene.wake(); onClicked: { k.hit(); scene.focusField(); } }
+        Text {
+            id: kt
+            anchors.centerIn: parent
+            text: k.label
+            font.family: mono.name
+            font.pixelSize: 14 * scene.unit
+            color: k.on ? root.tone("onAccent", "#190a03") : scene.ink
+        }
+        MouseArea {
+            id: ma
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onContainsMouseChanged: scene.wake()
+            onClicked: { k.hit(); scene.focusField(); }
+        }
         Keys.onReturnPressed: k.hit()
         Keys.onSpacePressed: k.hit()
         onActiveFocusChanged: scene.wake()
@@ -81,5 +95,8 @@ Item {
             Key { label: "shut down"; visible: sddm.canPowerOff; onHit: sddm.powerOff() }
         }
     }
-    Component.onCompleted: { if (!user && userModel.count > 0) user = userModel.data(userModel.index(0, 0), Qt.UserRole + 1) ?? ""; scene.focusField(); }
+    Component.onCompleted: {
+        if (!user && userModel.count > 0) user = userModel.data(userModel.index(0, 0), Qt.UserRole + 1) ?? "";
+        scene.focusField();
+    }
 }

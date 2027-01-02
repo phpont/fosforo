@@ -28,12 +28,21 @@ Singleton {
             onExited: code => Qt.callLater(() => { if (proc.done) proc.done(code === 0, proc.out, proc.err); proc.destroy(); })
         }
     }
-    function run(args, done, feed) { job.createObject(root, { command: ["env", "LC_ALL=C.UTF-8", "nmcli"].concat(args), done: done ?? null, feed: feed ?? "" }).running = true; }
+    function run(args, done, feed) {
+        job.createObject(
+            root,
+            { command: ["env", "LC_ALL=C.UTF-8", "nmcli"].concat(args), done: done ?? null, feed: feed ?? "" }
+        ).running = true;
+    }
     function why(text) { return text.trim().split("\n")[0].replace(/^Error: /, ""); }
 
     Process {
         running: true
-        command: ["sh", "-c", "for f in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt /etc/ssl/ca-bundle.pem; do [ -e $f ] && echo $f && break; done"]
+        command: [
+            "sh",
+            "-c",
+            "for f in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt /etc/ssl/ca-bundle.pem; do [ -e $f ] && echo $f && break; done"
+        ]
         stdout: StdioCollector { onStreamFinished: root.ca = text.trim() }
     }
 
@@ -51,19 +60,30 @@ Singleton {
         return m;
     }
     function read(uuid, done) {
-        run(["-t", "-e", "no", "-f", "connection,802-11-wireless,802-11-wireless-security,802-1x,ipv4,ipv6", "connection", "show", uuid], (ok, out) => done(ok ? pairs(out) : {}));
+        run(
+            ["-t", "-e", "no", "-f", "connection,802-11-wireless,802-11-wireless-security,802-1x,ipv4,ipv6", "connection", "show", uuid],
+            (ok, out) => done(ok ? pairs(out) : {})
+        );
     }
     function device(name, done) {
         run(["-t", "-e", "no", "-f", "GENERAL,IP4,IP6", "device", "show", name], (ok, out) => {
             const d = pairs(out);
             run(["-t", "-e", "yes", "-f", "ACTIVE,CHAN,FREQ,RATE,BSSID", "device", "wifi", "list", "ifname", name, "--rescan", "no"], (ok, out) => {
                 const f = (out.split("\n").find(l => l.startsWith("yes:")) ?? "").split(":");
-                if (f.length > 4) Object.assign(d, { chan: f[1], freq: parseInt(f[2]), rate: f[3], bssid: f.slice(4).join(":").replace(/\\/g, "") });
+                if (f.length > 4) Object.assign(
+                    d,
+                    { chan: f[1], freq: parseInt(f[2]), rate: f[3], bssid: f.slice(4).join(":").replace(/\\/g, "") }
+                );
                 done(d);
             });
         });
     }
-    function secret(uuid, eap, done) { run(["-s", "-e", "no", "-g", eap ? "802-1x.password" : "802-11-wireless-security.psk", "connection", "show", uuid], (ok, out) => done(out.replace(/\n$/, ""))); }
+    function secret(uuid, eap, done) {
+        run(
+            ["-s", "-e", "no", "-g", eap ? "802-1x.password" : "802-11-wireless-security.psk", "connection", "show", uuid],
+            (ok, out) => done(out.replace(/\n$/, ""))
+        );
+    }
     function modify(uuid, args, done) { run(["connection", "modify", uuid].concat(args), (ok, out, err) => done(ok ? "" : why(err))); }
     function reapply(dev, done) { run(["device", "reapply", dev], (ok, out, err) => done(ok ? "" : why(err))); }
     function up(uuid, done) { run(["-w", "45", "connection", "up", uuid], (ok, out, err) => { refresh(); done(ok ? "" : err); }); }
@@ -92,8 +112,22 @@ Singleton {
         const a = mgmt ? ["802-11-wireless-security.key-mgmt", mgmt] : [];
         if (s.kind !== "eap" && s.kind !== "eap192") return a;
         const ca = s.ca || root.ca;
-        return a.concat(["802-1x.eap", s.method, "802-1x.phase2-auth", s.inner, "802-1x.identity", s.login, "802-1x.anonymous-identity", s.anonymous,
-            "802-1x.ca-cert", s.verify ? ca : "", "802-1x.system-ca-certs", s.verify && !ca ? "yes" : "no", "802-1x.domain-suffix-match", s.verify ? s.domain : ""]);
+        return a.concat([
+            "802-1x.eap",
+            s.method,
+            "802-1x.phase2-auth",
+            s.inner,
+            "802-1x.identity",
+            s.login,
+            "802-1x.anonymous-identity",
+            s.anonymous,
+            "802-1x.ca-cert",
+            s.verify ? ca : "",
+            "802-1x.system-ca-certs",
+            s.verify && !ca ? "yes" : "no",
+            "802-1x.domain-suffix-match",
+            s.verify ? s.domain : ""
+        ]);
     }
     function reason(err, eap) {
         if (/secrets|802\.1X/i.test(err)) return eap ? "sign-in refused: check login, password and server name" : "wrong password";
@@ -124,10 +158,28 @@ Singleton {
             }, "set " + (eap ? "802-1x.password " : "802-11-wireless-security.psk ") + s.password + "\nsave persistent\nquit\n");
         };
         if (!fresh) return modify(s.uuid, fields(s), err => err ? finish(s.uuid, err) : fill(s.uuid));
-        run(["connection", "add", "type", "wifi", "con-name", s.ssid, "ifname", "*", "ssid", s.ssid, "connection.autoconnect", "no", "802-11-wireless.hidden", s.hidden ? "yes" : "no"]
-            .concat(fields(s), eap ? ["connection.permissions", "user:" + Quickshell.env("USER")] : []), (ok, out, err) => {
-            const id = out.match(/\(([0-9a-f-]{36})\) successfully added/);
-            if (ok && id) fill(id[1]); else finish("", why(err));
-        });
+        run(
+            [
+                "connection",
+                "add",
+                "type",
+                "wifi",
+                "con-name",
+                s.ssid,
+                "ifname",
+                "*",
+                "ssid",
+                s.ssid,
+                "connection.autoconnect",
+                "no",
+                "802-11-wireless.hidden",
+                s.hidden ? "yes" : "no"
+            ].concat(fields(s), eap ? ["connection.permissions", "user:" + Quickshell.env("USER")] : []),
+            (ok, out, err) => {
+                const id = out.match(/\(([0-9a-f-]{36})\) successfully added/);
+                if (ok && id) fill(id[1]);
+                else finish("", why(err));
+            }
+        );
     }
 }

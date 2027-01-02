@@ -59,9 +59,19 @@ Scope {
                 forecast: Weather.enabled ? Weather.data.forecast ?? "" : ""
                 picture: Look.wallpaper ? "file://" + Look.wallpaper.split("/").map(encodeURIComponent).join("/") : ""
                 who: (Quickshell.env("USER") ?? "") + "@" + host.text().trim()
-                status: "locked at " + root.since + (Alerts.all.length ? " ── " + Alerts.all.length + (Alerts.all.length > 1 ? " notifications" : " notification") : "")
+                status: "locked at " + root.since
+                    + (Alerts.all.length ? " ── " + Alerts.all.length + (Alerts.all.length > 1 ? " notifications" : " notification") : "")
                 playing: root.player?.isPlaying ? [root.player.trackTitle, root.player.trackArtist].filter(t => t).join(" ── ") : ""
-                gauges: UPower.displayDevice?.isLaptopBattery ? [{ name: "battery", value: root.charge, text: Math.round(root.charge * 100) + "%" + (UPower.onBattery ? "" : " +"), tone: root.charge < 0.15 ? Look.alert : root.charge < 0.3 ? Look.warn : Look.accent }] : []
+                gauges: UPower.displayDevice?.isLaptopBattery
+                    ? [
+                        {
+                            name: "battery",
+                            value: root.charge,
+                            text: Math.round(root.charge * 100) + "%" + (UPower.onBattery ? "" : " +"),
+                            tone: root.charge < 0.15 ? Look.alert : root.charge < 0.3 ? Look.warn : Look.accent
+                        }
+                    ]
+                    : []
                 onSubmit: t => root.submit(t)
                 Component.onCompleted: if (!Ui.saver) focusField()
             }

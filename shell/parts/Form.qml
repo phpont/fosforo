@@ -29,7 +29,10 @@ FocusScope {
         at = i;
         grab();
     }
-    function turn(f, d) { const i = f.choices.findIndex(c => c[0] === v[f.id]); put(f.id, f.choices[(i + d + f.choices.length) % f.choices.length][0]); }
+    function turn(f, d) {
+        const i = f.choices.findIndex(c => c[0] === v[f.id]);
+        put(f.id, f.choices[(i + d + f.choices.length) % f.choices.length][0]);
+    }
     function enter() {
         const f = fields[at];
         if (f.choices) return turn(f, 1);
@@ -77,7 +80,12 @@ FocusScope {
                     onClicked: { root.at = line.index; line.grab(); if (!input.visible) root.enter(); }
                 }
                 Tx { x: 10; text: "▸"; color: Look.accent; visible: line.here; anchors.verticalCenter: parent.verticalCenter }
-                Tx { x: 30; text: line.modelData.label; color: line.modelData.button ? Look.accent : line.here ? Look.text : Look.dim; anchors.verticalCenter: parent.verticalCenter }
+                Tx {
+                    x: 30
+                    text: line.modelData.label
+                    color: line.modelData.button ? Look.accent : line.here ? Look.text : Look.dim
+                    anchors.verticalCenter: parent.verticalCenter
+                }
                 Tx {
                     visible: !!line.modelData.choices
                     anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
@@ -104,7 +112,14 @@ FocusScope {
                     onTextEdited: root.put(line.modelData.id, text)
                     onActiveFocusChanged: if (activeFocus) root.at = line.index
                     Keys.onPressed: e => root.key(e)
-                    Tx { visible: input.text === ""; x: 12; text: line.modelData.hint ?? ""; color: Look.dim; px: Look.size - 1; anchors.verticalCenter: parent.verticalCenter }
+                    Tx {
+                        visible: input.text === ""
+                        x: 12
+                        text: line.modelData.hint ?? ""
+                        color: Look.dim
+                        px: Look.size - 1
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
                 }
                 Tx {
                     id: eye
@@ -114,7 +129,11 @@ FocusScope {
                     text: root.reveal ? "hide" : "show"
                     color: Look.dim
                     px: Look.size - 2
-                    MouseArea { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; onClicked: root.reveal = !root.reveal }
+                    MouseArea {
+                        anchors { fill: parent; margins: -8 }
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.reveal = !root.reveal
+                    }
                 }
             }
         }

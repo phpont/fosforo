@@ -28,7 +28,9 @@ Singleton {
         id: bright
         running: true
         command: ["brightnessctl", "-m"]
-        stdout: StdioCollector { onStreamFinished: { const f = text.split(","); if (f.length > 3) root.brightness = parseInt(f[3]) / 100; } }
+        stdout: StdioCollector {
+            onStreamFinished: { const f = text.split(","); if (f.length > 3) root.brightness = parseInt(f[3]) / 100; }
+        }
     }
     FileView { id: stat; path: "/proc/stat"; blockLoading: true }
     FileView { id: memf; path: "/proc/meminfo"; blockLoading: true }

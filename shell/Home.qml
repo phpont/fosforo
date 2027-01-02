@@ -80,10 +80,21 @@ PanelWindow {
                     spacing: 9 * win.u
                     Digits { visible: Weather.ready; value: Weather.ready ? Weather.deg(Weather.now.temp) : ""; cell: 15 * win.u }
                     Item { width: 1; height: 2 * win.u }
-                    Head { text: Weather.ready ? Weather.label(Weather.now.code, Weather.now.day) : Weather.busy ? "looking at the sky…" : "no weather yet"; px: Math.round(19 * win.u) }
-                    Label { visible: Weather.ready; text: "feels " + Weather.deg(Weather.now.feels) + " ── wind " + Math.round(Weather.now.wind) + " km/h ── humidity " + Weather.now.humidity + "%" }
+                    Head {
+                        text: Weather.ready ? Weather.label(Weather.now.code, Weather.now.day)
+                            : Weather.busy ? "looking at the sky…"
+                            : "no weather yet"
+                        px: Math.round(19 * win.u)
+                    }
                     Label {
-                        text: !Weather.ready ? "click to set a city" : Weather.where + (Weather.age > 7200 ? " ── " + Math.floor(Weather.age / 3600) + " h old" : "")
+                        visible: Weather.ready
+                        text: "feels " + Weather.deg(Weather.now.feels) + " ── wind " + Math.round(Weather.now.wind) + " km/h ── humidity "
+                            + Weather.now.humidity + "%"
+                    }
+                    Label {
+                        text: !Weather.ready
+                            ? "click to set a city"
+                            : Weather.where + (Weather.age > 7200 ? " ── " + Math.floor(Weather.age / 3600) + " h old" : "")
                         color: sky.containsMouse ? Look.accent : Look.dim
                     }
                 }
@@ -94,7 +105,12 @@ PanelWindow {
         Item {
             id: ahead
             visible: Weather.ready && Weather.hours.length > 1
-            anchors { horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: 70 * win.u; bottom: parent.bottom; bottomMargin: 44 * win.u - strip.rise }
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                horizontalCenterOffset: 70 * win.u
+                bottom: parent.bottom
+                bottomMargin: 44 * win.u - strip.rise
+            }
             width: 420 * win.u; height: 196 * win.u
             readonly property var hrs: Weather.hours
             readonly property real lo: Math.min(...hrs.map(h => h.temp))
@@ -103,7 +119,9 @@ PanelWindow {
             Column {
                 anchors.bottom: parent.bottom
                 spacing: 9 * win.u
-                Head { text: ahead.at ? ahead.at.h + "h ── " + Weather.deg(ahead.at.temp) + " ── rain " + ahead.at.rain + "%" : Weather.rain }
+                Head {
+                    text: ahead.at ? ahead.at.h + "h ── " + Weather.deg(ahead.at.temp) + " ── rain " + ahead.at.rain + "%" : Weather.rain
+                }
                 Row {
                     id: chart
                     readonly property real step: ahead.width / 24
@@ -113,7 +131,9 @@ PanelWindow {
                             id: col
                             required property int index
                             readonly property var hour: ahead.hrs[index] ?? null
-                            readonly property int level: hour ? 1 + Math.round((hour.temp - ahead.lo) / Math.max(1, ahead.hi - ahead.lo) * 5) : 0
+                            readonly property int level: hour
+                                ? 1 + Math.round((hour.temp - ahead.lo) / Math.max(1, ahead.hi - ahead.lo) * 5)
+                                : 0
                             readonly property bool here: pick.at === index
                             width: chart.step
                             spacing: 2 * win.u
@@ -128,8 +148,19 @@ PanelWindow {
                                 }
                             }
                             Item { width: 1; height: 1 }
-                            Rectangle { width: chart.step - 4 * win.u; height: 4 * win.u; radius: 1.5; color: Look.accent2; opacity: 0.1 + 0.9 * (col.hour?.rain ?? 0) / 100 }
-                            Label { text: col.index % 4 === 0 && col.hour ? col.hour.h + "h" : " "; color: Look.dim; px: Math.round(12 * win.u); width: 1 }
+                            Rectangle {
+                                width: chart.step - 4 * win.u
+                                height: 4 * win.u
+                                radius: 1.5
+                                color: Look.accent2
+                                opacity: 0.1 + 0.9 * (col.hour?.rain ?? 0) / 100
+                            }
+                            Label {
+                                text: col.index % 4 === 0 && col.hour ? col.hour.h + "h" : " "
+                                color: Look.dim
+                                px: Math.round(12 * win.u)
+                                width: 1
+                            }
                         }
                     }
                     Item {
@@ -182,10 +213,29 @@ PanelWindow {
                         cursorShape: Qt.PointingHandCursor
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onContainsMouseChanged: work.hint = containsMouse ? "click terminal ── right click code" : ""
-                        onClicked: m => Wm.launch(m.button === Qt.RightButton ? ["code", modelData.path] : ["fosforo-term", "--directory", modelData.path])
-                        Label { anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.56; elide: Text.ElideRight; text: (repo.containsMouse ? "▸ " : "  ") + repo.modelData.name; color: repo.containsMouse ? Look.accent : Look.text }
-                        Label { anchors.verticalCenter: parent.verticalCenter; x: parent.width * 0.57; width: parent.width * 0.25; elide: Text.ElideRight; text: repo.modelData.branch + (repo.modelData.dirty ? " +" + repo.modelData.dirty : ""); color: repo.modelData.dirty ? Look.warn : Look.dim }
-                        Label { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: recent.ago(repo.modelData.at); color: Look.dim }
+                        onClicked: m => Wm.launch(m.button === Qt.RightButton
+                            ? ["code", modelData.path]
+                            : ["fosforo-term", "--directory", modelData.path])
+                        Label {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width * 0.56
+                            elide: Text.ElideRight
+                            text: (repo.containsMouse ? "▸ " : "  ") + repo.modelData.name
+                            color: repo.containsMouse ? Look.accent : Look.text
+                        }
+                        Label {
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: parent.width * 0.57
+                            width: parent.width * 0.25
+                            elide: Text.ElideRight
+                            text: repo.modelData.branch + (repo.modelData.dirty ? " +" + repo.modelData.dirty : "")
+                            color: repo.modelData.dirty ? Look.warn : Look.dim
+                        }
+                        Label {
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            text: recent.ago(repo.modelData.at)
+                            color: Look.dim
+                        }
                     }
                 }
                 Label {
@@ -218,7 +268,9 @@ PanelWindow {
     Process {
         id: scan
         command: [Look.repo + "/bin/fosforo-recent", Look.get("projects_dir") ?? "~"]
-        stdout: StdioCollector { onStreamFinished: { const r = Look.parse(text, null); if (r) { recent.repos = r.repos; recent.free = r.free; } } }
+        stdout: StdioCollector {
+            onStreamFinished: { const r = Look.parse(text, null); if (r) { recent.repos = r.repos; recent.free = r.free; } }
+        }
     }
     Timer { interval: 60000; repeat: true; running: win.on; onTriggered: recent.poke() }
 }

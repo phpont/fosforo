@@ -23,7 +23,13 @@ Sheet {
         spacing: 8
         model: ScriptModel { values: Alerts.all }
         cacheBuffer: 4000
-        delegate: Toast { required property var modelData; message: modelData; width: view.width; glass: false; here: ListView.isCurrentItem }
+        delegate: Toast {
+            required property var modelData
+            message: modelData
+            width: view.width
+            glass: false
+            here: ListView.isCurrentItem
+        }
         Keys.onPressed: e => {
             if (e.key === Qt.Key_Delete) Alerts.all[currentIndex]?.dismiss();
             else if (e.key === Qt.Key_C) Alerts.clear();

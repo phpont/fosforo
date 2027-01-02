@@ -31,11 +31,27 @@ Scope {
         win.t = 0;
         shots++;
         const g = win.screen;
-        still.command = ["sh", "-c", '"$3" state & grim -t ppm -g "$1" "$2"; r=$?; wait; exit $r', "sh", `${g.x + win.left},${g.y} ${g.width - 2 * win.left}x${win.deep}`, file, tool];
+        still.command = [
+            "sh",
+            "-c",
+            '"$3" state & grim -t ppm -g "$1" "$2"; r=$?; wait; exit $r',
+            "sh",
+            `${g.x + win.left},${g.y} ${g.width - 2 * win.left}x${win.deep}`,
+            file,
+            tool
+        ];
         still.running = true;
         guard.restart();
     }
-    function end() { covering = false; roll.stop(); guard.stop(); watch.running = false; win.visible = false; pic.source = ""; Quickshell.execDetached(["rm", "-f", file]); }
+    function end() {
+        covering = false;
+        roll.stop();
+        guard.stop();
+        watch.running = false;
+        win.visible = false;
+        pic.source = "";
+        Quickshell.execDetached(["rm", "-f", file]);
+    }
     // Whatever goes wrong, the cover comes off.
     Timer { id: guard; interval: 3500; onTriggered: root.end() }
 

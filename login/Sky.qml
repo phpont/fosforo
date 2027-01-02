@@ -40,7 +40,15 @@ Item {
     // Cloud: lit balls, flat at the bottom. [x, y, radius], in rows; a character is about half as wide as tall.
     readonly property var puffs: {
         const low = kind === "partly" ? 2.5 : 0;
-        return [[9, 6.8 + low, 3], [15.5, 4.8 + low, 4.1], [23, 5 + low, 4.6], [30, 6.6 + low, 3.5], [35, 7.8 + low, 2.2], [20, 7.8 + low, 3.4], [5.5, 8 + low, 1.9]];
+        return [
+            [9, 6.8 + low, 3],
+            [15.5, 4.8 + low, 4.1],
+            [23, 5 + low, 4.6],
+            [30, 6.6 + low, 3.5],
+            [35, 7.8 + low, 2.2],
+            [20, 7.8 + low, 3.4],
+            [5.5, 8 + low, 1.9]
+        ];
     }
     readonly property real base: kind === "partly" ? 11.6 : 9.1
     function cloudAt(x, y) {

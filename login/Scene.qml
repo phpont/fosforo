@@ -81,7 +81,12 @@ Item {
     }
     Shade { width: parent.width; height: 230 * root.unit; a: 0.55 }
     Shade { anchors.bottom: parent.bottom; width: parent.width; height: 460 * root.unit; flip: true; a: 0.9 }
-    Rectangle { anchors.fill: parent; color: root.bg; opacity: root.asking ? 0.3 : 0; Behavior on opacity { NumberAnimation { duration: 400 } } }
+    Rectangle {
+        anchors.fill: parent
+        color: root.bg
+        opacity: root.asking ? 0.3 : 0
+        Behavior on opacity { NumberAnimation { duration: 400 } }
+    }
     ShaderEffect {
         anchors.fill: parent
         property real amount: 0.2
@@ -127,7 +132,11 @@ Item {
         x: 48 * root.unit; y: 40 * root.unit
         spacing: 7 * root.unit
         Pixel { text: "┌─ " + root.who; font.pixelSize: 18 * root.unit }
-        Pixel { text: "└─ " + root.status + (Math.floor(root.now.getTime() / 1000) % 2 ? " █" : "  "); color: root.ink; font.pixelSize: 15 * root.unit }
+        Pixel {
+            text: "└─ " + root.status + (Math.floor(root.now.getTime() / 1000) % 2 ? " █" : "  ")
+            color: root.ink
+            font.pixelSize: 15 * root.unit
+        }
     }
 
     // Under it: the weather, smaller than on the empty workspace
@@ -149,7 +158,10 @@ Item {
             spacing: 6 * root.unit
             Pixel { text: Math.round(root.weather?.temp ?? 0) + "°"; font.pixelSize: 34 * root.unit }
             Pixel { text: root.weather?.label ?? ""; color: root.ink; font.pixelSize: 15 * root.unit }
-            Mono { text: Math.round(root.weather?.low ?? 0) + "° to " + Math.round(root.weather?.high ?? 0) + "°"; font.pixelSize: 13 * root.unit }
+            Mono {
+                text: Math.round(root.weather?.low ?? 0) + "° to " + Math.round(root.weather?.high ?? 0) + "°"
+                font.pixelSize: 13 * root.unit
+            }
             Mono { visible: text !== ""; text: root.weather?.rain ?? ""; color: root.accent2; font.pixelSize: 13 * root.unit }
         }
     }
@@ -194,7 +206,15 @@ Item {
                 g.fillRect(0, 0, width, width);
             }
         }
-        Mono { id: globe; text: planet.art; color: Qt.lighter(root.accent, 1.12); font.bold: true; font.pixelSize: 12.5 * root.unit; lineHeight: 0.92; styleColor: root.fade(root.bg, 0.8) }
+        Mono {
+            id: globe
+            text: planet.art
+            color: Qt.lighter(root.accent, 1.12)
+            font.bold: true
+            font.pixelSize: 12.5 * root.unit
+            lineHeight: 0.92
+            styleColor: root.fade(root.bg, 0.8)
+        }
     }
 
     // Bottom left: the clock
@@ -204,7 +224,18 @@ Item {
         Row {
             id: clock
             readonly property string value: Qt.formatTime(root.now, "HH:mm")
-            readonly property var map: ({ "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001", "8": "111101111101111", "9": "111101111001111" })
+            readonly property var map: ({
+                "0": "111101101101111",
+                "1": "010110010010111",
+                "2": "111001111100111",
+                "3": "111001111001111",
+                "4": "101101111001001",
+                "5": "111100111001111",
+                "6": "111100111101111",
+                "7": "111001001001001",
+                "8": "111101111101111",
+                "9": "111101111001111"
+            })
             readonly property real cell: 27 * root.unit
             spacing: cell
             Repeater {
@@ -221,9 +252,33 @@ Item {
                             required property int index
                             readonly property bool on: parent.colon ? index % 2 === 1 : clock.map[parent.ch]?.[index] === "1"
                             width: clock.cell; height: clock.cell
-                            Rectangle { anchors.centerIn: parent; width: parent.width * 1.75; height: width; radius: width * 0.3; color: root.accent; opacity: parent.on ? 0.06 : 0; Behavior on opacity { NumberAnimation { duration: 400 } } }
-                            Rectangle { anchors.centerIn: parent; width: parent.width * 1.3; height: width; radius: width * 0.25; color: root.accent; opacity: parent.on ? 0.14 : 0; Behavior on opacity { NumberAnimation { duration: 400 } } }
-                            Rectangle { anchors.fill: parent; radius: width * 0.16; color: root.accent; opacity: parent.on ? 1 : 0.05; scale: parent.on ? 1 : 0.6; Behavior on opacity { NumberAnimation { duration: 400 } } Behavior on scale { NumberAnimation { duration: 400; easing.type: Easing.OutBack } } }
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: parent.width * 1.75
+                                height: width
+                                radius: width * 0.3
+                                color: root.accent
+                                opacity: parent.on ? 0.06 : 0
+                                Behavior on opacity { NumberAnimation { duration: 400 } }
+                            }
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: parent.width * 1.3
+                                height: width
+                                radius: width * 0.25
+                                color: root.accent
+                                opacity: parent.on ? 0.14 : 0
+                                Behavior on opacity { NumberAnimation { duration: 400 } }
+                            }
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: width * 0.16
+                                color: root.accent
+                                opacity: parent.on ? 1 : 0.05
+                                scale: parent.on ? 1 : 0.6
+                                Behavior on opacity { NumberAnimation { duration: 400 } }
+                                Behavior on scale { NumberAnimation { duration: 400; easing.type: Easing.OutBack } }
+                            }
                         }
                     }
                 }
@@ -239,7 +294,12 @@ Item {
         Column {
             anchors.right: parent.right
             spacing: 6 * root.unit
-            Pixel { text: "── " + Qt.locale("en_US").toString(root.now, "MMMM") + " ──"; width: days.width; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 15 * root.unit }
+            Pixel {
+                text: "── " + Qt.locale("en_US").toString(root.now, "MMMM") + " ──"
+                width: days.width
+                horizontalAlignment: Text.AlignHCenter
+                font.pixelSize: 15 * root.unit
+            }
             Grid {
                 id: days
                 columns: 7
@@ -284,17 +344,36 @@ Item {
                         spacing: 2 * root.unit
                         Repeater {
                             model: 12
-                            Rectangle { required property int index; width: 7 * root.unit; height: 11 * root.unit; radius: 1; color: index < line.n ? (line.modelData.tone ?? root.accent) : root.fade(root.ink, 0.22) }
+                            Rectangle {
+                                required property int index
+                                width: 7 * root.unit
+                                height: 11 * root.unit
+                                radius: 1
+                                color: index < line.n ? (line.modelData.tone ?? root.accent) : root.fade(root.ink, 0.22)
+                            }
                         }
                     }
-                    Mono { text: line.modelData.text; width: 118 * root.unit; horizontalAlignment: Text.AlignRight; font.pixelSize: 14 * root.unit }
+                    Mono {
+                        text: line.modelData.text
+                        width: 118 * root.unit
+                        horizontalAlignment: Text.AlignRight
+                        font.pixelSize: 14 * root.unit
+                    }
                 }
             }
-            Mono { visible: root.playing !== ""; text: "♪ " + root.playing; width: 322 * root.unit; elide: Text.ElideRight; color: root.accent2; font.pixelSize: 14 * root.unit }
+            Mono {
+                visible: root.playing !== ""
+                text: "♪ " + root.playing
+                width: 322 * root.unit
+                elide: Text.ElideRight
+                color: root.accent2
+                font.pixelSize: 14 * root.unit
+            }
         }
     }
     readonly property var moon: {
-        const age = (((now.getTime() / 86400000 - 10962.76) % 29.530588) + 29.530588) % 29.530588, lit = (1 - Math.cos(age / 29.530588 * 2 * Math.PI)) / 2;
+        const age = (((now.getTime() / 86400000 - 10962.76) % 29.530588) + 29.530588) % 29.530588,
+            lit = (1 - Math.cos(age / 29.530588 * 2 * Math.PI)) / 2;
         const name = lit < 0.03 ? "new" : lit > 0.97 ? "full" : age < 14.77 ? "waxing" : "waning";
         return { name: "moon", value: lit, text: name, tone: accent2 };
     }
@@ -337,7 +416,15 @@ Item {
                     width: team.px * 5; height: team.px * 6
                     y: (root.busy ? Math.sin(root.turn * 9 + index * 0.8) * 7 * root.unit : 0) + drop
                     Component.onCompleted: { pop.start(); flash.start(); }
-                    NumberAnimation { id: pop; target: bug; property: "scale"; from: 0.1; to: 1; duration: 240; easing.type: Easing.OutBack }
+                    NumberAnimation {
+                        id: pop
+                        target: bug
+                        property: "scale"
+                        from: 0.1
+                        to: 1
+                        duration: 240
+                        easing.type: Easing.OutBack
+                    }
                     NumberAnimation { id: flash; target: glow; property: "opacity"; from: 0.9; to: 0; duration: 520 }
                     Rectangle {
                         anchors.centerIn: parent
@@ -351,7 +438,14 @@ Item {
                         columns: 5
                         Repeater {
                             model: 30
-                            Rectangle { required property int index; width: team.px; height: team.px; color: bug.art[index] === "1" ? (root.error ? root.alert : bug.index % 2 ? root.accent2 : root.accent) : "transparent" }
+                            Rectangle {
+                                required property int index
+                                width: team.px
+                                height: team.px
+                                color: bug.art[index] === "1"
+                                    ? (root.error ? root.alert : bug.index % 2 ? root.accent2 : root.accent)
+                                    : "transparent"
+                            }
                         }
                     }
                 }
@@ -365,7 +459,9 @@ Item {
         }
         Pixel {
             anchors { horizontalCenter: parent.horizontalCenter; top: team.bottom; topMargin: 26 * root.unit }
-            text: root.busy ? "checking" + "...".slice(0, 1 + Math.floor(root.turn * 4) % 3) : root.error || root.warning || "enter to unlock ── esc to clear"
+            text: root.busy
+                ? "checking" + "...".slice(0, 1 + Math.floor(root.turn * 4) % 3)
+                : root.error || root.warning || "enter to unlock ── esc to clear"
             color: root.error || root.warning ? Qt.lighter(root.alert, 1.25) : root.ink
             styleColor: root.fade(root.bg, 0.95)
             font.pixelSize: 15 * root.unit

@@ -13,9 +13,20 @@ Sheet {
     property int armed: -1
     readonly property var acts: [
         { n: "lock", k: "L", art: " ┌──┐ \n┌┴──┴┐\n│ ▪▪ │\n└────┘", run: () => Ui.lock() },
-        { n: "suspend", k: "S", art: "  z Z \n ╭──╮z\n │  │ \n ╰──╯ ", run: () => { Ui.lock(); Quickshell.execDetached(["systemctl", "suspend"]); } },
+        {
+            n: "suspend",
+            k: "S",
+            art: "  z Z \n ╭──╮z\n │  │ \n ╰──╯ ",
+            run: () => { Ui.lock(); Quickshell.execDetached(["systemctl", "suspend"]); }
+        },
         { n: "exit", k: "E", ask: true, art: "┌───┐ \n│  ─┼▶\n│   │ \n└───┘ ", run: () => Wm.quit() },
-        { n: "reboot", k: "R", ask: true, art: " ╭──▶ \n │  ╷ \n ╵  │ \n ◀──╯ ", run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
+        {
+            n: "reboot",
+            k: "R",
+            ask: true,
+            art: " ╭──▶ \n │  ╷ \n ╵  │ \n ◀──╯ ",
+            run: () => Quickshell.execDetached(["systemctl", "reboot"])
+        },
         { n: "shut down", k: "D", ask: true, art: "  ╷   \n╭ │ ╮ \n│ ╵ │ \n╰───╯ ", run: () => Quickshell.execDetached(["systemctl", "poweroff"]) }]
     function go(i) {
         at = i;
@@ -51,11 +62,33 @@ Sheet {
                 Column {
                     anchors.centerIn: parent
                     spacing: 12
-                    Glow { text: tile.modelData.art; font.family: Look.font; px: Look.size + 1; color: tile.here ? tile.tone : Look.dim; strength: tile.here ? 1 : 0; anchors.horizontalCenter: parent.horizontalCenter }
-                    Tx { text: root.armed === tile.index ? "sure?" : tile.modelData.n; color: tile.here ? tile.tone : Look.text; anchors.horizontalCenter: parent.horizontalCenter }
-                    Tx { text: "[" + tile.modelData.k + "]"; color: Look.dim; px: Look.size - 2; anchors.horizontalCenter: parent.horizontalCenter }
+                    Glow {
+                        text: tile.modelData.art
+                        font.family: Look.font
+                        px: Look.size + 1
+                        color: tile.here ? tile.tone : Look.dim
+                        strength: tile.here ? 1 : 0
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                    Tx {
+                        text: root.armed === tile.index ? "sure?" : tile.modelData.n
+                        color: tile.here ? tile.tone : Look.text
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                    Tx {
+                        text: "[" + tile.modelData.k + "]"
+                        color: Look.dim
+                        px: Look.size - 2
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
                 }
-                MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: { if (root.at !== tile.index) root.armed = -1; root.at = tile.index; } onClicked: root.go(tile.index) }
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onEntered: { if (root.at !== tile.index) root.armed = -1; root.at = tile.index; }
+                    onClicked: root.go(tile.index)
+                }
             }
         }
     }

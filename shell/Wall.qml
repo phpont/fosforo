@@ -76,8 +76,22 @@ PanelWindow {
     }
     ParallelAnimation {
         id: fade
-        NumberAnimation { target: root.flip ? b : a; property: "opacity"; from: 0; to: 1; duration: Look.ms(900); easing.type: Easing.InOutCubic }
-        NumberAnimation { target: root.flip ? b : a; property: "scale"; from: 1.05; to: 1; duration: Look.ms(1200); easing.type: Easing.OutCubic }
+        NumberAnimation {
+            target: root.flip ? b : a
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Look.ms(900)
+            easing.type: Easing.InOutCubic
+        }
+        NumberAnimation {
+            target: root.flip ? b : a
+            property: "scale"
+            from: 1.05
+            to: 1
+            duration: Look.ms(1200)
+            easing.type: Easing.OutCubic
+        }
         onFinished: {
             const top = root.flip ? b : a, old = root.flip ? a : b;
             top.opacity = 1; top.scale = 1;

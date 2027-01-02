@@ -89,6 +89,12 @@ GridView {
                 Tx { id: tag; anchors.centerIn: parent; text: "in use"; color: Look.onAccent; px: Look.size - 3 }
             }
         }
-        MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPositionChanged: m => root.hover(mapToItem(null, m.x, m.y), cell.index); onClicked: root.pick(cell.it) }
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onPositionChanged: m => root.hover(mapToItem(null, m.x, m.y), cell.index)
+            onClicked: root.pick(cell.it)
+        }
     }
 }

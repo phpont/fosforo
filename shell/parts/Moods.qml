@@ -15,8 +15,20 @@ Row {
             readonly property bool on: Look.get("mood") === modelData
             width: t.implicitWidth + 20; height: 26; radius: 6
             color: on ? Look.accent : h.containsMouse ? Look.alpha(Look.accent, 0.18) : Look.alpha(Look.raised, 0.6)
-            Tx { id: t; anchors.centerIn: parent; text: "F" + (parent.index + 1) + " " + parent.modelData; px: Look.size - 1; color: parent.on ? Look.onAccent : Look.text }
-            MouseArea { id: h; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.pick(parent.index) }
+            Tx {
+                id: t
+                anchors.centerIn: parent
+                text: "F" + (parent.index + 1) + " " + parent.modelData
+                px: Look.size - 1
+                color: parent.on ? Look.onAccent : Look.text
+            }
+            MouseArea {
+                id: h
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.pick(parent.index)
+            }
         }
     }
 }

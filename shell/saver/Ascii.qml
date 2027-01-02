@@ -60,7 +60,14 @@ Item {
         property real shape: root.width / root.height
         fragmentShader: root.world + ".frag.qsb"
     }
-    ShaderEffectSource { id: samples; sourceItem: scene; hideSource: true; visible: false; smooth: false; textureSize: Qt.size(scene.width, scene.height) }
+    ShaderEffectSource {
+        id: samples
+        sourceItem: scene
+        hideSource: true
+        visible: false
+        smooth: false
+        textureSize: Qt.size(scene.width, scene.height)
+    }
 
     ShaderEffect {
         id: pick
@@ -74,7 +81,14 @@ Item {
         property real shape
         fragmentShader: "pick.frag.qsb"
     }
-    ShaderEffectSource { id: grid; sourceItem: pick; hideSource: true; visible: false; smooth: false; textureSize: Qt.size(root.cols, root.rows) }
+    ShaderEffectSource {
+        id: grid
+        sourceItem: pick
+        hideSource: true
+        visible: false
+        smooth: false
+        textureSize: Qt.size(root.cols, root.rows)
+    }
 
     component Ink: ShaderEffect {
         blending: false
@@ -100,13 +114,26 @@ Item {
         view: Qt.vector2d(root.cols, root.rows)
         fragmentShader: "halo.frag.qsb"
     }
-    ShaderEffectSource { id: soft; sourceItem: light; hideSource: true; visible: false; smooth: true; textureSize: Qt.size(root.cols, root.rows) }
+    ShaderEffectSource {
+        id: soft
+        sourceItem: light
+        hideSource: true
+        visible: false
+        smooth: true
+        textureSize: Qt.size(root.cols, root.rows)
+    }
 
     Item {
         id: room
         width: 64; height: 36
         Rectangle { anchors.fill: parent; color: root.bg }
-        Image { anchors.fill: parent; source: root.picture; sourceSize: Qt.size(64, 36); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+        Image {
+            anchors.fill: parent
+            source: root.picture
+            sourceSize: Qt.size(64, 36)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+        }
     }
     ShaderEffectSource { id: air; sourceItem: room; hideSource: true; visible: false; smooth: true; textureSize: Qt.size(16, 9) }
 

@@ -67,7 +67,13 @@ PanelWindow {
                         font.bold: ws.here
                         px: Look.size - 1
                     }
-                    MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Wm.focusWorkspace(ws.modelData.idx) }
+                    MouseArea {
+                        id: hov
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Wm.focusWorkspace(ws.modelData.idx)
+                    }
                 }
             }
         }
@@ -105,7 +111,13 @@ PanelWindow {
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ui.toggle("center") }
         }
-        BarItem { visible: Weather.ready && !(Look.get("home") && Wm.empty(bar.screen.name)); panel: "weather"; icon: Weather.icon(Weather.now.code, Weather.now.day); label: Weather.deg(Weather.now.temp); tone: Look.dim }
+        BarItem {
+            visible: Weather.ready && !(Look.get("home") && Wm.empty(bar.screen.name))
+            panel: "weather"
+            icon: Weather.icon(Weather.now.code, Weather.now.day)
+            label: Weather.deg(Weather.now.temp)
+            tone: Look.dim
+        }
         Tx {
             id: viz
             readonly property bool on: !!(Look.get("visualizer") && bar.player?.isPlaying && Look.lively)
@@ -116,7 +128,11 @@ PanelWindow {
             height: parent.height
             Process {
                 running: viz.on
-                command: ["sh", "-c", "printf '[general]\\nbars=14\\nframerate=24\\n[output]\\nmethod=raw\\nraw_target=/dev/stdout\\ndata_format=ascii\\nascii_max_range=7\\n' | exec cava -p /dev/stdin"]
+                command: [
+                    "sh",
+                    "-c",
+                    "printf '[general]\\nbars=14\\nframerate=24\\n[output]\\nmethod=raw\\nraw_target=/dev/stdout\\ndata_format=ascii\\nascii_max_range=7\\n' | exec cava -p /dev/stdin"
+                ]
                 stdout: SplitParser { onRead: l => viz.bars = l.split(";").filter(x => x !== "").map(x => "▁▂▃▄▅▆▇█"[x]).join("") }
             }
         }
@@ -143,11 +159,20 @@ PanelWindow {
                     source: modelData.icon
                     sourceSize: Qt.size(18, 18)
                     width: 18; height: 18
-                    QsMenuAnchor { id: menu; menu: tray.modelData.menu; anchor.item: tray; anchor.edges: Edges.Bottom; anchor.gravity: Edges.Bottom }
+                    QsMenuAnchor {
+                        id: menu
+                        menu: tray.modelData.menu
+                        anchor.item: tray
+                        anchor.edges: Edges.Bottom
+                        anchor.gravity: Edges.Bottom
+                    }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        onClicked: m => { if (m.button === Qt.RightButton || tray.modelData.onlyMenu) menu.open(); else tray.modelData.activate(); }
+                        onClicked: m => {
+                            if (m.button === Qt.RightButton || tray.modelData.onlyMenu) menu.open();
+                            else tray.modelData.activate();
+                        }
                     }
                 }
             }

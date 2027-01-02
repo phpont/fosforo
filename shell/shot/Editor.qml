@@ -34,8 +34,16 @@ LazyLoader {
         readonly property real size: [3, 5, 9][thick] * unit
 
         function add(m) { marks = marks.concat([m]); undone = []; }
-        function undo() { if (draft || !marks.length) return; undone = undone.concat([marks[marks.length - 1]]); marks = marks.slice(0, -1); }
-        function redo() { if (draft || !undone.length) return; marks = marks.concat([undone[undone.length - 1]]); undone = undone.slice(0, -1); }
+        function undo() {
+            if (draft || !marks.length) return;
+            undone = undone.concat([marks[marks.length - 1]]);
+            marks = marks.slice(0, -1);
+        }
+        function redo() {
+            if (draft || !undone.length) return;
+            marks = marks.concat([undone[undone.length - 1]]);
+            undone = undone.slice(0, -1);
+        }
         function make(pts, text) { return { kind: tool, tone: String(tones[tone]), size: size, pts: pts, text: text ?? "" }; }
         function write() {
             if (!pen.visible) return;
@@ -72,7 +80,11 @@ LazyLoader {
 
         Item {
             id: view
-            readonly property real fit: Math.min(2, (win.width - 120) / Math.max(1, sheet.width), (win.height - 170) / Math.max(1, sheet.height))
+            readonly property real fit: Math.min(
+                2,
+                (win.width - 120) / Math.max(1, sheet.width),
+                (win.height - 170) / Math.max(1, sheet.height)
+            )
             width: sheet.width; height: sheet.height
             scale: fit
             transformOrigin: Item.TopLeft
@@ -106,15 +118,23 @@ LazyLoader {
                     smooth: false
                 }
                 // Blurs stay under everything else, whatever the order.
-                Repeater { model: ScriptModel { values: win.marks.filter(m => m.kind === "blur") } Blur { required property var modelData; m: modelData } }
+                Repeater {
+                    model: ScriptModel { values: win.marks.filter(m => m.kind === "blur") }
+                    Blur { required property var modelData; m: modelData }
+                }
                 Loader { active: win.draft?.kind === "blur"; sourceComponent: Blur { m: win.draft } }
-                Repeater { model: ScriptModel { values: win.marks.filter(m => m.kind !== "blur") } Mark { required property var modelData; m: modelData } }
+                Repeater {
+                    model: ScriptModel { values: win.marks.filter(m => m.kind !== "blur") }
+                    Mark { required property var modelData; m: modelData }
+                }
                 Mark { m: win.draft?.kind === "blur" ? null : win.draft; visible: !!win.draft }
             }
             MouseArea {
                 // Reaches past the picture, so things at its very edge are easy to catch.
                 readonly property real extra: 50 / view.fit
-                function at(m) { return Qt.point(Math.max(0, Math.min(sheet.width, m.x - extra)), Math.max(0, Math.min(sheet.height, m.y - extra))); }
+                function at(m) {
+                    return Qt.point(Math.max(0, Math.min(sheet.width, m.x - extra)), Math.max(0, Math.min(sheet.height, m.y - extra)));
+                }
                 anchors.fill: parent
                 anchors.margins: -extra
                 cursorShape: win.tool === "text" ? Qt.IBeamCursor : Qt.CrossCursor
@@ -162,7 +182,14 @@ LazyLoader {
                 selectByMouse: true
                 onAccepted: win.write()
                 Keys.onEscapePressed: { text = ""; win.write(); }
-                Rectangle { anchors { fill: parent; margins: -4 } z: -1; color: Look.alpha(Look.bg, 0.7); border.width: 1; border.color: Look.alpha(Look.accent, 0.6); radius: 4 }
+                Rectangle {
+                    anchors { fill: parent; margins: -4 }
+                    z: -1
+                    color: Look.alpha(Look.bg, 0.7)
+                    border.width: 1
+                    border.color: Look.alpha(Look.accent, 0.6)
+                    radius: 4
+                }
             }
         }
 
@@ -197,15 +224,38 @@ LazyLoader {
                 property string tag: ""
                 signal hit
                 width: 34; height: 46
-                Glow { id: glyph; anchors.centerIn: parent; anchors.verticalCenterOffset: key.tag ? -4 : 0; font.family: Look.font; px: Look.size + 5; strength: key.on ? 1 : 0; color: key.on ? Look.accent : near.containsMouse && key.ready ? Look.text : Look.dim; opacity: key.ready ? 1 : 0.35 }
-                Tx { visible: key.tag !== ""; anchors.horizontalCenter: parent.horizontalCenter; y: 29; px: Look.size - 4; text: key.tag; color: key.on ? Look.accent : Look.dim }
+                Glow {
+                    id: glyph
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: key.tag ? -4 : 0
+                    font.family: Look.font
+                    px: Look.size + 5
+                    strength: key.on ? 1 : 0
+                    color: key.on ? Look.accent : near.containsMouse && key.ready ? Look.text : Look.dim
+                    opacity: key.ready ? 1 : 0.35
+                }
+                Tx {
+                    visible: key.tag !== ""
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 29
+                    px: Look.size - 4
+                    text: key.tag
+                    color: key.on ? Look.accent : Look.dim
+                }
                 MouseArea { id: near; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: key.hit() }
             }
             Row {
                 spacing: 4
                 Repeater {
                     model: win.tools
-                    Key { required property var modelData; required property int index; icon: modelData[1]; tag: String(index + 1); on: win.tool === modelData[0]; onHit: { win.write(); win.tool = modelData[0]; } }
+                    Key {
+                        required property var modelData
+                        required property int index
+                        icon: modelData[1]
+                        tag: String(index + 1)
+                        on: win.tool === modelData[0]
+                        onHit: { win.write(); win.tool = modelData[0]; }
+                    }
                 }
             }
             Row {
@@ -216,7 +266,14 @@ LazyLoader {
                         required property color modelData
                         required property int index
                         width: 26; height: 46
-                        Rectangle { anchors.centerIn: parent; width: win.tone === parent.index ? 18 : 12; height: width; radius: width / 2; color: parent.modelData; Behavior on width { NumberAnimation { duration: Look.ms(140); easing.type: Easing.OutBack } } }
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: win.tone === parent.index ? 18 : 12
+                            height: width
+                            radius: width / 2
+                            color: parent.modelData
+                            Behavior on width { NumberAnimation { duration: Look.ms(140); easing.type: Easing.OutBack } }
+                        }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.tone = parent.index }
                     }
                 }
@@ -227,7 +284,14 @@ LazyLoader {
                     Item {
                         required property int index
                         width: 26; height: 46
-                        Rectangle { anchors.centerIn: parent; width: 18; height: [2, 4, 8][parent.index]; radius: height / 2; color: win.thick === parent.index ? Look.accent : Look.dim; opacity: win.thick === parent.index ? 1 : 0.6 }
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 18
+                            height: [2, 4, 8][parent.index]
+                            radius: height / 2
+                            color: win.thick === parent.index ? Look.accent : Look.dim
+                            opacity: win.thick === parent.index ? 1 : 0.6
+                        }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.thick = parent.index }
                     }
                 }
@@ -244,7 +308,9 @@ LazyLoader {
             y: win.height - 36
             px: Look.size - 2
             color: win.sure ? Look.warn : Look.dim
-            text: win.sure ? "esc again throws the drawing away" : "enter saves and copies, esc leaves, wheel changes size, tab changes color"
+            text: win.sure
+                ? "esc again throws the drawing away"
+                : "enter saves and copies, esc leaves, wheel changes size, tab changes color"
         }
     }
 }

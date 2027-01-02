@@ -32,7 +32,13 @@ PanelWindow {
             spacing: 14
             Glow { text: Ui.osd?.icon ?? ""; font.family: Look.font; px: 22; width: 26 }
             Gauge { value: Ui.osd?.value ?? 0; cells: 28; live: false; anchors.verticalCenter: parent.verticalCenter }
-            Tx { text: Ui.osd?.label ?? ""; color: Look.accent; width: 44; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter }
+            Tx {
+                text: Ui.osd?.label ?? ""
+                color: Look.accent
+                width: 44
+                horizontalAlignment: Text.AlignRight
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
     }
 }

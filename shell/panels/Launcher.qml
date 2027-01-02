@@ -52,27 +52,55 @@ Sheet {
         const t = field.text;
         if (t.startsWith("=")) {
             const v = calc(t.slice(1));
-            return v ? [{ icon: "󰃬", label: v, right: "↵ copy", on: true, act: () => { Quickshell.execDetached(["wl-copy", v]); Ui.close(); } }] : [];
+            return v
+                ? [{ icon: "󰃬", label: v, right: "↵ copy", on: true, act: () => { Quickshell.execDetached(["wl-copy", v]); Ui.close(); } }]
+                : [];
         }
         if (t.startsWith(">")) {
             const c = t.slice(1).trim();
-            return c ? [
-                { icon: "", label: c, right: "↵ run", on: true, act: () => { Wm.launch(["sh", "-c", c]); Ui.close(); } },
-                { icon: "", label: c, key: "term", right: "in terminal", act: () => { Wm.launch(["fosforo-term", "--hold", "sh", "-c", c]); Ui.close(); } }] : [];
+            return c
+                ? [
+                    { icon: "", label: c, right: "↵ run", on: true, act: () => { Wm.launch(["sh", "-c", c]); Ui.close(); } },
+                    {
+                        icon: "",
+                        label: c,
+                        key: "term",
+                        right: "in terminal",
+                        act: () => { Wm.launch(["fosforo-term", "--hold", "sh", "-c", c]); Ui.close(); }
+                    }
+                ]
+                : [];
         }
         const q = plain(t.trim());
         const apps = Apps.list
             .map(a => ({ a: a, s: q ? score(q, a.name, a.words) : 1 }))
             .filter(x => x.s > 0)
             .sort((x, y) => (y.s + Math.min(18, uses[y.a.id] ?? 0)) - (x.s + Math.min(18, uses[x.a.id] ?? 0)) || x.a.name.localeCompare(y.a.name))
-            .map(x => ({ key: "a" + x.a.id, image: x.a.icon, label: x.a.name, meta: x.a.generic !== x.a.name ? x.a.generic : "", act: () => launch(x.a) }));
-        const pl = q ? places.filter(p => score(q, p[1], "") >= 60).map(p => ({ icon: p[0], label: p[1], meta: "menu", on: true, act: () => Ui.open(p[2]) })) : [];
+            .map(x => ({
+                key: "a" + x.a.id,
+                image: x.a.icon,
+                label: x.a.name,
+                meta: x.a.generic !== x.a.name ? x.a.generic : "",
+                act: () => launch(x.a)
+            }));
+        const pl = q
+            ? places.filter(p => score(q, p[1], "") >= 60)
+                .map(p => ({ icon: p[0], label: p[1], meta: "menu", on: true, act: () => Ui.open(p[2]) }))
+            : [];
         return pl.concat(apps).slice(0, 60);
     }
     Column {
         width: parent.width
         spacing: 8
-        Field { id: field; width: parent.width; focus: true; hint: "what will it be?"; onKeyed: e => list.key(e); onTextChanged: list.reset(); Component.onCompleted: forceActiveFocus() }
+        Field {
+            id: field
+            width: parent.width
+            focus: true
+            hint: "what will it be?"
+            onKeyed: e => list.key(e)
+            onTextChanged: list.reset()
+            Component.onCompleted: forceActiveFocus()
+        }
         Rows { id: list; width: parent.width; height: Math.min(12, Math.max(1, count)) * rowHeight; items: root.results }
     }
 }

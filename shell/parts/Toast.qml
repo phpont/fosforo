@@ -40,7 +40,16 @@ Frame {
             width: parent.width - 60
             spacing: 4
             Tx { width: parent.width; text: root.head; font.bold: true; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
-            Tx { visible: text !== ""; width: parent.width; text: root.text; color: Look.dim; px: Look.size - 1; wrapMode: Text.Wrap; maximumLineCount: root.popup ? 3 : 6; elide: Text.ElideRight }
+            Tx {
+                visible: text !== ""
+                width: parent.width
+                text: root.text
+                color: Look.dim
+                px: Look.size - 1
+                wrapMode: Text.Wrap
+                maximumLineCount: root.popup ? 3 : 6
+                elide: Text.ElideRight
+            }
             Row {
                 visible: (root.message?.actions.length ?? 0) > 0
                 spacing: 8
@@ -51,14 +60,25 @@ Frame {
                         required property var modelData
                         width: lab.implicitWidth + 18; height: 24; radius: 6
                         color: h.containsMouse ? Look.accent : Look.alpha(Look.accent, 0.15)
-                        Tx { id: lab; anchors.centerIn: parent; text: parent.modelData.text; px: Look.size - 2; color: h.containsMouse ? Look.onAccent : Look.accent }
+                        Tx {
+                            id: lab
+                            anchors.centerIn: parent
+                            text: parent.modelData.text
+                            px: Look.size - 2
+                            color: h.containsMouse ? Look.onAccent : Look.accent
+                        }
                         MouseArea { id: h; anchors.fill: parent; hoverEnabled: true; onClicked: parent.modelData.invoke() }
                     }
                 }
             }
         }
     }
-    MouseArea { z: -1; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: m => { if (m.button === Qt.RightButton) root.message?.dismiss(); else Alerts.hide(root.message); } }
+    MouseArea {
+        z: -1
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: m => { if (m.button === Qt.RightButton) root.message?.dismiss(); else Alerts.hide(root.message); }
+    }
     HoverHandler { id: hover }
     Timer {
         running: root.popup && !root.critical && !hover.hovered

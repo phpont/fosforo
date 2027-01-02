@@ -27,7 +27,12 @@ LazyLoader {
         property point from
         property point to
         readonly property bool some: taken || held
-        readonly property rect sel: Qt.rect(Math.min(from.x, to.x), Math.min(from.y, to.y), Math.abs(to.x - from.x), Math.abs(to.y - from.y))
+        readonly property rect sel: Qt.rect(
+            Math.min(from.x, to.x),
+            Math.min(from.y, to.y),
+            Math.abs(to.x - from.x),
+            Math.abs(to.y - from.y)
+        )
         readonly property real k: frozen.sourceSize.width / Math.max(1, width)
         readonly property rect goal: Shots.rest(sel.width, sel.height, width, height)
 
@@ -38,7 +43,13 @@ LazyLoader {
         function accept() {
             if (taken || sel.width < 4 || sel.height < 4) return;
             taken = true;
-            Shots.crop(root.modelData.name, Math.round(sel.x * k), Math.round(sel.y * k), Math.round(sel.width * k), Math.round(sel.height * k));
+            Shots.crop(
+                root.modelData.name,
+                Math.round(sel.x * k),
+                Math.round(sel.y * k),
+                Math.round(sel.width * k),
+                Math.round(sel.height * k)
+            );
             fly.start();
         }
         function land() { if (flown && Shots.path) { Shots.show(Shots.path, "copied"); leave.start(); } }
@@ -96,8 +107,20 @@ LazyLoader {
                     readonly property real arm: Math.min(18, parent.width / 3, parent.height / 3)
                     x: index % 2 ? parent.width + 2 : -2
                     y: index > 1 ? parent.height + 2 : -2
-                    Rectangle { color: Look.accent; height: 3; width: parent.arm; x: parent.index % 2 ? -width : 0; y: parent.index > 1 ? -3 : 0 }
-                    Rectangle { color: Look.accent; width: 3; height: parent.arm; x: parent.index % 2 ? -3 : 0; y: parent.index > 1 ? -height : 0 }
+                    Rectangle {
+                        color: Look.accent
+                        height: 3
+                        width: parent.arm
+                        x: parent.index % 2 ? -width : 0
+                        y: parent.index > 1 ? -3 : 0
+                    }
+                    Rectangle {
+                        color: Look.accent
+                        width: 3
+                        height: parent.arm
+                        x: parent.index % 2 ? -3 : 0
+                        y: parent.index > 1 ? -height : 0
+                    }
                 }
             }
         }
@@ -105,12 +128,18 @@ LazyLoader {
             visible: !win.taken
             color: Look.alpha(Look.bg, 0.94)
             implicitHeight: 28
-            x: win.held ? Math.max(8, Math.min(win.width - width - 8, win.sel.x + win.sel.width - width)) : Math.round((win.width - width) / 2)
-            y: !win.held ? win.height - 76 : win.sel.y + win.sel.height + 46 < win.height ? win.sel.y + win.sel.height + 12 : win.sel.y + win.sel.height - height - 12
+            x: win.held
+                ? Math.max(8, Math.min(win.width - width - 8, win.sel.x + win.sel.width - width))
+                : Math.round((win.width - width) / 2)
+            y: !win.held ? win.height - 76
+                : win.sel.y + win.sel.height + 46 < win.height ? win.sel.y + win.sel.height + 12
+                : win.sel.y + win.sel.height - height - 12
             Tx {
                 height: parent.height
                 px: Look.size - 1
-                text: win.held ? Math.round(win.sel.width * win.k) + " × " + Math.round(win.sel.height * win.k) : "drag to select, enter for the whole screen"
+                text: win.held
+                    ? Math.round(win.sel.width * win.k) + " × " + Math.round(win.sel.height * win.k)
+                    : "drag to select, enter for the whole screen"
             }
         }
 
@@ -151,7 +180,14 @@ LazyLoader {
         SequentialAnimation {
             id: fly
             ParallelAnimation {
-                NumberAnimation { target: flash; property: "opacity"; from: 0.5; to: 0; duration: Look.ms(240); easing.type: Easing.OutCubic }
+                NumberAnimation {
+                    target: flash
+                    property: "opacity"
+                    from: 0.5
+                    to: 0
+                    duration: Look.ms(240)
+                    easing.type: Easing.OutCubic
+                }
                 NumberAnimation { target: ray; property: "t"; from: 0; to: 1; duration: Look.ms(260) }
             }
             NumberAnimation { target: piece; property: "t"; to: 1; duration: Look.ms(340); easing.type: Easing.InOutCubic }

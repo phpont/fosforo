@@ -30,7 +30,11 @@ Sheet {
         else return;
         e.accepted = true;
     }
-    Timer { id: dimmer; interval: 50; onTriggered: Quickshell.execDetached(["brightnessctl", "-q", "set", Math.max(1, Math.round(Machine.brightness * 100)) + "%"]) }
+    Timer {
+        id: dimmer
+        interval: 50
+        onTriggered: Quickshell.execDetached(["brightnessctl", "-q", "set", Math.max(1, Math.round(Machine.brightness * 100)) + "%"])
+    }
     SystemClock { id: clock; precision: SystemClock.Minutes }
     component Box: Frame { glass: false; draw: true; tone: Look.line; titleTone: Look.accent2; pad: 16 }
     component Toggle: Rectangle {
@@ -49,7 +53,14 @@ Sheet {
             Tx { text: tg.icon; color: tg.on ? Look.onAccent : Look.dim; px: Look.size + 2 }
             Tx { text: tg.label; color: tg.on ? Look.onAccent : Look.text; px: Look.size - 2 }
         }
-        MouseArea { id: h; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: m => { if (m.button === Qt.RightButton) tg.more(); else tg.hit(); } }
+        MouseArea {
+            id: h
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: m => { if (m.button === Qt.RightButton) tg.more(); else tg.hit(); }
+        }
     }
     Row {
         anchors.fill: parent
@@ -80,10 +91,30 @@ Sheet {
                         Gauge { value: parent.v; live: false; tone: parent.c; anchors.verticalCenter: parent.verticalCenter }
                         Tx { text: parent.t; width: 84; px: Look.size - 1 }
                     }
-                    Line { name: "cpu"; v: Machine.cpu; t: Math.round(Machine.cpu * 100) + "%"; c: Machine.cpu > 0.85 ? Look.alert : Look.accent }
-                    Line { name: "memory"; v: Machine.mem; t: Machine.memGb.toFixed(1) + " GB"; c: Machine.mem > 0.9 ? Look.alert : Look.accent2 }
-                    Line { name: "temp"; v: Machine.temp / 100; t: Math.round(Machine.temp) + " °C"; c: Machine.temp > 85 ? Look.alert : Look.accent3 }
-                    Line { name: "battery"; v: UPower.displayDevice?.percentage ?? 0; t: Math.round((UPower.displayDevice?.percentage ?? 0) * 100) + "%" + root.timeLeft; c: Look.ok }
+                    Line {
+                        name: "cpu"
+                        v: Machine.cpu
+                        t: Math.round(Machine.cpu * 100) + "%"
+                        c: Machine.cpu > 0.85 ? Look.alert : Look.accent
+                    }
+                    Line {
+                        name: "memory"
+                        v: Machine.mem
+                        t: Machine.memGb.toFixed(1) + " GB"
+                        c: Machine.mem > 0.9 ? Look.alert : Look.accent2
+                    }
+                    Line {
+                        name: "temp"
+                        v: Machine.temp / 100
+                        t: Math.round(Machine.temp) + " °C"
+                        c: Machine.temp > 85 ? Look.alert : Look.accent3
+                    }
+                    Line {
+                        name: "battery"
+                        v: UPower.displayDevice?.percentage ?? 0
+                        t: Math.round((UPower.displayDevice?.percentage ?? 0) * 100) + "%" + root.timeLeft
+                        c: Look.ok
+                    }
                 }
             }
             Box {
@@ -94,7 +125,14 @@ Sheet {
                     visible: !!root.player
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 14
-                    Image { source: root.player?.trackArtUrl ?? ""; visible: status === Image.Ready; width: 68; height: 68; sourceSize: Qt.size(136, 136); fillMode: Image.PreserveAspectCrop }
+                    Image {
+                        source: root.player?.trackArtUrl ?? ""
+                        visible: status === Image.Ready
+                        width: 68
+                        height: 68
+                        sourceSize: Qt.size(136, 136)
+                        fillMode: Image.PreserveAspectCrop
+                    }
                     Column {
                         spacing: 5
                         Tx { text: root.player?.trackTitle ?? ""; width: 270; elide: Text.ElideRight; color: Look.accent }
@@ -102,8 +140,18 @@ Sheet {
                         Row {
                             spacing: 18
                             Repeater {
-                                model: [["󰒮", () => root.player.previous()], [root.player?.isPlaying ? "󰏤" : "󰐊", () => root.player.togglePlaying()], ["󰒭", () => root.player.next()]]
-                                Tx { required property var modelData; text: modelData[0]; px: 20; color: mh.containsMouse ? Look.accent : Look.text; MouseArea { id: mh; anchors.fill: parent; hoverEnabled: true; onClicked: parent.modelData[1]() } }
+                                model: [
+                                    ["󰒮", () => root.player.previous()],
+                                    [root.player?.isPlaying ? "󰏤" : "󰐊", () => root.player.togglePlaying()],
+                                    ["󰒭", () => root.player.next()]
+                                ]
+                                Tx {
+                                    required property var modelData
+                                    text: modelData[0]
+                                    px: 20
+                                    color: mh.containsMouse ? Look.accent : Look.text
+                                    MouseArea { id: mh; anchors.fill: parent; hoverEnabled: true; onClicked: parent.modelData[1]() }
+                                }
                             }
                         }
                     }
@@ -124,18 +172,37 @@ Sheet {
                     columns: 7
                     Repeater {
                         model: ["S", "M", "T", "W", "T", "F", "S"]
-                        Tx { required property string modelData; text: modelData; width: 50; height: 26; horizontalAlignment: Text.AlignHCenter; color: Look.dim; px: Look.size - 2 }
+                        Tx {
+                            required property string modelData
+                            text: modelData
+                            width: 50
+                            height: 26
+                            horizontalAlignment: Text.AlignHCenter
+                            color: Look.dim
+                            px: Look.size - 2
+                        }
                     }
                     Repeater {
                         model: 42
                         Rectangle {
                             required property int index
-                            readonly property date d: new Date(cal.first.getFullYear(), cal.first.getMonth(), index - cal.first.getDay() + 1)
+                            readonly property date d: new Date(
+                                cal.first.getFullYear(),
+                                cal.first.getMonth(),
+                                index - cal.first.getDay() + 1
+                            )
                             readonly property bool now: d.toDateString() === clock.date.toDateString()
                             readonly property bool inside: d.getMonth() === cal.first.getMonth()
                             width: 50; height: 31; radius: 6
                             color: now ? Look.accent : "transparent"
-                            Tx { anchors.centerIn: parent; text: parent.d.getDate(); color: parent.now ? Look.onAccent : Look.text; opacity: parent.inside ? 1 : 0.28; font.bold: parent.now; px: Look.size - 1 }
+                            Tx {
+                                anchors.centerIn: parent
+                                text: parent.d.getDate()
+                                color: parent.now ? Look.onAccent : Look.text
+                                opacity: parent.inside ? 1 : 0.28
+                                font.bold: parent.now
+                                px: Look.size - 1
+                            }
                         }
                     }
                 }
@@ -144,8 +211,20 @@ Sheet {
                 columns: 3
                 spacing: 10
                 anchors.horizontalCenter: parent.horizontalCenter
-                Toggle { icon: "󰤨"; label: "wi-fi"; on: Networking.wifiEnabled; onHit: Networking.wifiEnabled = !Networking.wifiEnabled; onMore: Ui.open("wifi") }
-                Toggle { icon: "󰂯"; label: "bluetooth"; on: Bluetooth.defaultAdapter?.enabled ?? false; onHit: { const a = Bluetooth.defaultAdapter; if (a) a.enabled = !a.enabled; } onMore: Ui.open("bluetooth") }
+                Toggle {
+                    icon: "󰤨"
+                    label: "wi-fi"
+                    on: Networking.wifiEnabled
+                    onHit: Networking.wifiEnabled = !Networking.wifiEnabled
+                    onMore: Ui.open("wifi")
+                }
+                Toggle {
+                    icon: "󰂯"
+                    label: "bluetooth"
+                    on: Bluetooth.defaultAdapter?.enabled ?? false
+                    onHit: { const a = Bluetooth.defaultAdapter; if (a) a.enabled = !a.enabled; }
+                    onMore: Ui.open("bluetooth")
+                }
                 Toggle { icon: "󰂛"; label: "silence"; on: Alerts.dnd; onHit: Alerts.dnd = !Alerts.dnd }
                 Toggle { icon: "󰅶"; label: "awake"; on: Ui.caffeine; onHit: Ui.caffeine = !Ui.caffeine }
                 Toggle { icon: "󰋩"; label: "wallpaper ▸"; on: false; onHit: Ui.open("wallpaper") }
@@ -156,8 +235,30 @@ Sheet {
                 Column {
                     anchors.centerIn: parent
                     spacing: 6
-                    Row { spacing: 12; Tx { text: "󰕾"; color: Look.accent; width: 20 } Gauge { cells: 28; value: Sound.muted ? 0 : Sound.volume; onNudged: d => Sound.step(d * 0.05); onMoved: v => { if (Sound.sink?.audio) { Sound.sink.audio.muted = false; Sound.sink.audio.volume = v; } } } Tx { text: Sound.muted ? "muted" : Math.round(Sound.volume * 100) + "%"; width: 46; px: Look.size - 1 } }
-                    Row { visible: Machine.brightness >= 0; spacing: 12; Tx { text: "󰃠"; color: Look.accent2; width: 20 } Gauge { cells: 28; tone: Look.accent2; value: Machine.brightness; onNudged: d => moved(Math.max(0, Math.min(1, value + d * 0.05))); onMoved: v => { Machine.brightness = v; if (!dimmer.running) dimmer.start(); } } Tx { text: Math.round(Machine.brightness * 100) + "%"; width: 46; px: Look.size - 1 } }
+                    Row {
+                        spacing: 12
+                        Tx { text: "󰕾"; color: Look.accent; width: 20 }
+                        Gauge {
+                            cells: 28
+                            value: Sound.muted ? 0 : Sound.volume
+                            onNudged: d => Sound.step(d * 0.05)
+                            onMoved: v => { if (Sound.sink?.audio) { Sound.sink.audio.muted = false; Sound.sink.audio.volume = v; } }
+                        }
+                        Tx { text: Sound.muted ? "muted" : Math.round(Sound.volume * 100) + "%"; width: 46; px: Look.size - 1 }
+                    }
+                    Row {
+                        visible: Machine.brightness >= 0
+                        spacing: 12
+                        Tx { text: "󰃠"; color: Look.accent2; width: 20 }
+                        Gauge {
+                            cells: 28
+                            tone: Look.accent2
+                            value: Machine.brightness
+                            onNudged: d => moved(Math.max(0, Math.min(1, value + d * 0.05)))
+                            onMoved: v => { Machine.brightness = v; if (!dimmer.running) dimmer.start(); }
+                        }
+                        Tx { text: Math.round(Machine.brightness * 100) + "%"; width: 46; px: Look.size - 1 }
+                    }
                 }
             }
         }
