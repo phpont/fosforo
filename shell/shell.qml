@@ -29,7 +29,7 @@ ShellRoot {
     IpcHandler {
         target: "ui"
         function toggle(panel: string): void { Ui.toggle(panel); }
-        function close(): void { Ui.close(); }
+        function close(): void { Ui.close(); Ui.wake(); }
         function lock(): void { Ui.lock(); }
         function saver(world: string): void { Ui.rest(world); }
         function shot(what: string): void { if (what === "edit") Shots.edit(""); else Shots.take(what || "area"); }

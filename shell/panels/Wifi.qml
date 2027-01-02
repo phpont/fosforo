@@ -163,8 +163,7 @@ Sheet {
         form.open((e ? [{
             id: "login",
             label: "Login",
-            value: c["802-1x.identity"] ?? "",
-            hint: name === "furb.br" ? "without @furb.br" : ""
+            value: c["802-1x.identity"] ?? ""
         }] : []).concat(
             [{ id: "password", label: "Password", secret: true }],
             e ? login(name, c, () => true) : [],

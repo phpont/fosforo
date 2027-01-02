@@ -11,7 +11,6 @@ Singleton {
     property real temp: 0
     property real down: 0
     property real up: 0
-    property var cpuHist: new Array(30).fill(0)
     property var netHist: new Array(30).fill(0)
     property real brightness: -1
     property int watchers: 0
@@ -48,7 +47,6 @@ Singleton {
             if (root.last) {
                 const dt = total - root.last[0];
                 if (dt > 0) root.cpu = 1 - (idle - root.last[1]) / dt;
-                root.cpuHist = root.cpuHist.slice(1).concat([root.cpu]);
             }
             root.last = [total, idle];
             const m = {};
