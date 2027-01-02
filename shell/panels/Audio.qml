@@ -18,7 +18,7 @@ Sheet {
             label: label.slice(0, 24),
             value: n.audio.muted ? 0 : Math.min(1, n.audio.volume),
             on: true,
-            right: Math.round(n.audio.volume * 100) + "%",
+            right: n.audio.muted ? "muted" : Math.round(n.audio.volume * 100) + "%",
             act: () => n.audio.muted = !n.audio.muted,
             slide: v => { n.audio.muted = false; n.audio.volume = v; }
         };
