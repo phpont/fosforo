@@ -104,8 +104,8 @@ the weather stays quiet until you type a city. if you want it to follow you arou
 
 ## credits
 
-[niri](https://github.com/niri-wm/niri), [quickshell](https://quickshell.org), [kitty](https://sw.kovidgoyal.net/kitty/), [nerd fonts](https://www.nerdfonts.com), [papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme), [pywalfox](https://github.com/Frewacom/pywalfox). zsh and nvim started from [gh0stzk's dotfiles](https://github.com/gh0stzk/dotfiles)
+[niri](https://github.com/niri-wm/niri), [quickshell](https://quickshell.org), [kitty](https://sw.kovidgoyal.net/kitty/), [nerd fonts](https://www.nerdfonts.com), [papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme), [pywalfox](https://github.com/Frewacom/pywalfox). zsh and nvim started from [gh0stzk's dotfiles](https://github.com/gh0stzk/dotfiles). the gtk, qt, obsidian, nvim and opencode color templates are from [noctalia](https://github.com/noctalia-dev/noctalia), the discord one is [midnight](https://github.com/refact0r/midnight-discord) by refact0r
 
 wallpapers are from [wallhaven](https://wallhaven.cc), not mine so not in the repo. the orange sun is mine, use it if you want
 
-[MIT](LICENSE), except `home/` which is [GPL-3.0](home/LICENSE) because of gh0stzk's
+[MIT](LICENSE), except `home/` which is [GPL-3.0](home/LICENSE) because of gh0stzk's. noctalia's license is in [templates](templates/LICENSE)

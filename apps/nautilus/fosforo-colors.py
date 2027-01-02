@@ -9,7 +9,7 @@ gi.require_version("Gtk", "4.0")
 
 from gi.repository import Gdk, Gio, GLib, GObject, Gtk, Nautilus
 
-COMMON = Path(GLib.get_user_config_dir()) / "gtk-4.0/noctalia.css"
+COMMON = Path(GLib.get_user_config_dir()) / "gtk-4.0/fosforo.css"
 OWN = Path.home() / ".local/state/fosforo/nautilus.css"
 
 

@@ -68,6 +68,9 @@ if [ "${1:-}" = remove ]; then
     code --uninstall-extension fosforo.fosforo-theme >/dev/null 2>&1 || true
     rm -f "$state/permanent"
     "$repo/bin/fosforo" restore
+    for v in 3.0 4.0; do
+        [ ! -e "$HOME/.config/gtk-$v/gtk.css" ] || sed -i --follow-symlinks '/^@import url("fosforo.css");$/d' "$HOME/.config/gtk-$v/gtk.css"
+    done
     rm -f "$HOME/.local/bin/fosforo" "$HOME/.local/bin/cheatsheet" "$HOME/.local/share/nautilus-python/extensions/fosforo-colors.py"
     rm -rf "$HOME"/.local/share/icons/fosforo-*
     echo "removed. The repo, config and packages are still there."
@@ -231,8 +234,12 @@ fi
 for v in 3.0 4.0; do
     css=$HOME/.config/gtk-$v/gtk.css
     mkdir -p "${css%/*}"
-    grep -qs 'noctalia.css' "$css" || printf '@import url("noctalia.css");\n%s\n' "$(cat "$css" 2>/dev/null)" >"$tmp/gtk.css"
-    [ ! -e "$tmp/gtk.css" ] || { cat "$tmp/gtk.css" >"$css"; rm "$tmp/gtk.css"; }
+    touch "$css"
+    ! grep -q '"fosforo.css"' "$css" || continue
+    # After the other imports, the last one wins.
+    at=$(grep -n '^@import' "$css" | tail -n 1 | cut -d: -f1 || true)
+    { head -n "${at:-0}" "$css"; echo '@import url("fosforo.css");'; tail -n "+$((${at:-0} + 1))" "$css"; } >"$tmp/gtk.css"
+    cat "$tmp/gtk.css" >"$css"
 done
 if command -v gsettings >/dev/null && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
     gsettings set org.gnome.desktop.interface color-scheme prefer-dark || true

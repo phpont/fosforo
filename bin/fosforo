@@ -37,13 +37,13 @@ PRIVATE = {
 
 # Files other sessions also use. The original is kept and put back on logout.
 SHARED = {
-    "gtk3.css": ".config/gtk-3.0/noctalia.css",
-    "gtk4.css": ".config/gtk-4.0/noctalia.css",
+    "gtk3.css": ".config/gtk-3.0/fosforo.css",
+    "gtk4.css": ".config/gtk-4.0/fosforo.css",
     "nvim.lua": ".config/nvim/lua/matugen.lua",
-    "vesktop.css": ".config/vesktop/themes/noctalia.theme.css",
+    "vesktop.css": ".config/vesktop/themes/fosforo.theme.css",
     "opencode.json": ".config/opencode/themes/matugen.json",
     "dopepad.env": ".config/dopepad/noctalia-theme.env",
-    "qt6ct.conf": ".config/qt6ct/colors/noctalia.conf",
+    "qt6ct.conf": ".config/qt6ct/colors/fosforo.conf",
     "firefox.json": ".cache/wal/colors.json",
 }
 KDEGLOBALS = ".config/kdeglobals"
@@ -150,6 +150,24 @@ def keep(rel):
         shutil.copy2(src, dst)
     else:
         gone.touch()
+
+
+def put_back(ours=()):
+    """Gives every kept original back, except the files in ours."""
+    for f in sorted(ORIG.rglob("*")):
+        if not f.is_file():
+            continue
+        rel = f.relative_to(ORIG)
+        absent = f.name.endswith(".absent")
+        if absent:
+            rel = rel.with_name(f.name.removesuffix(".absent"))
+        if str(rel) in ours:
+            continue
+        if absent:
+            (HOME / rel).unlink(missing_ok=True)
+        else:
+            shutil.copy2(f, HOME / rel)
+        f.unlink()
 
 
 def kdeglobals(ctx):
@@ -291,7 +309,8 @@ def apply():
         if c["theme_apps"]:
             shared = dict(SHARED)
             if c["obsidian_vault"]:
-                shared["obsidian.css"] = os.path.relpath(Path(c["obsidian_vault"]).expanduser() / ".obsidian/snippets/noctalia.css", HOME)
+                shared["obsidian.css"] = os.path.relpath(Path(c["obsidian_vault"]).expanduser() / ".obsidian/snippets/fosforo.css", HOME)
+            put_back({*shared.values(), KDEGLOBALS, FIREFOX_HOST})
             for t, rel in shared.items():
                 # An app that isn't installed shouldn't get a config folder.
                 if (HOME / rel).parent.is_dir():
@@ -321,17 +340,8 @@ def restore():
     if saved.exists():
         gsetting("set", saved.read_text().strip())
         saved.unlink()
-    if not ORIG.is_dir():
-        return
-    for f in sorted(ORIG.rglob("*")):
-        if not f.is_file():
-            continue
-        rel = f.relative_to(ORIG)
-        if f.name.endswith(".absent"):
-            (HOME / rel.with_name(rel.name[: -len(".absent")])).unlink(missing_ok=True)
-        else:
-            shutil.copy2(f, HOME / rel)
-    shutil.rmtree(ORIG)
+    put_back()
+    shutil.rmtree(ORIG, ignore_errors=True)
 
 
 def thumbs():
