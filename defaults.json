@@ -18,6 +18,7 @@
   "save_on_battery": true,
   "home": true,
   "weather": true,
+  "locate": false,
   "obsidian_vault": "",
   "projects_dir": "~/Documents/Git",
   "wallpaper_dir": "~/Pictures/Wallpapers",

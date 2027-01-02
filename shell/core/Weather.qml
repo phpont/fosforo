@@ -36,7 +36,7 @@ Singleton {
         return !hours.length ? "" : i < 0 ? "no rain in sight" : i === 0 ? "rain likely now" : "rain likely around " + hours[i].h + "h";
     }
 
-    function refresh() { if (enabled && !job.running) { tried = Date.now(); job.command = [Look.repo + "/bin/fosforo-weather"]; job.running = true; } }
+    function refresh() { if (enabled && !job.running && (place.name || Look.get("locate"))) { tried = Date.now(); job.command = [Look.repo + "/bin/fosforo-weather"]; job.running = true; } }
     function put(args) { if (!job.running) { tried = Date.now(); job.command = [Look.repo + "/bin/fosforo-weather"].concat(args); job.running = true; } }
     Process { id: job }
     FileView {

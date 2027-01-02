@@ -3,7 +3,7 @@
 fosforo-weather               update ~/.local/state/fosforo/weather.json
 fosforo-weather search <city> print matches as JSON
 fosforo-weather here <lat> <lon> <name>   use this place on the current network
-fosforo-weather auto          forget the place saved for the current network
+fosforo-weather auto          forget the place saved for the current network and look it up once
 """
 import fcntl
 import json
@@ -87,10 +87,13 @@ def by_ip():
     return {"lat": round(r["latitude"], 2), "lon": round(r["longitude"], 2), "name": r["city"], "how": "ip"}
 
 
-def locate():
+def locate(ask):
     mine = load(PLACES).get(network())
     if mine:
         return dict(mine, how="saved")
+    last = load(OUT).get("place")
+    if not ask:
+        return dict(last, how="last") if last and last.get("how") == "saved" else last
     for way in (by_wifi, by_ip):
         try:
             place = way()
@@ -98,7 +101,7 @@ def locate():
                 return place
         except (OSError, ValueError, KeyError):
             pass
-    return load(OUT).get("place")
+    return last
 
 
 def login(line):
@@ -114,15 +117,15 @@ def login(line):
         pass
 
 
-def update():
+def update(ask):
     if load(CONF).get("weather") is False:
         return
     STATE.mkdir(parents=True, exist_ok=True)
     lock = open(STATE / "weather.lock", "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
-    place = locate()
+    place = locate(ask)
     if not place:
-        sys.exit("weather: could not tell where we are")
+        sys.exit("weather: no place yet, pick a city")
     w = fetch("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
         "latitude": place["lat"], "longitude": place["lon"], "timezone": "auto", "forecast_days": 4, "forecast_hours": 48,
         "current": "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day",
@@ -164,7 +167,7 @@ def main(a):
         save(PLACES, places)
     elif a:
         sys.exit(__doc__)
-    update()
+    update(a[:1] == ["auto"] or load(CONF).get("locate") is True)
 
 
 try:

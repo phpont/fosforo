@@ -14,7 +14,7 @@ Sheet {
     property var found: []
     property bool searching: false
     Component.onCompleted: field.forceActiveFocus()
-    readonly property var how: ({ saved: "set by you for this network", wifi: "found by nearby Wi-Fi", ip: "estimated from the internet connection" })
+    readonly property var how: ({ saved: "set by you for this network", last: "the last one you set", wifi: "found by nearby Wi-Fi", ip: "estimated from the internet connection" })
     Field {
         id: field
         width: parent.width
@@ -38,7 +38,7 @@ Sheet {
                 : [{ label: root.searching ? "searching…" : "nothing found" }]
             : [{ head: "place" },
                { icon: "󰍎", label: Weather.place.name ?? "unknown", meta: root.how[Weather.place.how] ?? "", on: true },
-               { icon: "󰓾", label: "Detect automatically", act: () => Weather.put(["auto"]) },
+               { icon: "󰓾", label: "Find me once", meta: "sends the Wi-Fi around you to beaconDB", act: () => Weather.put(["auto"]) },
                { icon: "󰑐", label: "Update now", right: Weather.ready ? Math.max(0, Math.round(Weather.age / 60)) + " min ago" : "", act: () => Weather.refresh() },
                { head: "next days" }].concat(Weather.days.map((d, i) => ({
                    key: d.date, icon: Weather.icon(d.code, true), label: i ? Qt.locale("en_US").toString(new Date(d.date + "T12:00"), "dddd") : "Today",

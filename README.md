@@ -100,7 +100,7 @@ fosforo pack     # everything in one file, wallpapers too
 
 if something breaks look at `~/.local/state/fosforo/shell.log`
 
-the weather needs your location, so it sends the wifi networks around you to [beacondb](https://beacondb.net), or uses your ip ([ipwho.is](https://ipwho.is)) if that fails. city name is from bigdatacloud, forecast is from [open-meteo](https://open-meteo.com). you can type the city yourself if its wrong, or turn it off in settings
+the weather stays quiet until you type a city. if you want it to follow you around turn on **Follow my location** in settings, that sends the wifi networks around you to [beacondb](https://beacondb.net), or uses your ip ([ipwho.is](https://ipwho.is)) if that fails. city name is from bigdatacloud, forecast is from [open-meteo](https://open-meteo.com)
 
 ## credits
 
