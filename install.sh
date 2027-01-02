@@ -260,6 +260,7 @@ fi
 say "colours and session"
 ln -sfn "$repo/bin/fosforo" "$HOME/.local/bin/fosforo"
 cc -O2 -o "$repo/bin/fosforo-keys" "$repo/keys/keys.c"
+cc -O2 -o "$repo/bin/fosforo-drop" "$repo/drop/drop.c"
 ln -sfn "$repo/bin/fosforo-keys" "$HOME/.local/bin/cheatsheet"
 mkdir -p "$HOME/.local/share/nautilus-python/extensions"
 ln -sfn "$repo/apps/nautilus/fosforo-colors.py" "$HOME/.local/share/nautilus-python/extensions/fosforo-colors.py"

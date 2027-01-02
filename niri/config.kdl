@@ -217,7 +217,7 @@ binds {
     Mod+Shift+P { power-off-monitors; }
 
     Mod+Alt+E hotkey-overlay-title="Files: Yazi" { spawn "fosforo-term" "yazi"; }
-    Mod+Apostrophe hotkey-overlay-title="Terminal: drop-down" { spawn-sh "fosforo-ui drop || fosforo-term --drop"; }
+    Mod+Apostrophe hotkey-overlay-title="Terminal: drop-down" { spawn-sh "fosforo-drop || fosforo-term --drop"; }
     Mod+Alt+V hotkey-overlay-title="Clipboard" { spawn-sh "fosforo-ui clipboard"; }
     Mod+N hotkey-overlay-title="Notifications" { spawn-sh "fosforo-ui notifications"; }
     Mod+Alt+W hotkey-overlay-title="Wi-Fi" { spawn-sh "fosforo-ui wifi"; }

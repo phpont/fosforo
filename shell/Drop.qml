@@ -16,9 +16,9 @@ Scope {
     readonly property bool busy: guard.running
     readonly property string file: Quickshell.env("XDG_RUNTIME_DIR") + "/fosforo-drop.ppm"
     property int shots: 0
-    // 1 when the terminal is showing. Hidden, it waits in the background layer.
-    readonly property string look: 'on() { niri msg --json layers | grep -o "\\"fosforo-drop\\"[^}]*" | grep -c "\\"Top\\"\\|\\"Overlay\\""; }; '
+    readonly property string tool: Look.repo + "/bin/fosforo-drop"
     property bool closing: false
+    property bool covering: false
 
     function flip() { Wm.launch(["fosforo-term", "--drop"]); }
     function toggle() {
@@ -31,11 +31,11 @@ Scope {
         win.t = 0;
         shots++;
         const g = win.screen;
-        still.command = ["sh", "-c", look + 'on & grim -t ppm -g "$1" "$2"; r=$?; wait; exit $r', "sh", `${g.x + win.left},${g.y} ${g.width - 2 * win.left}x${win.deep}`, file];
+        still.command = ["sh", "-c", '"$3" state & grim -t ppm -g "$1" "$2"; r=$?; wait; exit $r', "sh", `${g.x + win.left},${g.y} ${g.width - 2 * win.left}x${win.deep}`, file, tool];
         still.running = true;
         guard.restart();
     }
-    function end() { roll.stop(); guard.stop(); watch.running = false; win.visible = false; pic.source = ""; Quickshell.execDetached(["rm", "-f", file]); }
+    function end() { covering = false; roll.stop(); guard.stop(); watch.running = false; win.visible = false; pic.source = ""; Quickshell.execDetached(["rm", "-f", file]); }
     // Whatever goes wrong, the cover comes off.
     Timer { id: guard; interval: 3500; onTriggered: root.end() }
 
@@ -52,16 +52,15 @@ Scope {
             if (!root.busy) return;
             if (code !== 0) { root.end(); root.flip(); return; }
             pic.source = "file://" + root.file + "?" + root.shots;
+            root.covering = true;
             win.visible = true;
         }
     }
-    // Flips it through niri, so the terminal outlives the shell, then waits for it to change.
+    // Flips it and waits for it to change.
     Process {
         id: watch
-        command: ["sh", "-c", root.look + 'niri msg action spawn -- fosforo-term --drop; for i in $(seq 200); do [ "$(on)" = "$1" ] || break; sleep 0.005; done; echo go', "sh", root.closing ? "1" : "0"]
-        stdout: SplitParser {
-            onRead: settle.restart()
-        }
+        command: [root.tool, "flip", root.closing ? "1" : "0"]
+        onExited: if (root.busy) settle.restart()
     }
     Timer { id: settle; interval: root.closing ? 1 : 25; onTriggered: roll.start() }
 
@@ -96,8 +95,12 @@ Scope {
                 cache: false
             }
         }
-        // kitty needs some 100 ms to answer, by then the still is on screen.
-        onBackingWindowVisibleChanged: if (backingWindowVisible) watch.running = true
+        // Only once the still was really drawn, or the terminal would flash before it.
+        Connections {
+            target: cover.Window.window
+            enabled: root.covering
+            function onFrameSwapped() { root.covering = false; if (root.busy) watch.running = true; }
+        }
 
         Beam {
             id: beam

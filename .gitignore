@@ -2,3 +2,4 @@ __pycache__/
 *.fosforo-tmp
 personal/
 bin/fosforo-keys
+bin/fosforo-drop
