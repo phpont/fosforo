@@ -390,8 +390,9 @@ def pack(where):
         for f in filter(None, files):
             if (REPO / f).is_symlink() or (REPO / f).exists():
                 tar.add(REPO / f, "fosforo/" + f)
-        if CONF.exists():
-            tar.add(CONF, "fosforo/personal/config.json")
+        for f in (CONF, CONF.with_name("niri.kdl"), CONF.with_name("cheatsheet.txt")):
+            if f.exists():
+                tar.add(f, "fosforo/personal/" + f.name)
         pics = {f for f in Path(c["wallpaper_dir"]).glob("*") if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")}
         now = Path(wallpaper(c))
         for f in sorted(pics | {now}):

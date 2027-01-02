@@ -69,11 +69,8 @@ spawn-at-startup "fosforo-term" "--server"
 spawn-at-startup "env" "FOSFORO_RESIDENT=1" "nautilus" "--gapplication-service"
 spawn-sh-at-startup "wl-paste --type text --watch cliphist store"
 spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
-spawn-sh-at-startup "command -v dopepad >/dev/null && exec dopepad --daemon"
 
 binds {
-    Mod+Alt+N hotkey-overlay-title="DopePad: Daily" { spawn "dopepad" "--daily"; }
-    Mod+Shift+N hotkey-overlay-title="DopePad: New note" { spawn "dopepad" "--new"; }
     Mod+D hotkey-overlay-title="Launcher" { spawn-sh "fosforo-ui launcher || fuzzel --config ~/.local/state/fosforo/fuzzel.ini"; }
     Mod+Space hotkey-overlay-title="Launcher" { spawn-sh "fosforo-ui launcher || fuzzel --config ~/.local/state/fosforo/fuzzel.ini"; }
     Mod+S hotkey-overlay-title="Settings" { spawn-sh "fosforo-ui settings"; }
@@ -82,12 +79,7 @@ binds {
     Mod+Ctrl+W hotkey-overlay-title="Wallhaven" { spawn-sh "fosforo-ui wallhaven"; }
     Super+Alt+P hotkey-overlay-title="Power" { spawn-sh "fosforo-ui power"; }
     Mod+E hotkey-overlay-title="Files: Nautilus" { spawn "nautilus" "--new-window"; }
-    Mod+B hotkey-overlay-title="Browser: Firefox" {
-        spawn "firefox";
-    }
-    Mod+Shift+B hotkey-overlay-title="Browser: Chrome" {
-        spawn "google-chrome";
-    }
+    Mod+B hotkey-overlay-title="Browser: Firefox" { spawn "firefox"; }
     Mod+Return hotkey-overlay-title="Terminal" { spawn "fosforo-term"; }
     Mod+Alt+D hotkey-overlay-title="Launcher: fallback" { spawn-sh "fuzzel --config ~/.local/state/fosforo/fuzzel.ini"; }
     Print hotkey-overlay-title="Screenshot: area" { spawn-sh "fosforo-ui shot area || niri msg action screenshot"; }
@@ -225,3 +217,6 @@ binds {
     Mod+Alt+A hotkey-overlay-title="Audio" { spawn-sh "fosforo-ui audio"; }
     Mod+Alt+M hotkey-overlay-title="System monitor" { spawn "fosforo-term" "--float" "btop"; }
 }
+
+// Your own keys and apps go here, they win over the ones above.
+include optional=true "~/.config/fosforo/niri.kdl"

@@ -90,7 +90,7 @@ run `cheatsheet` for the rest
 
 ## config
 
-most of it is in the settings menu. the file is `~/.config/fosforo/config.json` and the options are in `defaults.json`. keybinds are in `niri/config.kdl`
+most of it is in the settings menu. the file is `~/.config/fosforo/config.json` and the options are in `defaults.json`. keybinds are in `niri/config.kdl`, put yours in `~/.config/fosforo/niri.kdl` and updates wont touch them
 
 ```
 fosforo wallpaper pic.jpg

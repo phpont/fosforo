@@ -205,7 +205,7 @@ fc-cache "$fonts"
 mkdir -p "$HOME/.config/fosforo" "$state" "$HOME/Pictures/Wallpapers"
 if [ -d "$repo/personal" ]; then
     say "your settings and wallpapers"
-    cp -n "$repo/personal/config.json" "$HOME/.config/fosforo/" 2>/dev/null || true
+    cp -n "$repo"/personal/{config.json,niri.kdl,cheatsheet.txt} "$HOME/.config/fosforo/" 2>/dev/null || true
     cp -n "$repo"/personal/wallpapers/* "$HOME/Pictures/Wallpapers/" 2>/dev/null || true
     pic=$(cat "$repo/personal/wallpaper" 2>/dev/null || true)
     [ -e "$state/wallpaper" ] || [ ! -f "$HOME/Pictures/Wallpapers/$pic" ] || echo "$HOME/Pictures/Wallpapers/$pic" >"$state/wallpaper"

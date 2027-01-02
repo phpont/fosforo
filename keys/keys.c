@@ -124,12 +124,11 @@ static const char *nice_key(const char *k) {
     return strncmp(k, "XF86", 4) ? k : k + 4;
 }
 
-static void read_binds(void) {
-    char path[PATH_MAX + 32];
-    snprintf(path, sizeof path, "%s/niri/config.kdl", repo);
-    char *text = slurp(path), *at = text ? strstr(text, "\nbinds {") : NULL;
+static void read_binds(const char *path) {
+    char *text = slurp(path), *at = text ? strstr(text, "binds {") : NULL;
+    while (at && at > text && at[-1] != '\n') at = strstr(at + 1, "binds {");
     if (!at) { free(text); return; }
-    for (const char *p = skip(at + 8); *p && *p != '}' && nbinds < MAXBINDS; p = skip(p)) {
+    for (const char *p = skip(at + 7); *p && *p != '}' && nbinds < MAXBINDS; p = skip(p)) {
         bool off = p[0] == '/' && p[1] == '-';
         if (off) p = skip(p + 2);
         Str key = {0}, title = {0}, act = {0};
@@ -154,7 +153,6 @@ static void read_binds(void) {
         if (*p) p++;
         if (p == from) break;
         if (!off && key.n && act.n) {
-            Bind *b = &binds[nbinds++];
             Str mods = {0};
             char *last = strrchr(key.s, '+');
             puts_(&mods, "");
@@ -164,6 +162,10 @@ static void read_binds(void) {
                     addf(&mods, "%s+", !strcmp(m, "Mod") ? "Super" : m);
             }
             last = last ? last + 1 : key.s;
+            // The same key again replaces the first one, like in niri.
+            Bind *b = binds;
+            while (b < binds + nbinds && (strcmp(b->key, nice_key(last)) || strcmp(b->mods, mods.s))) b++;
+            if (b == binds + nbinds) nbinds++;
             *b = (Bind){mods.s, copy(nice_key(last)), title.s, act.s, false, !strncmp(last, "WheelScroll", 11)};
         } else free(title.s), free(act.s);
         free(key.s);
@@ -313,7 +315,10 @@ static void load(void) {
         free(mine);
     }
     shellrc = rc.s;
-    read_binds();
+    snprintf(path, sizeof path, "%s/niri/config.kdl", repo);
+    read_binds(path);
+    snprintf(path, sizeof path, "%s/.config/fosforo/niri.kdl", home);
+    read_binds(path);
     snprintf(path, sizeof path, "%s/keys/sheet.txt", repo);
     read_sheet(path);
     snprintf(path, sizeof path, "%s/.config/fosforo/cheatsheet.txt", home);

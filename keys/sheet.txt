@@ -1,5 +1,5 @@
 # [icon Section] program      the section only shows up if the program is installed
-# = action, action | text | more     keys come from niri/config.kdl. An action is a title, an action or a piece of the command
+# = action, action | text | more     keys come from niri/config.kdl and ~/.config/fosforo/niri.kdl. An action is a title, an action or a piece of the command
 # % same, for the mouse wheel
 # $ command | text | more            only shows up if the command exists
 # Keys | text | more                 "a / b" alternatives, "a b" one after the other, "_" a space inside the key
@@ -51,9 +51,6 @@
 = Files: Nautilus | Files | A new Nautilus window.
 = Files: Yazi | Files in the terminal | Yazi. Its own keys are in the Yazi section.
 = Browser: Firefox | Firefox
-= Browser: Chrome | Chrome
-= DopePad: New note | New note | An empty DopePad.
-= DopePad: Daily | Today's note | Opens the daily note in DopePad, or creates it.
 = System monitor | System monitor | btop in a floating window.
 = Launcher: fallback | Plain launcher | fuzzel. It works even if the interface is down.
 
