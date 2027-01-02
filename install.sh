@@ -92,7 +92,7 @@ get() { # url sha256 file
 # Packages. Same list everywhere, only the names change.
 if command -v apt-get >/dev/null; then
     say "packages (Debian)"
-    pkgs=(curl git unzip xz-utils fontconfig cliphist wl-clipboard brightnessctl wireplumber pipewire pipewire-pulse cava btop
+    pkgs=(curl git unzip xz-utils fontconfig gcc libc6-dev cliphist wl-clipboard brightnessctl wireplumber pipewire pipewire-pulse cava btop
         swaylock fuzzel libglib2.0-bin libnotify-bin nautilus python3-pil python3-gi python3-nautilus grim playerctl
         papirus-icon-theme upower network-manager bluez polkitd xdg-desktop-portal-gnome xdg-desktop-portal-gtk
         qt6-svg-plugins qt6-image-formats-plugins qt6-wayland qml6-module-qtquick qml6-module-qtquick-effects qml6-module-qtquick-shapes
@@ -104,7 +104,7 @@ if command -v apt-get >/dev/null; then
     add() { sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$@"; }
 elif command -v pacman >/dev/null; then
     say "packages (Arch)"
-    pkgs=(curl git unzip xz fontconfig niri xwayland-satellite quickshell kitty yazi cliphist wl-clipboard brightnessctl wireplumber
+    pkgs=(curl git unzip xz fontconfig gcc niri xwayland-satellite quickshell kitty yazi cliphist wl-clipboard brightnessctl wireplumber
         pipewire pipewire-pulse cava btop swaylock fuzzel libnotify nautilus python python-pillow python-gobject nautilus-python grim
         playerctl papirus-icon-theme adw-gtk-theme upower networkmanager bluez polkit xdg-desktop-portal-gnome xdg-desktop-portal-gtk
         qt6-svg qt6-imageformats qt6-declarative qt6-wayland)
@@ -114,7 +114,7 @@ elif command -v pacman >/dev/null; then
     add() { sudo pacman -Syu --needed --noconfirm "$@"; }
 elif command -v dnf >/dev/null; then
     say "packages (Fedora)"
-    pkgs=(curl git unzip xz tar fontconfig niri xwayland-satellite quickshell kitty cliphist wl-clipboard brightnessctl wireplumber
+    pkgs=(curl git unzip xz tar fontconfig gcc niri xwayland-satellite quickshell kitty cliphist wl-clipboard brightnessctl wireplumber
         pipewire-pulseaudio cava btop swaylock fuzzel libnotify nautilus python3-pillow python3-gobject nautilus-python grim playerctl
         papirus-icon-theme adw-gtk3-theme upower NetworkManager-wifi bluez polkit xdg-desktop-portal-gnome xdg-desktop-portal-gtk
         qt6-qtsvg qt6-qtimageformats qt6-qtdeclarative qt6-qtwayland)
@@ -211,7 +211,7 @@ fi
 
 if [ "${1:-}" = --home ]; then
     say "zsh and nvim"
-    missing zsh nvim eza && add zsh neovim eza
+    missing zsh nvim eza fzf && add zsh neovim eza fzf
     swap() { # source destination
         [ -L "$2" ] && [ "$(readlink -f "$2")" = "$1" ] && return
         [ -e "$2" ] && { [ ! -e "$2.before-fosforo" ] || die "$2.before-fosforo already exists, sort that out first"; mv "$2" "$2.before-fosforo"; }
@@ -219,6 +219,8 @@ if [ "${1:-}" = --home ]; then
         cp -r "$1" "$2"
     }
     swap "$repo/home/zshrc" "$HOME/.zshrc"
+    mkdir -p "$HOME/.config/zsh"
+    cp -r "$repo/home/art" "$HOME/.config/zsh/"
     swap "$repo/home/nvim" "$HOME/.config/nvim"
     for p in Aloxaf/fzf-tab zsh-users/zsh-history-substring-search; do
         [ -d "$HOME/.config/zsh/plugins/${p#*/}" ] || git clone -q --depth 1 "https://github.com/$p" "$HOME/.config/zsh/plugins/${p#*/}"
@@ -257,6 +259,7 @@ fi
 
 say "colours and session"
 ln -sfn "$repo/bin/fosforo" "$HOME/.local/bin/fosforo"
+cc -O2 -o "$repo/bin/fosforo-keys" "$repo/keys/keys.c"
 ln -sfn "$repo/bin/fosforo-keys" "$HOME/.local/bin/cheatsheet"
 mkdir -p "$HOME/.local/share/nautilus-python/extensions"
 ln -sfn "$repo/apps/nautilus/fosforo-colors.py" "$HOME/.local/share/nautilus-python/extensions/fosforo-colors.py"

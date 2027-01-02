@@ -1,0 +1,200 @@
+# [icon Section] program      the section only shows up if the program is installed
+# = action, action | text | more     keys come from niri/config.kdl. An action is a title, an action or a piece of the command
+# % same, for the mouse wheel
+# $ command | text | more            only shows up if the command exists
+# Keys | text | more                 "a / b" alternatives, "a b" one after the other, "_" a space inside the key
+
+[󰖲 Windows]
+= close-window | Close the window | Asks the app to close, so it can still offer to save your work.
+= focus-column-left, focus-window-down, focus-window-up, focus-column-right | Move the focus | Left and right walk through the columns, up and down through the windows stacked in one column.
+= move-column-left, move-window-down, move-window-up, move-column-right | Move the window | Left and right carry the whole column, up and down reorder the windows inside it.
+= focus-column-first, focus-column-last | Focus the first or last column | Jumps to either end of the workspace.
+= move-column-to-first, move-column-to-last | Send the column to an end | Makes it the first or the last one of the workspace.
+= consume-or-expel-window-left, consume-or-expel-window-right | Stack sideways, or split off | Joins the column on that side. If the window is already stacked, it leaves to a column of its own.
+= consume-window-into-column | Pull the next window in | Takes the window on the right and stacks it under the focused column.
+= expel-window-from-column | Push the bottom window out | The last window of the stack gets its own column on the right.
+= toggle-column-tabbed-display | Show the stack as tabs | One window at a time at full height. Up and down switch between them.
+= toggle-window-floating | Float or tile the window | A floating window sits above the others. The same key puts it back in the layout.
+= switch-focus-between-floating-and-tiling | Jump between floating and tiled | Changes the focus only, nothing moves.
+
+[󰩨 Size]
+= maximize-column | Widen the column to the whole screen | Keeps the gaps and the bar. Press it again to go back.
+= maximize-window-to-edges | Maximize to the edges | Same, but with no gaps around the window.
+= fullscreen-window | Fullscreen | Covers the bar too. Press it again to leave.
+= expand-column-to-available-width | Fill the empty space | Grows into whatever room is left next to the visible columns.
+= switch-preset-column-width, switch-preset-column-width-back | Next or previous preset width | A third, half and two thirds of the screen.
+= switch-preset-window-height | Next preset height | Same steps, for windows stacked in a column.
+= reset-window-height | Reset the height | Stacked windows share the column evenly again.
+= set-column-width -10%, set-column-width +10% | Narrower or wider | 10% of the screen at a time.
+= set-window-height -10%, set-window-height +10% | Shorter or taller | 10% of the screen at a time, for stacked windows.
+= center-column | Center the column | Puts the focused column in the middle of the screen.
+= center-visible-columns | Center everything visible | Centers all the columns that fit on the screen as a group.
+
+[󰕰 Workspaces]
+= toggle-overview | Overview | Zooms out to show every workspace. Drag windows around, press it again to go back.
+= focus-workspace-down, focus-workspace-up | Next or previous workspace | Workspaces are stacked vertically and there is always an empty one at the end.
+= focus-workspace [1-9] | Go to a workspace by number | Counts from the top.
+= move-column-to-workspace-down, move-column-to-workspace-up | Take the column along | Moves it to the next or previous workspace and follows it.
+= move-column-to-workspace [1-9] | Send the column to a number | Moves it to that workspace and follows it.
+= move-workspace-down, move-workspace-up | Reorder the workspace | Swaps the whole workspace with its neighbour.
+= focus-monitor-left, focus-monitor-down, focus-monitor-up, focus-monitor-right | Focus another monitor | The monitor in that direction.
+= move-column-to-monitor-left, move-column-to-monitor-down, move-column-to-monitor-up, move-column-to-monitor-right | Send the column to another monitor | Moves it to the monitor in that direction.
+% focus-workspace-down, focus-workspace-up | Scroll through workspaces
+% focus-column-left, focus-column-right | Scroll through columns | On a touchpad this is a sideways two finger scroll. With a mouse, hold Shift.
+% move-column-to-workspace-down, move-column-to-workspace-up | Scroll the column to another workspace
+% move-column-left, move-column-right | Scroll the column sideways
+
+[󰀻 Open]
+= Launcher | Launcher | Type to find an app. Start with = to do math, or with > to run a command.
+= Terminal | Terminal | A new kitty window.
+= Terminal: drop-down | Drop-down terminal | Comes down from the top and keeps what was running when it goes away.
+= Files: Nautilus | Files | A new Nautilus window.
+= Files: Yazi | Files in the terminal | Yazi. Its own keys are in the Yazi section.
+= Browser: Firefox | Firefox
+= Browser: Chrome | Chrome
+= DopePad: New note | New note | An empty DopePad.
+= DopePad: Daily | Today's note | Opens the daily note in DopePad, or creates it.
+= System monitor | System monitor | btop in a floating window.
+= Launcher: fallback | Plain launcher | fuzzel. It works even if the interface is down.
+
+[󰕮 Panels]
+= Dashboard | Dashboard | Calendar, media, toggles and shortcuts to the other panels. Inside it: w, b, a, n, s and p open them, ← and → change the month, Space plays or pauses.
+= Settings | Rice settings | Glow, gaps, radius, motion and the rest. ← and → adjust, Enter toggles.
+= Wallpapers | Wallpapers | Enter applies and repaints everything. F1 to F6 change the mood, w opens Wallhaven.
+= Wallhaven | Wallhaven | Search and download wallpapers. Tab goes between the search and the grid.
+= Notifications | Notifications | Del dismisses one, c clears them all, s silences.
+= Clipboard | Clipboard history | Type to filter, Enter copies it again, Del forgets it.
+= Wi-Fi | Wi-Fi | Enter connects, Right opens the details, Del forgets a saved network.
+= Bluetooth | Bluetooth | Enter connects, Del forgets a paired device.
+= Audio | Audio | Outputs, inputs and the volume of each app. ← and → change it, Enter mutes or picks.
+
+[󰄀 Screenshots]
+= Screenshot: area | Pick an area | Drag to select and hold Space to move the selection. Enter takes the whole screen.
+= Screenshot: whole screen, fosforo-ui shot screen | Whole screen
+= Screenshot: window | Focused window
+= Screenshot: draw on the last one | Draw on the last one | 1 to 6 pick the tool, Tab the colour, Ctrl+Z undoes, Enter saves a copy. The original stays as it was.
+
+[󰕾 Sound and light]
+= fosforo-ui volume down, fosforo-ui volume up | Volume | 5% at a time.
+= fosforo-ui volume mute | Mute the sound
+= @DEFAULT_AUDIO_SOURCE@ | Mute the microphone
+= playerctl play-pause | Play or pause | Works with any player: Spotify, the browser, mpd.
+= playerctl previous, playerctl next | Previous or next track
+= playerctl stop | Stop the music
+= fosforo-ui brightness down, fosforo-ui brightness up | Screen brightness | 5% at a time.
+
+[󰌾 Session]
+= Lock screen | Lock the screen
+= Power | Power menu | l locks, s suspends, e exits, r reboots and d shuts down. The last three ask again.
+= Screen saver | Screen saver | Starts now instead of waiting. Any key wakes it.
+= power-off-monitors | Turn the screen off | Any key or the mouse turns it back on. It does not lock.
+= quit | Log out | Ends the niri session. Asks before doing it.
+= toggle-keyboard-shortcuts-inhibit | Give the shortcuts back to niri | For when a virtual machine or a remote desktop grabs the whole keyboard.
+= pkill orca | Screen reader | Turns Orca on or off.
+= show-hotkey-overlay | niri's own shortcut list
+
+[󰄛 Kitty] kitty
+Ctrl+Shift+C / V | Copy and paste | Selecting with the mouse already copies.
+Ctrl+Shift+T | New tab
+Ctrl+Shift+←_→ | Previous or next tab | Ctrl+Tab also goes to the next one.
+Ctrl+Shift+Q | Close the tab
+Ctrl+Shift+Alt+T | Rename the tab
+Ctrl+Shift+Enter | Split | Another shell inside the same tab.
+Ctrl+Shift+[_] | Previous or next split
+Ctrl+Shift+W | Close the split
+Ctrl+Shift+L | Next layout | Changes how the splits are arranged.
+Ctrl+Shift+R | Resize the split | Then w and n for width, t and s for height, Esc to finish.
+Ctrl+Shift+↑_↓ | Scroll by line
+Ctrl+Shift+PgUp_PgDn | Scroll by page
+Ctrl+Shift+Z / X | Jump to the previous or next prompt | Good for finding where a long output started.
+Ctrl+Shift+G | Read the last output | Opens what the last command printed in a pager.
+Ctrl+Shift+H | Read the whole history | Opens the scrollback in a pager.
+Ctrl+Shift+/ | Search the history
+Ctrl+Shift+E | Open a link without the mouse | Every link on the screen gets a letter.
+Ctrl+Shift+P F | Insert a path from the screen | Every path gets a letter, and the one you pick goes to the prompt.
+Ctrl+Shift+U | Insert a symbol or emoji | Search by name.
+Ctrl+Shift+=_- | Bigger or smaller text | Ctrl+Shift+Backspace puts it back.
+Ctrl+Shift+F3 | Command palette | Every kitty action, with a search.
+Ctrl+Shift+F5 | Reload the config
+
+[󰆍 Shell] zsh
+↑_↓ | Search the history | Type the beginning, or any piece, and go through the commands that have it.
+→ | Accept the grey suggestion | It comes from your history.
+Tab | Complete | Opens a list with a preview. Type to filter, Space or Enter accepts.
+Ctrl+R | Find an old command | Fuzzy search over the whole history.
+Ctrl+T | Insert a file | Fuzzy search from the current folder.
+Alt+C | Enter a folder | Fuzzy search, then goes there.
+Shift+Enter | New line without running
+Home / End | Start or end of the line
+Ctrl+W | Delete the word before the cursor
+Ctrl+U | Delete the whole line
+Ctrl+L | Clear the screen
+Ctrl+Z | Suspend the program | fg brings it back, bg lets it run in the background.
+
+[󰘳 Commands]
+$ cheatsheet <word> | This list, already filtered | cs and keys do the same.
+$ fosforo wallpaper <image> | Change the wallpaper | Repaints the whole system with its colours.
+$ fosforo mood <name> | Change the mood of the palette | faithful, neon, phosphor, duotone, mist or amber.
+$ fosforo set <name> <value> | Change one option | The names are in defaults.json. Your choices go to ~/.config/fosforo/config.json.
+$ fosforo apply | Rebuild the colours | For when an app was left with the old ones.
+$ fosforo restore | Give the apps their own themes back | For when the session crashed before doing it.
+$ fosforo pack <folder> | Back up the rice | Repo, settings and wallpapers in a single file.
+$ art <name> | Another drawing | A random one without a name.
+$ ll | List files with details
+$ bat <file> | Read a file with colours
+$ rg <text> | Search inside files | From the current folder down, skipping what git ignores.
+$ fd <name> | Find files by name | From the current folder down, skipping what git ignores.
+$ btop | Processes, memory and network
+$ cava | Sound visualizer
+$ yazi | File manager
+
+[󰈮 Neovim] nvim
+j k | Leave insert mode | Typed quickly, while inserting.
+Space w | Save
+Space q | Quit
+Space Space | Find anything | Open buffers, recent files and the rest of the project.
+Space f f | Find a file
+Space f r | Recent files
+Space f p | Projects
+Space / | Search in the whole project
+Space , | Open buffers
+Space e | File explorer
+Tab / Shift+Tab | Next or previous buffer
+Space x | Close the buffer
+Space s h / Space s v | Split down or to the side
+Ctrl+H_J_K_L | Move between splits
+Ctrl+←_↓_↑_→ | Resize the split
+K | Explain what is under the cursor
+g d | Go to the definition
+g r | Where it is used
+g I | Go to the implementation
+Space c a | Code actions | Fixes and refactors the language server offers.
+Space g f | Format the file
+Space s s | Symbols in the file
+Space g s | Git status
+Space g d | Git diff
+Space g l | Git log
+Space g b | Git branches
+Space t d | Floating todo list
+Ctrl+A | Select everything
++ / - | Add or subtract one | On the number under the cursor.
+Space ? | Every key of this buffer
+
+[󰉋 Yazi] yazi
+h_j_k_l | Move around | h goes to the parent folder and l enters, the arrows work too.
+Enter | Open | O lets you choose the app.
+Space | Select
+v | Select a range
+Ctrl+A | Select everything
+y / x / p | Copy, cut and paste
+d | Send to the trash | D deletes for good.
+a | Create | End the name with / to make a folder.
+r | Rename
+. | Show hidden files
+f | Filter this folder
+s / S | Search by name or by content | Goes into the subfolders.
+c c | Copy the path
+Tab | File details
+g h | Go home
+q | Quit
+~ | All the keys
