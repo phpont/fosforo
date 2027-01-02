@@ -37,7 +37,7 @@ window-rule {
     draw-border-with-background false
 }
 window-rule {
-    match app-id="^(kitty|fosforo.*|org.gnome.Nautilus)$"
+    match app-id="^(kitty|fosforo.*|org.gnome.Nautilus|io.github.phpont.DopePad)$"
     background-effect { blur {{blur}}; }
 }
 window-rule {
