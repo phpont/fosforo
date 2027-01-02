@@ -1,42 +1,54 @@
+<div align="center">
+
 # fosforo
 
-my niri desktop. looks like an old terminal, colors come from the wallpaper
+my niri desktop. looks like an old terminal and gets the colors from the wallpaper
 
-![empty workspace](assets/shots/empty.jpg)
+![fosforo](assets/shots/motion.webp)
 
-![animations](assets/shots/motion.gif)
+</div>
 
-change the wallpaper and everything changes with it. terminal, bar, gtk, nautilus, vscode, firefox, nvim, the lock screen, all of it. no logout
+change the wallpaper and everything goes with it. terminal, bar, gtk, nautilus, vscode, firefox, nvim, the lock screen. no logout
 
-![palettes](assets/shots/palettes.jpg)
+if you dont like the colors try another mood. same wallpaper here, `faithful` `neon` `phosphor` on top and `duotone` `mist` `amber` below
 
-if the colors come out ugly try another mood, theres `faithful` `neon` `phosphor` `duotone` `mist` `amber`
+![moods](assets/shots/moods.jpg)
 
 ## pics
 
 | | |
-|---|---|
-| ![desktop](assets/shots/desktop.jpg) | ![dashboard](assets/shots/center.jpg) |
-| kitty and nautilus | dashboard |
-| ![settings](assets/shots/settings.jpg) | ![wallpapers](assets/shots/wallpaper.jpg) |
-| settings | wallpapers, can search wallhaven too |
+|:---:|:---:|
+| ![desktop](assets/shots/desktop.jpg) | ![terminals](assets/shots/terminals.jpg) |
+| kitty and nautilus | btop and the cheatsheet |
+| ![dashboard](assets/shots/center.jpg) | ![settings](assets/shots/settings.jpg) |
+| dashboard | settings |
+| ![launcher](assets/shots/launcher.jpg) | ![wallpapers](assets/shots/wallpaper.jpg) |
+| launcher, does math too | wallpapers, can search wallhaven |
+| ![dropdown](assets/shots/drop.jpg) | ![screenshot editor](assets/shots/shot.jpg) |
+| dropdown terminal | drawing on a screenshot |
 | ![lock](assets/shots/lock.jpg) | ![password](assets/shots/typed.jpg) |
 | lock | typing the password |
 
-screen saver, starts after 5 min. if its raining outside it rains in the city too
+empty workspaces show the weather and the last projects you touched
 
-| | | |
-|---|---|---|
-| ![city](assets/shots/saver-city.jpg) | ![cosmos](assets/shots/saver-cosmos.jpg) | ![journey](assets/shots/saver-journey.jpg) |
+every new terminal opens with a random ascii drawing, theres 122 of them. that part is in my zsh so you need `--home` for it
 
 screenshots get copied and saved right away. click the thumbnail if you want to draw on it or blur something. the original stays in the folder without the blur btw
 
-![screenshot editor](assets/shots/shot.jpg)
+### screen saver
 
-grub and boot, optional
+starts after 5 min. if its raining outside it rains in the city too
+
+| | | |
+|:---:|:---:|:---:|
+| ![city](assets/shots/saver-city.jpg) | ![cosmos](assets/shots/saver-cosmos.jpg) | ![journey](assets/shots/saver-journey.jpg) |
+
+### boot
+
+grub and the boot animation, optional
 
 | | |
-|---|---|
+|:---:|:---:|
 | ![boot menu](assets/shots/boot.jpg) | ![starting](assets/shots/starting.jpg) |
 
 ## install
